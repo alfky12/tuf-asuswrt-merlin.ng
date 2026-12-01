@@ -21,7 +21,19 @@
 
 function initial() {
 	show_menu();
-	initConntrackValues()
+	initConntrackValues();
+	change_zram_enable();
+}
+
+function change_zram_enable(){
+	if(getRadioValue(document.form.zram_enable) == "1"){
+		$("#zram_pct_field").show();
+		$("#zram_comp_field").show();
+	}
+	else{
+		$("#zram_pct_field").hide();
+		$("#zram_comp_field").hide();
+	}
 }
 
 function initConntrackValues(){
@@ -75,6 +87,11 @@ function applyRule(){
 
 	if (getRadioValue(document.form.dns_local_cache) != "<% nvram_get("dns_local_cache"); %>")
 		document.form.action_script.value += ";restart_dnsmasq";
+
+	if (getRadioValue(document.form.zram_enable) != "<% nvram_get("zram_enable"); %>" ||
+	    document.form.zram_pct.value != "<% nvram_get("zram_pct"); %>" ||
+	    document.form.zram_comp.value != "<% nvram_get("zram_comp"); %>")
+		document.form.action_script.value += ";restart_zram";
 
 	document.form.submit();
 }
@@ -254,6 +271,32 @@ function applyRule(){
 						<td>
 							<input type="radio" name="dhcpd_send_wpad" class="input" value="1" <% nvram_match_x("", "dhcpd_send_wpad", "1", "checked"); %>><#checkbox_Yes#>
 							<input type="radio" name="dhcpd_send_wpad" class="input" value="0" <% nvram_match_x("", "dhcpd_send_wpad", "0", "checked"); %>><#checkbox_No#>
+						</td>
+					</tr>
+					<tr>
+						<th>Enable zram</th>
+						<td>
+							<input type="radio" name="zram_enable" class="input" value="1" onclick="change_zram_enable();" <% nvram_match_x("", "zram_enable", "1", "checked"); %>><#checkbox_Yes#>
+							<input type="radio" name="zram_enable" class="input" value="0" onclick="change_zram_enable();" <% nvram_match_x("", "zram_enable", "0", "checked"); %>><#checkbox_No#>
+						</td>
+					</tr>
+					<tr id="zram_pct_field">
+						<th>Zram size</th>
+						<td>
+							<select name="zram_pct" class="input_option">
+								<option value="25" <% nvram_match("zram_pct", "25", "selected"); %>>25%</option>
+								<option value="50" <% nvram_match("zram_pct", "50", "selected"); %>>50%</option>
+								<option value="70" <% nvram_match("zram_pct", "70", "selected"); %>>70%</option>
+							</select>
+						</td>
+					</tr>
+					<tr id="zram_comp_field">
+						<th>Zram compression algorithm</th>
+						<td>
+							<select name="zram_comp" class="input_option">
+								<option value="lzo" <% nvram_match("zram_comp", "lzo", "selected"); %>>lzo</option>
+								<option value="lz4" <% nvram_match("zram_comp", "lz4", "selected"); %>>lz4</option>
+							</select>
 						</td>
 					</tr>
 				</table>
