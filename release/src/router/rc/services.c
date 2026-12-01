@@ -194,6 +194,8 @@ void stop_jitterentropy(void);
 void start_haveged(void);
 void stop_haveged(void);
 #endif
+int start_zram(void);
+int stop_zram(void);
 
 
 #ifndef MS_MOVE
@@ -11077,6 +11079,7 @@ start_services(void)
 #else
 	start_haveged();
 #endif
+	start_zram();
 #if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2)
 	start_ledg();
 	start_ledbtn();
@@ -11859,6 +11862,57 @@ void stop_haveged()
 		killall_tk("haveged");
 }
 #endif
+
+int start_zram(void)
+{
+	char *comp;
+	int pct;
+	int memtotal;
+	long long disksize;
+	char buf[32];
+	char *mkswap_argv[] = { "mkswap", "/dev/zram0", NULL };
+	char *swapon_argv[] = { "swapon", "/dev/zram0", NULL };
+
+	if (!nvram_match("zram_enable", "1"))
+		return 0;
+
+	modprobe("zram");
+
+	comp = nvram_safe_get("zram_comp");
+	if (comp[0] == '\0')
+		comp = "lz4";
+	if (f_write_string("/sys/block/zram0/comp_algorithm", comp, 0, 0) < 0)
+		return -1;
+	if (f_write_string("/sys/block/zram0/max_comp_streams", "1", 0, 0) < 0)
+		return -1;
+
+	pct = nvram_get_int("zram_pct");
+	if (pct <= 0 || pct > 100)
+		pct = 70;
+	memtotal = get_meminfo_item("MemTotal");
+	if (memtotal <= 0)
+		return -1;
+	disksize = (long long)memtotal * 1024 * pct / 100;
+	snprintf(buf, sizeof(buf), "%lld", disksize);
+	if (f_write_string("/sys/block/zram0/disksize", buf, 0, 0) < 0)
+		return -1;
+
+	_eval(mkswap_argv, NULL, 0, NULL);
+	_eval(swapon_argv, NULL, 0, NULL);
+
+	return 0;
+}
+
+int stop_zram(void)
+{
+	char *swapoff_argv[] = { "swapoff", "/dev/zram0", NULL };
+
+	if (_eval(swapoff_argv, NULL, 0, NULL) != 0)
+		return -1;
+	f_write_string("/sys/block/zram0/reset", "1", 0, 0);
+
+	return 0;
+}
 
 #ifdef RTCONFIG_QCA
 int stop_wifi_service(void)
@@ -16900,6 +16954,11 @@ check_ddr_done:
 	{
 		if(action & RC_SERVICE_STOP) stop_dnsmasq();
 		if(action & RC_SERVICE_START) start_dnsmasq();
+	}
+	else if (strcmp(script, "zram") == 0)
+	{
+		if(action & RC_SERVICE_STOP) stop_zram();
+		if(action & RC_SERVICE_START) start_zram();
 	}
 #ifdef RTCONFIG_DNSPRIVACY
 	else if (strcmp(script, "stubby") == 0)
