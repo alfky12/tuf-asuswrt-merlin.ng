@@ -66,6 +66,14 @@
 
 #include <json.h>
 
+/* Lease files hold text from LAN clients, and the pages write it into a script block. */
+static void strip_upnp_chars(char *str, const char *chars)
+{
+	for (; *str; str++)
+		if (strchr(chars, *str))
+			*str = '_';
+}
+
 int
 ej_get_leases_array(int eid, webs_t wp, int argc, char_t **argv)
 {
@@ -100,6 +108,9 @@ ej_get_leases_array(int eid, webs_t wp, int argc, char_t **argv)
 			name[32] = '\0';
 		}
 
+		/* dnsmasq accepts any printable char before '@' in client hostnames */
+		strip_upnp_chars(name, "<>&\"'\\\r");
+
 		if (inet_pton(AF_INET6, ipaddr, &addr6) != 0) {
 			/* skip ipv6 leases, they have no hwaddr, but client id */
 			// hwaddr = next ? : "";
@@ -116,14 +127,6 @@ ej_get_leases_array(int eid, webs_t wp, int argc, char_t **argv)
 	return ret;
 }
 
-
-/* Lease files hold text from LAN clients, and the pages write it into a script block. */
-static void strip_upnp_chars(char *str, const char *chars)
-{
-	for (; *str; str++)
-		if (strchr(chars, *str))
-			*str = '_';
-}
 
 #ifdef RTCONFIG_IPV6
 #ifdef RTCONFIG_IGD2
@@ -693,6 +696,7 @@ ej_lan_ipv6_network_array(int eid, webs_t wp, int argc, char_t **argv)
 
 		if (strlen(hostname) > 32)
 			sprintf(hostname + 29, "...");
+		strip_upnp_chars(hostname, "<>&\"'\\\r");
 
 		ipaddrs[0] = '\0';
 		p = ipaddrs;
@@ -754,6 +758,7 @@ ej_lan_ipv6_clients_array(int eid, webs_t wp, int argc, char_t **argv)
 
 		if (strlen(hostname) > 32)
 			sprintf(hostname + 29, "...");
+		strip_upnp_chars(hostname, "<>&\"'\\\r");
 
 		while (ptr && *ptr) {
 			char *next = strsep(&ptr, ",\n");
