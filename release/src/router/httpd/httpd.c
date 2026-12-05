@@ -794,6 +794,13 @@ send_token_headers( int status, char* title, char* extra_header, char* mime_type
     (void) fprintf( conn_fp, "\r\n" );
 }
 
+/* Asuswrt-Merlin handlers that change state.  mime_referers comes from
+** a prebuilt object and does not list them, so check these as well. */
+static struct mime_referer merlin_mime_referers[] = {
+	{ "jffsupload.cgi*", CHECK_REFERER },
+	{ NULL, 0 }
+};
+
 /* Simple shell-style filename matcher.  Only does ? * and **, and multiple
 ** patterns separated by |.  Returns 1 or 0.
 */
@@ -1469,6 +1476,14 @@ handle_request(void)
 			{
 				do_referer = doreferer->flag;
 				break;
+			}
+		}
+		if (!do_referer) {
+			for (doreferer = &merlin_mime_referers[0]; doreferer->pattern; doreferer++) {
+				if (match(doreferer->pattern, url)) {
+					do_referer = doreferer->flag;
+					break;
+				}
 			}
 		}
 	}
