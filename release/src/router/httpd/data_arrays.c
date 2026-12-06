@@ -696,7 +696,9 @@ ej_lan_ipv6_network_array(int eid, webs_t wp, int argc, char_t **argv)
 
 		if (strlen(hostname) > 32)
 			sprintf(hostname + 29, "...");
-		strip_upnp_chars(hostname, "<>&\"'\\\r");
+
+		if (strcmp(hostname, "<unknown>"))
+			strip_upnp_chars(hostname, "<>&\"'\\\r");
 
 		ipaddrs[0] = '\0';
 		p = ipaddrs;
