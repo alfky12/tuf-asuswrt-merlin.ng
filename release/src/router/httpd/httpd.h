@@ -157,6 +157,9 @@ struct wl_sync_nvram {
 #define MIME_EXCEPTION_NOPASS           1<<4
 #define CHECK_REFERER	1
 
+/* Chars that could break out of an inline <script> block */
+#define JS_UNSAFE_CHARS "<>&\"'\\\r"
+
 #define SERVER_NAME "httpd/3.0"
 #define SERVER_PORT 80
 #define PROTOCOL "HTTP/1.0"

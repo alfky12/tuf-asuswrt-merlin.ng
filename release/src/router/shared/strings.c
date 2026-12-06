@@ -366,6 +366,14 @@ void replace_char(char *str, char find, char replace) {
 		if(*p == find) *p = replace;
 }
 
+/* Replace every occurrence of any char in chars */
+void replace_chars(char *str, const char *chars, char replace)
+{
+	for (; *str; str++)
+		if (strchr(chars, *str))
+			*str = replace;
+}
+
 /* Escape characters that could break a Javascript array */
 int str_escape_quotes(const char *output, const char *input, int outsize)
 {
