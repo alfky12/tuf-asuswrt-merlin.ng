@@ -1,6 +1,10 @@
 Asuswrt-Merlin GNUton's builds Changelog
 ========================
 
+3004.388.13-1_FrankenBuild-25633 (09-Dec-2026)
+  - UPDATED: Upstream code to 3004.388.13_1.
+  - UPDATED: OpenSSL 3.5 for TUF models.
+
 3004.388.13-FrankenBuild-25633 (12-Nov-2026)
   - NOTE: Test build combining GPL 388_25633 source code with
           GPL 388_25575 prebuilt binaries.  The TUF-AX3000 has
