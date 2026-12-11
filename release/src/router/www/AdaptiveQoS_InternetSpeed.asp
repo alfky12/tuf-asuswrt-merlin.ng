@@ -21,20 +21,17 @@ $(document).ready(function(){
 	initial();
 });
 
-function load_page(){
-	var iframe = document.getElementById("internetSpeed_iframe");
-	function resize(){
-		try{
-			var doc = iframe.contentWindow.document;
-			var h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
-			if(h > 150) iframe.style.height = h + "px";
-		}catch(e){}
+function load_page(retryCount){
+	retryCount = retryCount || 0;
+	var formTitle = document.getElementById("FormTitle");
+
+	if(formTitle.style.height == "" && retryCount < 50){
+		setTimeout(function(){ load_page(retryCount + 1); }, 100);
+		return;
 	}
-	iframe.onload = function(){
-		resize();
-		setTimeout(resize, 1500);
-	};
-	iframe.src = "internet_speed.html";
+
+	document.getElementById("internetSpeed_iframe").style.height = formTitle.style.height;
+	document.getElementById("internetSpeed_iframe").src = "internet_speed.html";
 }
 
 function initial(){
