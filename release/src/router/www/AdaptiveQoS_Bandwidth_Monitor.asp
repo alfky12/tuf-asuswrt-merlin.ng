@@ -486,7 +486,7 @@ function show_clients(priority_type){
 		code += '</td>';
 		code += '<td><div><table>';
 		code += '<tr>';
-		code += '<td style="width:385px">';
+		code += '<td style="width:371px">';
 		code += '<div style="height:8px;background-color:#000;border-radius:10px;">';
 		if(clientObj.wtfast && wtfast_support)
 			code += '<div id="'+clientObj.mac+'_upload_bar" class="traffic_bar transition_style traffic_bar_boost"></div>';
@@ -1695,10 +1695,10 @@ function getTrafficUnit(){
 		<td valign="top">
 			<div id="tabMenu" class="submenuBlock"></div>
 			<!--===================================Beginning of Main Content===========================================-->
-			<table width="95%" border="0" align="left" cellpadding="0" cellspacing="0" class="FormTitle" id="FormTitle">
+			<table style="width:760px;table-layout:fixed" border="0" align="left" cellpadding="0" cellspacing="0" class="FormTitle" id="FormTitle">
 			<tr>
 				<td bgcolor="#4D595D" valign="top">
-					<table width="760px" border="0" cellpadding="4" cellspacing="0">
+					<table style="width:760px;table-layout:fixed" border="0" cellpadding="4" cellspacing="0">
 						<tr>
 							<td bgcolor="#4D595D" valign="top">
 								<table width="100%">
@@ -1892,7 +1892,7 @@ function getTrafficUnit(){
 
 						<tr>
 							<td>
-								<div colspan="2" class="monitor_qos_bg" style="width:99%;height:510px;border-radius:4px;margin-left:4px;overflow:auto;">
+								<div colspan="2" class="monitor_qos_bg" style="width:99%;height:100%;border-radius:4px;margin-left:4px;overflow-x:hidden;overflow-y:auto;">
 									<div id="sortable" style="padding-top:5px;">
 										<div style="width: 100%;text-align: center;margin-top: 50px;">
 											<img src="/images/InternetScan.gif" style="width: 50px;">
