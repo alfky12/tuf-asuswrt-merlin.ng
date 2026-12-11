@@ -1,6 +1,13 @@
 Asuswrt-Merlin GNUton's builds Changelog
 ========================
 
+3004.388.13-2_FrankenBuild (12-Dec-2026)
+  - UPDATED: Upstream code to 3004.388.13_2.
+  - FIXED: Internet Speed iframe might have the wrong height
+           (backported fix from 102_40585)
+  - FIXED: QoS Bandwidth Monitor panel widening after loading,
+           and removed its horizontal scrollbar.
+
 3004.388.13-1_FrankenBuild-25633 (09-Dec-2026)
   - UPDATED: Upstream code to 3004.388.13_1.
   - UPDATED: OpenSSL 3.5 for TUF models.
