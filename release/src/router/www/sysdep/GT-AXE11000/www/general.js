@@ -2115,7 +2115,7 @@ function is_unit_6g(_unit) {
 	return false;
 }
 
-function is_unit_60g(_unit) {
+function is_unit_60g(_unit){
 	if (wl_info.band60g_support) {
 		if (_unit == 3) return true;
 	}

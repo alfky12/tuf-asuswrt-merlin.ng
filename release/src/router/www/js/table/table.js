@@ -279,7 +279,7 @@ var tableSorter = {
 	"doSorter" : function(_$this) {	
 		// update variables
 		if (tableSorter.indexFlag == _$this.index()) {
-			tableSorter.sortingMethod = (tableSorter.sortingMethod == "increase") ? "decrease" : "increase";
+		tableSorter.sortingMethod = (tableSorter.sortingMethod == "increase") ? "decrease" : "increase";
 		}
 		else {
 			tableSorter.sortingMethod = "increase";

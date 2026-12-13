@@ -138,7 +138,7 @@ function initial(){
 													</div>
 													<div class="app_desc" style="height:60px;">
 														<li>Streaming Ad Blocking</li>
-														<li>Pop-Up window Ad Blocking</li>			
+														<li>Pop-Up window Ad Blocking</li>											
 													</div>
 												</td>
 											</tr>

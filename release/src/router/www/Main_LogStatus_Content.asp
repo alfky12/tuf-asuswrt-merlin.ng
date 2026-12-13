@@ -137,15 +137,15 @@ function get_log_data(){
 		return;
 	}
 
-	$.ajax({
+    $.ajax({
 		url: '/appGet.cgi?hook=nvram_dump(\"syslog.log\",\"syslog.sh\")',
 		dataType: 'text',
 		error: function(xhr){
-			setTimeout(get_log_data, 1000);
+      		setTimeout(get_log_data, 1000);
 		},
 		success: function(response){
 			var logString = htmlEnDeCode.htmlEncode(response.toString().slice(26,-4));
-			h = $("#textarea").scrollTop();
+    		h = $("#textarea").scrollTop();
 			var _log = '';
 			if(!(height > 0 && h < height)){
 				var _string = logString.split('\n');
@@ -237,7 +237,7 @@ function get_log_data(){
 													<th><#LANHostConfig_x_ServerLogPort_itemname#></th>
 													<td>
 														<input type="text" class="input_6_table" maxlength="5" name="log_port" onKeyPress="return validator.isNumber(this,event);" autocorrect="off" autocapitalize="off" value='<% nvram_get("log_port"); %>'>
-													  <div class="hint-color"><#LANHostConfig_x_ServerLogPort_itemhint#></div>
+														<div class="hint-color"><#LANHostConfig_x_ServerLogPort_itemhint#></div>
 												</td>
 											</tr>
 											<tr>

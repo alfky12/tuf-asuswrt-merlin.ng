@@ -4,7 +4,7 @@ ASUSWRTTOOLSDIR = $(SRCBASE)/router/tools/Lnx_AsusWrtDictPrep
 ASUSWRTTOOLSDIR2 = $(SRCBASE)/router/tools/Lnx_ToolHelp
 
 MODELS_HAVE_USB3 = GT-AC2900 \
- 	BRT-AC828 RT-AD7200 \
+	BRT-AC828 RT-AD7200 \
 	GT-AXY16000 \
 	DSL-AC68U DSL-AX82U \
 	RT-AC5300 GT-AC5300 GT-AC9600 RT-AC95U RT-AC3100 RT-AC3200 GT-AX11000\
@@ -121,7 +121,7 @@ endif
 
 ifeq ($(RTCONFIG_WL_SCHED_V2), y)
 ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AXE11000 RT-AXE95Q ET8PRO ET8_V2 GT-AXE16000 ET12))
-	cp $(TOP)/www/sysdep/FUNCTION/WL_SCHED_V2/Advanced_WAdvanced_Content.asp $(INSTALLDIR)/www/Advanced_WAdvanced_Content.asp
+		cp $(TOP)/www/sysdep/FUNCTION/WL_SCHED_V2/Advanced_WAdvanced_Content.asp $(INSTALLDIR)/www/Advanced_WAdvanced_Content.asp
 endif
 endif
 ifeq ($(RTCONFIG_PC_SCHED_V3), y)

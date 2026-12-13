@@ -206,7 +206,7 @@ var extendno = '<% nvram_get("extendno"); %>';
 var FWString = '';
 FWString = firmver.replace(/\./g,"") + "." + buildno;
 if ((extendno != "") && (extendno != "0"))
-	FWString += "_"+extendno;
+FWString += "_"+extendno;
 
 var dl_path="https://dlcdnets.asus.com/pub/ASUS/";
 var dl_beta="LiveUpdate/Release/Wireless_SQ/";
@@ -885,7 +885,7 @@ function detect_update(){
 		document.getElementById('update_scan').style.display="none";
 		document.getElementById('update_states').style.display="";
 		document.getElementById('update_states').innerHTML="Unable to connect to the update server!";
-		return false;	
+		return false;
 	}
 
 	if(download_info > 0){
@@ -1484,7 +1484,7 @@ function show_amas_fw_result() {
 						if (check_is_merlin_fw(fwver)) {
 							ck_fw_result = newfwver.replace(/^(\d+)\.(\d+)\.(\d+).(\d+)\./, "$1$2$3$4.").replace("_",".").replace("_0","");
 						} else {
-							ck_fw_result = newfwver;
+						ck_fw_result = newfwver;
 							$("#amas_update").css("display", "");
 						}
 						$("#amas_" + mac_id + "").children().find(".checkFWResult").addClass("aimesh_fw_release_note");
@@ -1600,7 +1600,7 @@ function show_fw_release_note(event) {
 		else
 			siteurl = download_url;
 	} else {
-		document.amas_release_note.version.value = event.data.newfwver;
+	document.amas_release_note.version.value = event.data.newfwver;
 		siteurl = "";
 	}
 	document.amas_release_note.submit();
@@ -1907,27 +1907,27 @@ function update_AiMesh_fw() {
 					if (check_is_merlin_fw(fwver))
 						$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver.replace(/^(\d+)\.(\d+)\.(\d+).(\d+)\./, "$1$2$3$4.").replace("_0","") + "</span>");
 					else {
-						var current_fwver = $("#amas_" + mac_id + "").find("#current_version .checkFWCurrent").html();
-						if(fwver != current_fwver){
+					var current_fwver = $("#amas_" + mac_id + "").find("#current_version .checkFWCurrent").html();
+					if(fwver != current_fwver){
 
-							if(revertfw_support){
-								if(idx==0){
-									if(RevertFWver != "" && !isSame_org && !isUnderREQ){
-										$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + 	fwver + "</span><span class='aimesh_fw_revert'>Revert</span>");
-									}
-								}
-								else{
-									$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver + "</span><span class='aimesh_fw_revert_node'></span>");
+						if(revertfw_support){
+							if(idx==0){
+								if(RevertFWver != "" && !isSame_org && !isUnderREQ){
+									$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver + "</span><span class='aimesh_fw_revert'>Revert</span>");
 								}
 							}
 							else{
-								$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver + "</span>");
+								$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver + "</span><span class='aimesh_fw_revert_node'></span>");
 							}
 						}
+						else{
+							$("#amas_" + mac_id + "").children("#current_version").html("<#ADSL_FW_item1#> : <span class='checkFWCurrent'>" + fwver + "</span>");
+						}
+					}
 
-						if(afwupg_support && online == 1 && webs_update_enable_orig == 1){
-							$("#amas_" + mac_id + "").children().find(".checkFWCurrent").addClass("aimesh_fw_release_note");
-							$("#amas_" + mac_id + "").children().find(".checkFWCurrent").click({"model_name": model_name, "fwver": fwver}, show_current_release_note);
+					if(afwupg_support && online == 1 && webs_update_enable_orig == 1){
+						$("#amas_" + mac_id + "").children().find(".checkFWCurrent").addClass("aimesh_fw_release_note");
+						$("#amas_" + mac_id + "").children().find(".checkFWCurrent").click({"model_name": model_name, "fwver": fwver}, show_current_release_note);
 						}
 					}
 					var support_manual_fw = check_AiMesh_fw_version(fwver);
@@ -2093,7 +2093,7 @@ function toggle_fw_check(state) {
 					<li id="fw_note2"><#FW_n2#>&nbsp;<#FW_n3#></li>
 					<li id="fw_note3">Get the latest firmware version from the download site at <a style="font-weight: bolder;text-decoration: underline;color:#FFFFFF;" href="https://www.asuswrt-merlin.net/download/" target="_blank">https://www.asuswrt-merlin.net/download/</a></li>
 					<li style="display:none;"id="fw_note5"><#FW_n5#></li>
-					</ol>
+				</ol>
 		  </div>
 		  <br>
 

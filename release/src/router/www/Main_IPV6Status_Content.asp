@@ -213,7 +213,7 @@ function show_pinholes() {
 										<div style="margin:10px 0 10px 5px;" class="splitLine"></div>
 										<div class="formfontdesc"><#ipv6_info_desc#></div>
                                                                         
-										<div style="margin-top:8px">
+										<div style="margin-top:8px">   
 											<div id="ipv6configblock"></div>
 										</div>
 										<br>

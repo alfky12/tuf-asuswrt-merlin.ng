@@ -66,13 +66,13 @@
 	display: flex;
 	justify-content: center;
 }
-.renewLoadingIcon {
-        background-image: url(/images/InternetScan.gif);
-        width: 125px;
-        height: 33px;
-        background-repeat: no-repeat;
-        background-position: 50%;
-        display: none;
+.renewLoadingIcon{
+	background-image: url(/images/InternetScan.gif);
+	width: 125px;
+	height: 33px;
+	background-repeat: no-repeat;
+	background-position: 50%;
+	display: none;
 }
 .clientKeyPanel{
 	width:600px;
@@ -176,14 +176,14 @@ var openvpnd_connected_clients = [];
 var openvpn_clientlist_array = decodeURIComponent('<% nvram_char_to_ascii("", "vpn_server_ccd_val"); %>');
 
 var hmacarray = [
-        ["MD 5", "MD5"],
-        ["SHA 1", "SHA1"],
-        ["SHA 224", "SHA224"],
-        ["SHA 256", "SHA256"],
-        ["SHA 384", "SHA384"],
-        ["SHA 512", "SHA512"],
-        ["RIPEMD 160", "RIPEMD160"],
-        ["RSA MD4", "RSA-MD4"]
+	["MD 5", "MD5"],
+	["SHA 1", "SHA1"],
+	["SHA 224", "SHA224"],
+	["SHA 256", "SHA256"],
+	["SHA 384", "SHA384"],
+	["SHA 512", "SHA512"],
+	["RIPEMD 160", "RIPEMD160"],
+	["RSA MD4", "RSA-MD4"]
 ];
 
 var wans_mode ='<% nvram_get("wans_mode"); %>';
@@ -213,7 +213,7 @@ function initial(){
 	//generate select option of auth digests list
 	add_option(document.form.vpn_server_digest, "Default","default",(currentdigest == "default"));
 	add_option(document.form.vpn_server_digest, "None","none",(currentdigest == "none"));
-	for(var i = 0; i < hmacarray.length; i += 1){
+	for(var i = 0; i < hmacarray.length; i += 1) {
 		add_option(document.form.vpn_server_digest, hmacarray[i][0], hmacarray[i][1], (currentdigest == hmacarray[i][1]));
 	}
 
@@ -252,7 +252,7 @@ function initial(){
 			}
 		);
 		$(".setup_info_icon.adv").click(
-			function() {				
+			function() {			
 				if($("#s46_ports_content").is(':visible'))
 					$("#s46_ports_content").fadeOut();
 				else{
@@ -397,7 +397,7 @@ function applyRule(){
 			if (!validator.range_s46_ports(document.form.vpn_server_port, "none")){
 				if(!confirm(port_confirm)){
 					document.form.vpn_server_port_adv.focus();
-					return false;
+							return false;
 				}
 			}
 		}
@@ -422,7 +422,7 @@ function applyRule(){
 		var pool_start = '<% nvram_get("dhcp_start"); %>';
 		var pool_subnet = pool_start.split(".")[0]+"."+pool_start.split(".")[1]+"."+pool_start.split(".")[2]+".";
 
-		if(document.form.vpn_server_if.value == 'tun'){
+		if(document.form.vpn_server_if.value == 'tun'){ 	
 			if(vpnSubnet.value == ""){
 				alert("<#JS_fieldblank#>");
 				vpnSubnet.focus();
@@ -561,7 +561,7 @@ function applyRule(){
 				}
 			}
 		}
-
+		
 		if(isSupport("ipv6")){
 			var ipv6_service = httpApi.nvramGet(["ipv6_service"]).ipv6_service;
 			if(ipv6_service != "disabled"){
@@ -622,7 +622,7 @@ function applyRule(){
 		var get_group_value = function () {
 			var rule_num = document.getElementById("openvpnd_clientlist_table").rows.length;
 			var item_num = document.getElementById("openvpnd_clientlist_table").rows[0].cells.length;
-			var tmp_value = "";
+			var tmp_value = "";	
 
 			for(var i = 1; i < rule_num; i += 1) {
 				tmp_value += "<"		
@@ -634,7 +634,7 @@ function applyRule(){
 						tmp_value += document.getElementById("openvpnd_clientlist_table").rows[i].cells[j].innerHTML;
 					}
 					else {
-						tmp_value += document.getElementById("openvpnd_clientlist_table").rows[i].cells[j].title;
+					tmp_value += document.getElementById("openvpnd_clientlist_table").rows[i].cells[j].title;
 					}					
 					if(j != item_num - 2)
 						tmp_value += ">";
@@ -657,35 +657,35 @@ function applyRule(){
 			document.form.action_script.value = "stop_vpnserver" + openvpn_unit;
 		}
 
-		document.form.vpn_serverx_clientlist.value = get_group_value();
+			document.form.vpn_serverx_clientlist.value = get_group_value();
 
-		var getAdvancedValue = function () {
-			var client_num = document.getElementById("openvpn_clientlist_table").rows.length;
-			var item_num = document.getElementById("openvpn_clientlist_table").rows[0].cells.length;
-			var tmp_value = "";
-			for(var i = 0; i < client_num; i += 1) {
-				// Insert first field (1), which enables the client.
-				tmp_value += "<1>";
-				for(var j = 0; j < item_num - 1; j += 1) {
-					if (j == 3)
-						tmp_value += (document.getElementById("openvpn_clientlist_table").rows[i].cells[j].innerHTML == "Yes" ? 1 : 0);
-					else
-						tmp_value += document.getElementById("openvpn_clientlist_table").rows[i].cells[j].innerHTML;
+			var getAdvancedValue = function () {
+				var client_num = document.getElementById("openvpn_clientlist_table").rows.length;
+				var item_num = document.getElementById("openvpn_clientlist_table").rows[0].cells.length;
+				var tmp_value = "";		
+				for(var i = 0; i < client_num; i += 1) {
+					// Insert first field (1), which enables the client.
+					tmp_value += "<1>";
+					for(var j = 0; j < item_num - 1; j += 1) {
+						if (j == 3)
+							tmp_value += (document.getElementById("openvpn_clientlist_table").rows[i].cells[j].innerHTML == "Yes" ? 1 : 0);
+						else
+							tmp_value += document.getElementById("openvpn_clientlist_table").rows[i].cells[j].innerHTML;
 
-					if(j != item_num - 2)
-						tmp_value += ">";
+						if(j != item_num - 2)
+							tmp_value += ">";
+					}
 				}
-			}
 				
-			if(tmp_value == "<"+"<#IPConnection_VSList_Norule#>" || tmp_value == "<1>")
-				tmp_value = "";
+				if(tmp_value == "<"+"<#IPConnection_VSList_Norule#>" || tmp_value == "<1>")
+					tmp_value = "";
 
-			document.form.vpn_server_ccd_val.value = tmp_value;
-
+				document.form.vpn_server_ccd_val.value = tmp_value;
+				
 			if (document.form.vpn_server_pdns.value != "<% nvram_get("vpn_server_pdns"); %>")
-				document.form.action_script.value += ";restart_dnsmasq";
+					document.form.action_script.value += ";restart_dnsmasq";
 
-		}();
+			}();
 		
 		handle_ipv6_submit_settings();
 		showLoading();
@@ -763,17 +763,17 @@ function del_Row(rowdata){
 	var i = rowdata.parentNode.parentNode.rowIndex;
 	document.getElementById("openvpnd_clientlist_table").deleteRow(i);
 	overlib_str3.splice(i,1);
-	var vpn_server_clientlist_value = "";
-	var rowLength = document.getElementById("openvpnd_clientlist_table").rows.length;
+  	var vpn_server_clientlist_value = "";
+  	var rowLength = document.getElementById("openvpnd_clientlist_table").rows.length;
 	for(var k = 1; k < rowLength; k += 1){
-		vpn_server_clientlist_value += "<";
+				vpn_server_clientlist_value += "<";
 
 		if (document.getElementById("openvpnd_clientlist_table").rows[k].cells[1].innerHTML.lastIndexOf("...") < 0)
 			vpn_server_clientlist_value += document.getElementById("openvpnd_clientlist_table").rows[k].cells[1].innerHTML;
 		else
-			vpn_server_clientlist_value += document.getElementById("openvpnd_clientlist_table").rows[k].cells[1].title;
+				vpn_server_clientlist_value += document.getElementById("openvpnd_clientlist_table").rows[k].cells[1].title;
 
-		vpn_server_clientlist_value += ">";
+				vpn_server_clientlist_value += ">";
 
 		vpn_server_clientlist_value += overlib_str3[k];
 	}
@@ -880,7 +880,7 @@ function update_vpn_server_state() {
 
 		success: function() {
 			if(vpnd_state != '2' && (vpnd_errno == '1' || vpnd_errno == '2')){
-				document.getElementById('openvpn_initial').style.display = "none";
+				document.getElementById('openvpn_initial').style.display = "none";    						
 				document.getElementById('openvpn_error_message').innerHTML = "<span><#vpn_openvpn_fail1#></span>";
 				document.getElementById('openvpn_error_message').style.display = "";
 			}
@@ -979,7 +979,7 @@ function update_visibility(){
 	var dhcp = getRadioValue(document.form.vpn_server_dhcp);
 	var ccd = getRadioValue(document.form.vpn_server_ccd);
 	var hmac_orig = '<% nvram_get("vpn_server_hmac"); %>';
-
+		
 	showhide("server_snnm", (iface == "tun"));
 	showhide("server_c2c", ccd);
 	showhide("server_ccd_excl", ccd);
@@ -995,8 +995,8 @@ function update_visibility(){
 
 function edit_Keys() {
 	cal_panel_block("tlsKey_panel", 0.15);
-	$("#tlsKey_panel").fadeIn(300);
-}
+		$("#tlsKey_panel").fadeIn(300);
+	}
 
 function updateCRTValue(){
 	$.ajax({
@@ -1023,7 +1023,7 @@ function updateCRTValue(){
 					document.openvpnTLSKeyForm.edit_vpn_crt_server_crl.value = vpn_crt_server2_crl[0].replace(/&#10/g, "\n").replace(/&#13/g, "\r");
 					document.openvpnTLSKeyForm.edit_vpn_crt_server_static.value = vpn_crt_server2_static[0].replace(/&#10/g, "\n").replace(/&#13/g, "\r");
 					document.openvpnTLSKeyForm.edit_vpn_crt_server_extra.value = vpn_crt_server2_extra[0].replace(/&#10/g, "\n").replace(/&#13/g, "\r");
-				}
+			}
 		}
 	})
 }
@@ -1146,9 +1146,9 @@ function del_openvpnRow(r) {
 }
 
 function cancel_Key_panel() {
-	this.FromObject ="0";
-	$("#tlsKey_panel").fadeOut(300);	
-}
+		this.FromObject ="0";
+		$("#tlsKey_panel").fadeOut(300);	
+	}
 
 
 function save_keys() {
@@ -1196,7 +1196,7 @@ function generate_client_key() {
 		show_clientKey_panel();
 	} else {
 		alert("Error generating client key: " + (key || "Unknown error"));
-	}
+	}		
 }
 
 async function copy_clientKey() {
@@ -1424,7 +1424,7 @@ function handle_ipv6_submit_settings(){
 <div id="tlsKey_panel"  class="contentM_qis">
 	<!--===================================Beginning of tls Content===========================================-->
 	<table class="QISform_wireless" border=0 align="center" cellpadding="5" cellspacing="0">
-		<form method="post" name="openvpnTLSKeyForm" action="/start_apply.htm" target="hidden_frame">
+	<form method="post" name="openvpnTLSKeyForm" action="/start_apply.htm" target="hidden_frame">
 		<input type="hidden" name="current_page" value="Advanced_VPN_OpenVPN.asp">
 		<input type="hidden" name="next_page" value="Advanced_VPN_OpenVPN.asp">
 		<input type="hidden" name="modified" value="0">
@@ -1438,7 +1438,7 @@ function handle_ipv6_submit_settings(){
 		<input type="hidden" name="vpn_crt_server1_crt" value="" disabled>
 		<input type="hidden" name="vpn_crt_server1_key" value="" disabled>
 		<input type="hidden" name="vpn_crt_server1_dh" value="" disabled>
-		<input type="hidden" name="vpn_crt_server1_crl" value="" disabled>
+		<input type="hidden" name="vpn_crt_server1_crl" value="" disabled>	
 		<input type="hidden" name="vpn_crt_server1_extra" value="" disabled>
 		<input type="hidden" name="vpn_crt_server2_ca" value="" disabled>
 		<input type="hidden" name="vpn_crt_server2_crt" value="" disabled>
@@ -1515,7 +1515,7 @@ function handle_ipv6_submit_settings(){
 				<div style="margin-top:5px;width:100%;text-align:center;">
 					<input class="button_gen" type="button" onclick="cancel_Key_panel();" value="<#CTL_Cancel#>">
 					<input class="button_gen" type="button" onclick="save_keys();" value="<#CTL_onlysave#>">	
-				</div>
+				</div>					
 			</td>
 		</tr>
 	</form>
@@ -1532,11 +1532,11 @@ function handle_ipv6_submit_settings(){
 		<div style="margin-top:20px; justify-content: center; display:flex; flex-direction:row; gap:0.5em;">
 			<input class="button_gen" type="button" onclick="copy_clientKey();" value="Copy">
 			<input class="button_gen" type="button" onclick="close_clientKey_panel();" value="Close">
-		</div>
+			</div>
 		<div style="margin-top:10px; height:1.2em; justify-content: center; display:flex; flex-direction:row;">
 			<span id="key_copied_notice" style="display:none;color:#FFCC00;margin-top:5px;">Key copied to clipboard!</span>
-		</div>
-	</div>
+							</div>
+</div>
 	<!--===================================Ending of Client Key Content===========================================-->
 </div>
 
@@ -1600,7 +1600,7 @@ function handle_ipv6_submit_settings(){
 											<th><#vpn_openvpn_enable#></th>
 											<td>
 												<div id="radio_VPNServer_enable"></div>
-												<script type="text/javascript">
+												<script type="text/javascript">													
 													$("#radio_VPNServer_enable").addClass("icon_switch");
 													if(vpn_server_enable == "1")
 														$("#radio_VPNServer_enable").addClass("on");
@@ -1612,13 +1612,13 @@ function handle_ipv6_submit_settings(){
 														$(this).toggleClass("on");
 														if($(this).hasClass("on")){
 															enable_openvpn(1);
-															document.form.VPNServer_enable.value = "1";
-															formShowAndHide(1, "openvpn");
+														document.form.VPNServer_enable.value = "1";
+														formShowAndHide(1, "openvpn");
 														}else{
 															enable_openvpn(0);
-															document.form.VPNServer_enable.value = "0";
-															formShowAndHide(0, "openvpn");
-														}
+														document.form.VPNServer_enable.value = "0";
+														formShowAndHide(0, "openvpn");
+													}
 													});
 												</script>
 											</td>
@@ -1628,9 +1628,9 @@ function handle_ipv6_submit_settings(){
 											<td>
 												<select id="selSwitchMode" onchange="switchMode(this.options[this.selectedIndex].value)" class="input_option">
 													<option value="1" selected><#menu5_1_1#></option>
-													<option value="2"><#menu5#></option>									
-												</select>		
-											</td>											
+													<option value="2"><#menu5#></option>
+												</select>
+											</td>
 										</tr>
 										<tr id="trRSAEncryptionBasic">
 											<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(32,8);"><#RSA_Encryption#></a></th>
@@ -1661,17 +1661,17 @@ function handle_ipv6_submit_settings(){
 												<script type="text/javascript">
 													document.getElementById("exportToLocal").onclick = function(){
 													location.href = 'client<% nvram_get("vpn_server_unit"); %>.ovpn';
-													}
+													}	
 												</script>
-												<div id="openvpn_initial" style="display:none;margin-left:5px;">
-													<span>
-														<#vpn_openvpn_init#>
-														<img src="images/InternetScan.gif" />
-													</span>
-											</div>
+              									<div id="openvpn_initial" style="display:none;margin-left:5px;">
+              										<span>              												
+              											 <#vpn_openvpn_init#>
+              											 <img src="images/InternetScan.gif" />
+              										</span>              											
+              									</div>
 
-											<div id="openvpn_error_message" style="display:none;margin-left:5px;"></div>
-										</tr>
+              									<div id="openvpn_error_message" style="display:none;margin-left:5px;"></div>	
+          								</tr>
 										<tr id="openvpn_re_cert" style="display:none;" data-group="cert_btn">
 											<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(33,2);"><#vpn_ipsec_re_cert#></a></th>
 											<td>
@@ -1714,20 +1714,20 @@ function handle_ipv6_submit_settings(){
 												<li><a id="faq_iPhone" href="https://www.asus.com/support/FAQ/1004471/" target="_blank" style="text-decoration:underline;">iPhone/iPad</a></li>
 												<li><a id="faq_android" href="https://www.asus.com/support/FAQ/1004466/" target="_blank" style="text-decoration:underline;">Android</a></li>
 											<ol>
-										</div>
+										</div>										
 
 										<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" class="FormTable_table" style="margin-top:8px;">
 											<thead>
 											<tr>
 												<td colspan="4"><#Username_Pwd#>&nbsp;(<#List_limit#>&nbsp;32)</td>
 											</tr>
-											</thead>
+											</thead>								
 											<tr>
 												<th><#PPPConnection_x_WANLink_itemname#></th>
 												<th><#Username#></th>
 												<th><#HSDPAConfig_Password_itemname#></th>
 												<th><#list_add_delete#></th>
-											</tr>
+											</tr>			  
 											<tr>
 												<td width="15%" style="text-align:center;">-
 												</td>
@@ -1741,10 +1741,10 @@ function handle_ipv6_submit_settings(){
 												<td width="15%">
 													<div><input type="button" class="add_btn" onClick="addRow_Group(32);" value=""></div>
 												</td>
-											</tr>
-										</table>
-
-										<div id="openvpnd_clientlist_Block"></div>
+											</tr>	 			  
+										</table>        
+														
+										<div id="openvpnd_clientlist_Block"></div>	
 									</div>
 
 									<div id="divAdvanced" style="display:none;margin-top:8px;">
@@ -1787,14 +1787,14 @@ function handle_ipv6_submit_settings(){
 												<td>
 													<input type="button" onclick="edit_Keys();" value="Edit...">
 												</td>
-											</tr>
+		 									</tr>
 											<tr id="server_userpass">
 												<th>Username/Password Authentication</th>
 												<td>
 													<input type="radio" name="vpn_server_userpass_auth" class="input" value="1" onclick="enable_server_igncrt(this.value);;" <% nvram_match_x("", "vpn_server_userpass_auth", "1", "checked"); %>><#checkbox_Yes#>
 													<input type="radio" name="vpn_server_userpass_auth" class="input" value="0" onclick="enable_server_igncrt(this.value);" <% nvram_match_x("", "vpn_server_userpass_auth", "0", "checked"); %>><#checkbox_No#>
 												</td>
-											</tr>
+		 									</tr>
 											<tr id="server_igncrt">
 												<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(32,9);"><#vpn_openvpn_AuthOnly#></a></th>
 												<td>
@@ -1824,7 +1824,7 @@ function handle_ipv6_submit_settings(){
 													<select name="vpn_server_digest" class="input_option" onChange="update_digest();"></select>
 													<span id="digest_hint" class="hint-color">(Not recommended)<!--untranslated--></span>
 												</td>
-											</tr>
+											</tr>			
 											<tr id="server_snnm">
 												<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(32,11);"><#vpn_openvpn_SubnetMsak#></a></th>
 												<td>
@@ -1860,7 +1860,7 @@ function handle_ipv6_submit_settings(){
 													<input type="radio" name="vpn_server_dhcp" class="input" value="1" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_dhcp", "1", "checked"); %>><#checkbox_Yes#>
 													<input type="radio" name="vpn_server_dhcp" class="input" value="0" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_dhcp", "0", "checked"); %>><#checkbox_No#>
 												</td>
-											</tr>
+		 									</tr>
 											<tr id="server_range">
 												<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(32,14);"><#vpn_openvpn_ClientPool#></a></th>
 												<td>
@@ -1888,13 +1888,13 @@ function handle_ipv6_submit_settings(){
 													<input type="radio" name="vpn_server_pdns" class="input" value="1" <% nvram_match_x("", "vpn_server_pdns", "1", "checked"); %>><#checkbox_Yes#>
 													<input type="radio" name="vpn_server_pdns" class="input" value="0" <% nvram_match_x("", "vpn_server_pdns", "0", "checked"); %>><#checkbox_No#>
 												</td>
-											</tr>
+		 									</tr>
 											<tr id="ncp_ciphers">
 												<th>Data ciphers</th>
 												<td>
 													<input type="text" maxlength="127" class="input_32_table" name="vpn_server_ncp_ciphers" value="<% nvram_get("vpn_server_ncp_ciphers"); %>" autocorrect="off" autocapitalize="off" spellcheck="false">
 												</td>
-											</tr>
+		 									</tr>
 											<tr>
 												<th>Log verbosity</th>
 												<td>
@@ -1908,7 +1908,7 @@ function handle_ipv6_submit_settings(){
 													<input type="radio" name="vpn_server_ccd" class="input" value="1" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_ccd", "1", "checked"); %>><#checkbox_Yes#>
 													<input type="radio" name="vpn_server_ccd" class="input" value="0" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_ccd", "0", "checked"); %>><#checkbox_No#>
 												</td>
-											</tr>
+		 									</tr>
 											<tr id="server_c2c">
 												<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(32,20);"><#vpn_openvpn_ClientMutual#></a></th>
 												<td>
@@ -1922,7 +1922,7 @@ function handle_ipv6_submit_settings(){
 													<input type="radio" name="vpn_server_ccd_excl" class="input" value="1" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_ccd_excl", "1", "checked"); %>><#checkbox_Yes#>
 													<input type="radio" name="vpn_server_ccd_excl" class="input" value="0" onclick="update_visibility();" <% nvram_match_x("", "vpn_server_ccd_excl", "0", "checked"); %>><#checkbox_No#>
 												</td>
-											</tr>
+		 									</tr>
 										</table>
 										<!-- Advanced setting table end-->
 										<!-- Allowed Clients setting table start-->
@@ -1943,22 +1943,22 @@ function handle_ipv6_submit_settings(){
 												<div id="VPNClientList_Block_PC" class="VPNClientList_Block_PC"></div>
 												<td width="36%">
 													<input type="text" class="input_25_table" maxlength="64" name="vpn_clientlist_commonname_0" autocorrect="off" autocapitalize="off">
-												</td>
+								 				</td>
 												<td width="20%">
-													<input type="text" class="input_15_table" maxlength="15" name="vpn_clientlist_subnet_0"  onkeypress="return validator.isIPAddr(this, event);" autocorrect="off" autocapitalize="off">
-												</td>
+								 					<input type="text" class="input_15_table" maxlength="15" name="vpn_clientlist_subnet_0"  onkeypress="return validator.isIPAddr(this, event);" autocorrect="off" autocapitalize="off">
+								 				</td>
 												<td width="20%">
-													<input type="text" class="input_15_table" maxlength="15" name="vpn_clientlist_netmask_0"  onkeypress="return validator.isIPAddr(this, event);" autocorrect="off" autocapitalize="off">
-												</td>
-												<td width="12%">
+								 					<input type="text" class="input_15_table" maxlength="15" name="vpn_clientlist_netmask_0"  onkeypress="return validator.isIPAddr(this, event);" autocorrect="off" autocapitalize="off">
+								 				</td>
+								 				<td width="12%">
 													<select name="vpn_clientlist_push_0" class="input_option">
 														<option value="0" selected><#checkbox_No#></option>
 														<option value="1"><#checkbox_Yes#></option>
 													</select>
 												</td>
-												<td width="12%">
-													<input class="add_btn" type="button" onClick="addRow_Group_Advanced(128);" name="vpn_clientlist2" value="">
-												</td>
+								 				<td width="12%">
+								 					<input class="add_btn" type="button" onClick="addRow_Group_Advanced(128);" name="vpn_clientlist2" value="">
+								 				</td>
 											</tr>
 										</table>
 										<div id="openvpn_clientlist_Block"></div>

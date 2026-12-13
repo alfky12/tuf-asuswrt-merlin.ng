@@ -399,7 +399,7 @@ function applyRule(){
 				dhcp_staticlist += "<" + item.mac + ">"  + item.ip + ">" + item.dns + ">" + item.hostname;
 		});
 		document.form.dhcp_staticlist.value = dhcp_staticlist;
-               
+
 		// Only restart the whole network if needed
                
 		if ((document.form.dhcp_wins_x.value != dhcp_wins_ori) ||
@@ -957,7 +957,7 @@ function importCSV(e){
 					<input type="radio" value="1" name="dhcpd_querylog" class="content_input_fd" onClick="return change_common_radio(this, 'LANHostConfig', 'dhcpd_querylog', '1')" <% nvram_match("dhcpd_querylog", "1", "checked"); %>><#checkbox_No#>
 				</td>
 			  </tr>
-
+			  
 			  <tr>
 				<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(5,2);"><#LANHostConfig_DomainName_itemname#></a></th>
 				<td>

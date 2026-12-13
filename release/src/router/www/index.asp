@@ -566,7 +566,7 @@ function show_smart_connect_status(){
 
 function show_ddns_status(){
 	var ddns_enable = '<% nvram_get("ddns_enable_x"); %>';
-	var ddns_server_x = '<% nvram_get("ddns_server_x"); %>';
+	var ddns_server_x = '<% nvram_get("ddns_server_x");%>';
 	var ddnsName;
 	var ddns_hostname_x = '<% nvram_get("ddns_hostname_x"); %>';
 	var ddns_username_x = '<% nvram_get("ddns_username_x"); %>';

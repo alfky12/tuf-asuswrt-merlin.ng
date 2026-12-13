@@ -456,13 +456,13 @@ var cookie = {
 };
 
 var Session = Session || (function(){
- 	var win = window.top || window;
+	var win = window.top || window;
 	try{
 		var store = (win.name ? JSON.parse(win.name) : {});
 		function Save() {
 			win.name = JSON.stringify(store);
 		}
-
+		
 		if (window.addEventListener) window.addEventListener("unload", Save, false);
 		else if (window.attachEvent) window.attachEvent("onunload", Save);
 		else window.onunload = Save;
@@ -1206,7 +1206,7 @@ var radio_all_disabled = (function(){
 	 && (wlan2_radio_flag == '' || wlan2_radio_flag == '0')){
 		return true;
 	 }
-
+	
 	 return false;
 })();
 var block_all_device = (function(){
@@ -1393,7 +1393,7 @@ function show_banner(L3){// L3 = The third Level of Menu
 	}
 
 
- 	if(rog_support && current_url.indexOf("GameDashboard") != -1){
+	if(rog_support && current_url.indexOf("GameDashboard") != -1){
  		banner_code +='<td valign="center" class="titledown" width="auto" style="visibility: hidden">';
  	}
  	else{
@@ -1423,10 +1423,10 @@ function show_banner(L3){// L3 = The third Level of Menu
 		banner_code +='<td width="30" id="notification_status_td"><div><div id="noti_event_count" style="display:none"><div id="noti_event_num"></div></div><div id="notification_status"></div></div><div id="notification_desc"></div></td>\n';
 	else
 		banner_code +='<td width="30" id="notification_status1" class="notificationOn"><div id="notification_status" class="notificationOn"></div><div id="notification_desc" class=""></div></td>\n';
-	
+
 	if(bwdpi_support && isSwMode('rt') && qos_enable_flag && qos_type_flag == "1")
-		banner_code +='<td width="30"><div id="bwdpi_status" class=""></div></td>\n';	
-		
+		banner_code +='<td width="30"><div id="bwdpi_status" class=""></div></td>\n';
+
 //	if(wifi_hw_sw_support && !downsize_8m_support && !downsize_4m_support){
 			banner_code +='<td width="30"><div id="wifi_hw_sw_status" class="wifihwswstatusoff"></div></td>\n';
 //	}
@@ -1883,7 +1883,7 @@ function showMenuTree(menuList, menuExclude){
 				if( dsl_support && (current_url.indexOf("Advanced_DSL_Content") == 0 || current_url.indexOf("Advanced_VDSL_Content") == 0 || current_url.indexOf("Advanced_WAN_Content") == 0 || current_url.indexOf("Advanced_Modem_Content") == 0)){
 					tab_code += (j == 1 || j == 3) ? 'tabClicked' : 'tab';	//show 1st tab css as class 'tabClicked'
 				}
-				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0){
+				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0) {
 					tab_code += (j == 0 || j == 3) ? 'tabClicked' : 'tab';	// Show fist tab css as class 'tabClicked'
 				}
 				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0) {
@@ -1959,7 +1959,7 @@ function showMenuTree(menuList, menuExclude){
 					if(curMenu.tab[j].url.indexOf("Advanced_WireguardClient_Content.asp") == 0) {
 						clickedItem.tab = clickedItem_tabVPNC;
 					} else {
-						clickedItem.tab = (curMenu.tab[cookie.get("clickedItem_tab")]) ? parseInt(cookie.get("clickedItem_tab")) : 0;
+					clickedItem.tab = (curMenu.tab[cookie.get("clickedItem_tab")]) ? parseInt(cookie.get("clickedItem_tab")) : 0;
 					}
 				}
 				cookie.set("clickedItem_tab", clickedItem.tab);
@@ -2346,21 +2346,21 @@ function browser_compatibility(){
 			}
 		}
 		else{
-		$('<div>')
-			.css({"margin-top":"-140px"})
-			.append($container.children())
-			.appendTo($container)
-	}
+			$('<div>')
+				.css({"margin-top":"-140px"})
+				.append($container.children())
+				.appendTo($container)
+		}	
 	}
 	catch(e){
 		var container = document.getElementById('tabMenu').parentNode;
-		var newDiv = document.createElement('div');	
+		var newDiv = document.createElement('div');
 		if(top_banner_hint > 0){
 			var newDiv_marginTop = -110 + ((top_banner_hint - 1) * 20);
 			newDiv.style.marginTop = newDiv_marginTop + "px";
 		}
 		else{
-		newDiv.style.marginTop = "-140px";
+			newDiv.style.marginTop = "-140px";
 		}
 		
 		for(var i=0; i<container.children.length; i++){
@@ -2710,10 +2710,10 @@ function show_top_status(){
 			FWString += '_swisscom';
 		showtext(document.getElementById("firmver"), FWString);
 	}
-	else{
+  	else{
 		showtext(document.getElementById("firmver"), swpjverno + '_' + extendno);
-	}
-
+ 	}
+	
 	// no_op_mode
 	if ((!dsl_support || support_site_modelid=="DSL-AX82U") && !lyra_hide_support){
 
@@ -3810,24 +3810,24 @@ function refreshStatus(xhr){
 				}
 		}	
 		else if(wl_info.band5g_support || wl_info.band6g_support){
-			if(wlan0_radio_flag == "0" && wlan1_radio_flag == "0"){
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
-			else{
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
+				if(wlan0_radio_flag == "0" && wlan1_radio_flag == "0"){
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
+				else{
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
 		}
 		else{
 				if(wl_info.wlan0_radio_flag == "0"){
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
-			else{
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
+				else{
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
 		}
 	}
 	else	// No HW switch - reflect actual radio states
@@ -3857,9 +3857,9 @@ function refreshStatus(xhr){
 			document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff"; 
 			document.getElementById("wifi_hw_sw_status").onclick = function(){}
 		}
- 		document.getElementById("wifi_hw_sw_status").onmouseover = function(){overHint(8);}
-		document.getElementById("wifi_hw_sw_status").onmouseout = function(){nd();}
-	}
+		document.getElementById("wifi_hw_sw_status").onmouseover = function(){overHint(8);}
+		document.getElementById("wifi_hw_sw_status").onmouseout = function(){nd();}		
+	}	
 
 	// usb.storage
 	if(usb_support){

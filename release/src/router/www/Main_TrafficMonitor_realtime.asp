@@ -6,7 +6,7 @@
 <meta HTTP-EQUIV="Expires" CONTENT="-1">
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <title><#Web_Title#> - <#traffic_monitor#> : <#menu4_2_1#></title>
-<link rel="stylesheet" type="text/css" href="index_style.css">
+<link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="icon" href="images/favicon.png">
@@ -78,7 +78,7 @@ function init(){
 	update_traffic();
 }
 
-
+		
 function toggle_refresh(){
 	if (refresh_toggle == 1) {
 		refresh_toggle = 0;
@@ -104,7 +104,7 @@ function init_data_object(){
 			last_speed_data[ifname] = {};
 			last_speed_data[ifname].rx = 0;
 			last_speed_data[ifname].tx = 0;
-		}
+}
 
 /* Canvas */
 		var htmldata = '<table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3"  class="FormTable">';
@@ -324,55 +324,55 @@ function drawGraph(ifname){
 	  <div id="subMenu"></div>
 	</td>
 
-	<td valign="top">
-		<div id="tabMenu" class="submenuBlock"></div>
-		<!--===================================Beginning of Main Content===========================================-->
-		<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
-		<tr>
+  <td valign="top">
+		<div id="tabMenu" class="submenuBlock"></div>		
+      	<!--===================================Beginning of Main Content===========================================-->
+      	<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
+  		<tr>
 			<td align="left"  valign="top">
-			<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">
-				<tbody>
-				<tr>
-					<td bgcolor="#4D595D" valign="top">
-						<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="TMTable">
+			<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">		
+				<tbody>	
+	      		<tr>
+					<td bgcolor="#4D595D" valign="top"  >
+		  				<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="TMTable">
+        			<tr>
+						<td>
+							<table width="100%" >
 							<tr>
-								<td>
-									<table width="100%">
-										<tr>
-											<td  class="formfonttitle" align="left">
-												<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
-											</td>
-											<td>
-												<div align="right">
+							<td  class="formfonttitle" align="left">								
+										<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
+									</td>
+							<td>
+     						<div align="right">
 													<select id="page_select" onchange="tm_switchPage(this.options[this.selectedIndex].value, '1')" class="input_option">
-														<option value="1" selected><#menu4_2_1#></option>
-														<option value="2"><#menu4_2_2#></option>
-														<option value="3"><#menu4_2_3#></option>
+									<option value="1" selected><#menu4_2_1#></option>
+									<option value="2"><#menu4_2_2#></option>
+									<option value="3"><#menu4_2_3#></option>
 														<option value="4">Monthly</option>
 														<option value="5">Settings</option>
-													</select>
-												</div>
-											</td></tr></table>
-								</td>
-							</tr>
-							<tr>
-								<td height="5"><div class="splitLine"></div></td>
-							</tr>
-							<tr>
+								</select>	    
+							</div>
+							</td></tr></table>
+						</td>
+        			</tr>
+        			<tr>
+          				<td height="5"><div class="splitLine"></div></td>
+        			</tr>
+        			<tr>
 								<td><div class="apply_gen"><input id="refresh_button" type="button" onClick="toggle_refresh();" value="Pause" class="button_gen"></div></td>
-							</tr>
-							<tr>
+        			</tr>
+        			<tr>
 								<td id="graph_content"></td>
-							</tr>
-						</table>
+					</tr>
+						</table>					
 					</td>
 				</tr>
-				</tbody>
-			</table>
-			</td>
-		</tr>
-		</table>
-	</td>
+			</tbody>		
+			</table>	
+		</td>
+	</tr>
+	</table>				
+	</td>   	 
 	</tr>
 </table>
 

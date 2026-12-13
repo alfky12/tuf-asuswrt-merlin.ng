@@ -111,7 +111,7 @@ function show_tor_redir_list(){
 		//user icon
 		var userIconBase64 = "NoIcon";
 		var clientName, deviceType, deviceVender;
-		for(var i=1; i<tor_redir_array.length; i++){
+		for(var i = 1; i < tor_redir_array.length; i++){
 
 			mac = tor_redir_array[i];
 

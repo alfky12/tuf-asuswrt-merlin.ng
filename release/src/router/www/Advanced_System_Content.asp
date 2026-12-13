@@ -384,7 +384,7 @@ function initial(){
 		}
 		hideport(document.form.misc_http_x[0].checked);
 	}
-
+	
 	if(ssh_support){
 		check_sshd_enable('<% nvram_get("sshd_enable"); %>');
 		document.form.sshd_authkeys.value = document.form.sshd_authkeys.value.replace(/>/gm,"\r\n");
@@ -467,9 +467,9 @@ function initial(){
 		$("#hdd_spindown_table").css("display", "");
 
 		$("#usb_idle_enable_tr").css("display", "");
-		change_hddSpinDown($('select[name="usb_idle_enable"]').val());
-		$('select[name="usb_idle_enable"]').prop("disabled", false);
-		$('input[name="usb_idle_timeout"]').prop("disabled", false);
+			change_hddSpinDown($('select[name="usb_idle_enable"]').val());
+			$('select[name="usb_idle_enable"]').prop("disabled", false);
+			$('input[name="usb_idle_timeout"]').prop("disabled", false);
 
 		if (document.form.usb_idle_exclude.value.indexOf("a") != -1)
 			document.form.usb_idle_exclude_a.checked = true;
@@ -489,7 +489,7 @@ function initial(){
 			document.form.usb_idle_exclude_h.checked = true;
 		if (document.form.usb_idle_exclude.value.indexOf("i") != -1)
 			document.form.usb_idle_exclude_i.checked = true;
-	}
+		}
 
 	if ( (ntpd_support) && (isSwMode('rt')) )
 		showhide("ntpd_redir_tr", '<% nvram_get("ntpd_enable"); %>');
@@ -753,10 +753,10 @@ function applyRule(){
 
 			action_script_tmp += "restart_usb_idle;";
 		}
-
+		
 		if(restart_httpd_flag) {
 			action_script_tmp += "restart_httpd;";
-
+			
 			if (('<% nvram_get("enable_ftp"); %>' == "1")
 				&& ('<% nvram_get("ftp_tls"); %>' == "1")) {
 					action_script_tmp += "restart_ftpd;";
@@ -900,7 +900,7 @@ function validForm(){
 */
 	if(!validator.rangeAllowZero(document.form.shell_timeout_x, 10, 999, orig_shell_timeout_x))
 		return false;
-
+	
 	if((document.form.sshd_enable.value != 0) && (document.form.sshd_authkeys.value.length == 0) && (!document.form.sshd_pass[0].checked)){
 		alert("You must configure at least one SSH authentication method!");
 		return false;
@@ -1131,7 +1131,7 @@ var dstoff_end_m,dstoff_end_w,dstoff_end_d,dstoff_end_h;
 function parse_dstoffset(_dstoffset){     //Mm.w.d/h,Mm.w.d/h
 	if(_dstoffset){
 		var dstoffset_startend = _dstoffset.split(",");
-
+    			
 		if(dstoffset_startend[0] != "" && dstoffset_startend[0] != undefined){
 			var dstoffset_start = trim(dstoffset_startend[0]);
 			var dstoff_start = dstoffset_start.split(".");
@@ -2845,7 +2845,7 @@ function build_boostkey_options() {
 						document.getElementById("http_enable").options[2].text = "<#Setting_factorydefault_value#>";
 					}
 				</script>
-
+		
 				<tr id="http_lanport">
 					<th>HTTP LAN port</th>
 					<td>

@@ -149,7 +149,7 @@ function show_vserver() {
 									<div style="margin:10px 0 10px 5px;" class="splitLine"></div>
 									<br>
 
-									<div style="margin-top:8px">
+									<div style="margin-top:8px">   
 										<div id="vserverblock"></div>
 									</div>
 									<br>

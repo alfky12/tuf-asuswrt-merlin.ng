@@ -382,26 +382,26 @@ function setShowNames(obj) {
 <input type="hidden" name="firmver" value="<% nvram_get("firmver"); %>">
 
 <table class="content" align="center" cellpadding="0" cellspacing="0">
-	<tr>
-		<td width="17">&nbsp;</td>
-		<td valign="top" width="202">
-			<div id="mainMenu"></div>
-			<div id="subMenu"></div>
-		</td>
-		<td valign="top">
-			<div id="tabMenu" class="submenuBlock"></div>
-			<!--===================================Beginning of Main Content===========================================-->
-				<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
-					<tr>
-						<td valign="top">
+  <tr>
+    <td width="17">&nbsp;</td>
+    <td valign="top" width="202">
+		<div id="mainMenu"></div>
+		<div id="subMenu"></div>
+	</td>
+    <td valign="top">
+		<div id="tabMenu" class="submenuBlock"></div>
+		<!--===================================Beginning of Main Content===========================================-->
+		<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
+			<tr>
+				<td valign="top" >          
 							<table width="760px" border="0" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3"  class="FormTitle" id="FormTitle">
 								<tbody>
-								<tr bgcolor="#4D595D">
-									<td valign="top">
-										<div>&nbsp;</div>
-										<div class="formfonttitle"><#System_Log#> - <#System_act_connections#></div>
-										<div style="margin:10px 0 10px 5px;" class="splitLine"></div>
-										<div class="formfontdesc"><#System_log_connections#></div>
+						<tr bgcolor="#4D595D">
+							<td valign="top">
+								<div>&nbsp;</div>
+								<div class="formfonttitle"><#System_Log#> - <#System_act_connections#></div>
+								<div style="margin:10px 0 10px 5px;" class="splitLine"></div>
+								<div class="formfontdesc"><#System_log_connections#></div>
 										<div class="formfontdesc">Click on a column header to sort by that field.</div>
 										<div class="formfontdesc">Public IP addresses can be clicked on to launch a lookup on <a href="https://whatismyipaddress.com/" target="_blank" style="cursor:pointer; text-decoration:underline;">https://whatismyipaddress.com/</a>.</div>
 										<table cellpadding="4" width="100%" class="FormTable_table"><thead><tr><td colspan="2">Display options</td></tr></thead>
@@ -415,8 +415,8 @@ function setShowNames(obj) {
 													<option value="5">5 seconds</option>
 													<option value="10">10 seconds</option>
 												</select>
-											</td>
-										</tr>
+							</td>
+						</tr>
 										<tr>
 											<th>Display client names</th>
 											<td>
@@ -499,14 +499,14 @@ function setShowNames(obj) {
 									</td>
 								</tr>
 								</tbody>
-							</table>
-						</td>
-					</tr>
-				</table>
-			<!--===================================Ending of Main Content===========================================-->
-		</td>
-		<td width="10" align="center" valign="top">&nbsp;</td>
-	</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+		<!--===================================Ending of Main Content===========================================-->
+    </td>
+    <td width="10" align="center" valign="top">&nbsp;</td>
+  </tr>
 </table>
 <div id="footer"></div>
 </form>

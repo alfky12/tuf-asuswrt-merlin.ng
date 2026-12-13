@@ -153,7 +153,7 @@ define(function(){
 					{url: "Tools_Sysinfo.asp", tabName: "Sysinfo"},
 					{url: "Tools_OtherSettings.asp", tabName: "Other Settings"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 
 			/* ============================================================================================================ */
@@ -342,9 +342,9 @@ define(function(){
 			menus: function(){
 				var retArray = [];
 
-                if(!wifiRadar_support){
-                    retArray.push("menu_WifiRadar");
-                }
+				if(!wifiRadar_support){
+					retArray.push("menu_WifiRadar");
+				}
 				if(!nfsd_support){
 					retArray.push("Advanced_AiDisk_NFS.asp");
 				}
@@ -566,7 +566,7 @@ define(function(){
 					retArray.push("Main_ConnStatus_Content.asp");
 					retArray.push("Main_TrafficMonitor_realtime.asp");
 				}
-				
+
 				if(!pptpd_support){
 					retArray.push("Advanced_VPN_PPTP.asp");
 				}

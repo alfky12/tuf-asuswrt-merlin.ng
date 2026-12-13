@@ -544,7 +544,7 @@ function showInputfield(v){
 
 		inputCtrl(document.form.ipv6_ifdev_select, 0);
 		inputCtrl(document.form.ipv6_dhcp_pd[0], 0);
-		inputCtrl(document.form.ipv6_dhcp_pd[1], 0);	
+		inputCtrl(document.form.ipv6_dhcp_pd[1], 0);
 		inputCtrl(document.form.ipv6_dhcp6c_release[0], 0);
 		inputCtrl(document.form.ipv6_dhcp6c_release[1], 0);
 		inputCtrl(document.form.ipv6_dhcp_pd[1], 0);
@@ -917,8 +917,8 @@ function validForm(){
 					!validator.isLegal_ipv6(document.form.ipv6_prefix)){
 					return false;
 			}
-	}
-
+	}		
+	
 	if(document.form.ipv6_service.value=="6rd" && document.form.ipv6_6rd_dhcp[1].checked){
 			if(!validator.ipRange(document.form.ipv6_6rd_router, "")) return false;  //6rd ip4 router
 			if(!validator.range(document.form.ipv6_6rd_ip4size, 0, 32)) return false;  //6rd ip4 router mask length
@@ -929,7 +929,7 @@ function validForm(){
 			}
 
 	}
-
+	
 	return true;
 }
 
@@ -1225,7 +1225,7 @@ function genWANSoption(){
 					</td>
 				</tr>
 
-			<tr style="display:none;">
+				<tr style="display:none;">
 				<th>Release prefix on exit</th>
 				<td>
 					<input type="radio" name="ipv6_dhcp6c_release" class="input" value="1" <% nvram_match("ipv6_dhcp6c_release", "1","checked"); %>><#WLANConfig11b_WirelessCtrl_button1name#>

@@ -400,7 +400,7 @@ function ajaxCallJsonp(target){
     data.success(function(msg){
     	parent.retObj = msg;
 		parent.db("Success!");
-    });
+			});
 
     data.error(function(msg){
 		parent.db("Error on fetch data!")

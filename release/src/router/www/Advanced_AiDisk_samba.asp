@@ -703,7 +703,7 @@ function applyRule(){
 			reboot_confirm=1;
 		}
 	}
-
+        
         if(reboot_confirm==1){
         	
 		if(confirm("<#AiMesh_Node_Reboot#>")){

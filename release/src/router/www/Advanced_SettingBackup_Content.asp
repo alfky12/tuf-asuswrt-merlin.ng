@@ -138,7 +138,7 @@ function uploadJFFS(){
 		document.getElementById('jffsstatus').style.display = "";
 		document.form.action = "jffsupload.cgi";
 		document.form.submit();
-	}
+	}	
 }
 
 var dead = 0;

@@ -860,7 +860,7 @@ var validator = {
 			}
 			return false;
 		}
- 	},
+	},
 
 	isPortRange: function(o,event){
 		var keyPressed = event.keyCode ? event.keyCode : event.which;
@@ -2475,13 +2475,13 @@ var validator = {
 		}
 	},
 
-        domainName_flag: function(_value) {
-                //domin name
-		var domainNameFormat = /^((?:(?:(?:\w[\.\-\+]?)*)\w)+)((?:(?:(?:\w[\.\-\+]?){0,62})\w)+)\.(\w{2,})$/;
-                if(domainNameFormat.test(_value))
-                        return true;
-                else
-                        return false;
+	domainName_flag: function(_value) {
+		//domin name
+		var domainNameFormat = /^((?:(?:(?:\w[\.\-\+]?)*)\w)+)((?:(?:(?:\w[\.\-\+]?){0,62})\w)+)\.(\w{2,})$/; 
+		if(domainNameFormat.test(_value))
+			return true;
+		else
+			return false;
 	},
 
 	dwb_check_wl_setting: function(_jsonPara) {
@@ -2513,5 +2513,5 @@ var validator = {
 			}
 		}
 		return status;
-        }
+	}
 };

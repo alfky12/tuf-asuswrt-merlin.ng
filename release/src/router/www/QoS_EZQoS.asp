@@ -1123,7 +1123,7 @@
                     document.form.action_wait.value = "<% get_default_reboot_time(); %>";
                 }
                 if(document.getElementById("auto").checked){
-                    show_up_down(0);
+                show_up_down(0);
                 } else {
                     show_up_down(1);
                 }

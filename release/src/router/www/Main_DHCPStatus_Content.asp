@@ -149,7 +149,7 @@ function show_leases() {
 										<div class="formfontdesc"><#DHCPlease_title#></div>
 										<div class="formfontdesc">Click on a column header to sort by that field.</div>
 
-                                                                                <div style="margin-top:8px">
+										<div style="margin-top:8px">   
 											<div id="leaseblock"></div>
 										</div>
 										<br>
@@ -158,8 +158,8 @@ function show_leases() {
 										</div>
 									</td>
 								</tr>
-								</tbody>
-							</table>
+								</tbody>		  
+							</table>	
 						</td>
 					</tr>
 				</table>

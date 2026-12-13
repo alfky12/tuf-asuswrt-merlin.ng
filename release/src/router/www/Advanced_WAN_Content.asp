@@ -956,7 +956,7 @@ function validForm(){
 				alert("Invalid UPNP ports!  First port must be lower than last port value.");
 	                        return false;
 		}
-	}
+			}		 	
 	
 	if(document.form.wan_heartbeat_x.value.length > 0)
 		 if(!validator.string(document.form.wan_heartbeat_x))
@@ -1337,8 +1337,8 @@ function fixed_change_wan_type(wan_type){
 		}
 		else{
 			document.form.wan_ppp_echo.value = default_ppp_echo;
-		}
-		ppp_echo_control();
+	}
+	ppp_echo_control();
 	}
 }
 
@@ -2361,8 +2361,8 @@ function showInfo(){
 										<input type="text" maxlength="5" name="upnp_min_port_ext" class="input_6_table" value="<% nvram_get("upnp_min_port_ext"); %>" onkeypress="return validator.isNumber(this,event);">
 											to
 										<input type="text" maxlength="5" name="upnp_max_port_ext" class="input_6_table" value="<% nvram_get("upnp_max_port_ext"); %>" onkeypress="return validator.isNumber(this,event);">
-									</td>
-							</tr>										
+								</td>
+							</tr>
 
 							<tr style="display:none;">
 								<th><#WANAggregation_enable#></th>

@@ -8,7 +8,7 @@
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="icon" href="images/favicon.png">
 <title><#Network_Tools#> - Netstat</title>
-<link rel="stylesheet" type="text/css" href="index_style.css">
+<link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <link rel="stylesheet" type="text/css" href="device-map/device-map.css">
 <script type="text/javascript" src="/js/jquery.js"></script>
@@ -47,7 +47,7 @@ var netoolApi = {
 				if(data.search("XU6J03M6") == -1){
 					setTimeout(function(){
 						netoolApi.check(fileName);
-					}, 500);
+					}, 500);				
 				}
 				else{
 					$("#loadingIcon").hide();
@@ -72,7 +72,7 @@ function hideCNT(obj){
 		document.getElementById("netstat_td").style.display="none";
 		document.getElementById("netstat_nat_td").style.display="";
 		document.getElementById("ipfilter_tr").style.display="";
-	}
+}
 	return true;
 }
 
@@ -146,9 +146,9 @@ function setClientIP(ipaddr){
 												<select id="cmdMethod" class="input_option" name="cmdMethod" onchange="hideCNT(this);">
 													<option value="6" selected>Netstat</option>
 													<option value="7">Netstat-NAT</option>
-												</select>
-											</td>
-										</tr>
+ 												</select>
+											</td>										
+										</tr>										
 										<tr>
 											<th width="20%"><#NetworkTools_option#></th>
 											<td id="netstat_td">
@@ -167,7 +167,7 @@ function setClientIP(ipaddr){
 												<input type="checkbox" class="options" value="10000000"><#Display_routingtable#>
 												<br>
 												<input type="checkbox" class="options" value="00000100"><#sockets_not_resolve_names#>
-											</td>
+											</td>			
 											<td id="netstat_nat_td" style="display:none;">
 												<input type="checkbox" class="options" value="00000010">Strip header
 												<br>
