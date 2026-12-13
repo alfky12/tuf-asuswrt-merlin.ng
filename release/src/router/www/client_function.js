@@ -468,7 +468,7 @@ function getUploadIconList() {
 	return list
 }
 
-function getVenderIconClassName(venderName) {
+function getVendorIconClassName(venderName) {
 	var vender_class_name = "";
 	var match_data = venderName.match(venderArrayRE);
 	if(Boolean(match_data) && match_data[0] != undefined) {
@@ -1749,7 +1749,7 @@ function select_image(type,  vender) {
 	document.getElementById("card_client_image").style.backgroundSize = "";
 	document.getElementById("card_client_image").className = "clientIcon_no_hover "+ type;
 	if(vender != "" && type == "type0" && !downsize_4m_support) {
-		var venderIconClassName = getVenderIconClassName(vender.toLowerCase());
+		var venderIconClassName = getVendorIconClassName(vender.toLowerCase());
 		if(venderIconClassName != "") {
 			document.getElementById("card_client_image").className = "venderIcon_no_hover "+ venderIconClassName;
 			document.getElementById("card_client_image").style.backgroundSize = "180%";
@@ -2714,7 +2714,7 @@ function drawClientListBlock(objID) {
 					clientListCode += "</div>";
 				}
 				else if(clientlist_sort[j].vender != "" ) {
-					var venderIconClassName = getVenderIconClassName(clientlist_sort[j].vender.toLowerCase());
+					var venderIconClassName = getVendorIconClassName(clientlist_sort[j].vender.toLowerCase());
 					if(venderIconClassName != "" && !downsize_4m_support) {
 						clientListCode += "<div style='height:42px;width:42px;background-size:77px;cursor:default;' class='venderIcon_no_hover " + venderIconClassName + "' title='"+ clientlist_sort[j].deviceTypeName +"'></div>";
 					}

@@ -26,6 +26,8 @@
 #define PERIOD_NORMAL			5*TIMER_HZ      /* minisecond */
 #define PERIOD_10_SEC			10*TIMER_HZ
 #define PERIOD_30_SEC			30*TIMER_HZ
+#define PERIOD_120_SEC			120*TIMER_HZ
+#define PERIOD_600_SEC			600*TIMER_HZ
 #define PERIOD_86400_SEC		86400*TIMER_HZ
 
 #define SCHED_DAEMON_DEBUG		"/tmp/SCHED_DAEMON_DEBUG"
@@ -69,6 +71,12 @@ static void task_pc_time_quota(struct timer_entry *timer, void *data);
 #ifndef RTCONFIG_AVOID_TZ_ENV
 static void task_timezone_checking(struct timer_entry *timer, void *data);
 #endif
+#ifdef RTCONFIG_GTBOOSTER
+static void task_ark_signature(struct timer_entry *timer, void *data);
+static void task_ark_alive(struct timer_entry *timer, void *data);
+static void task_ark_protection(struct timer_entry *timer, void *data);
+static void task_ark_history(struct timer_entry *timer, void *data);
+#endif
 ///////////////////////////////////// task prototype /////////////////////////////////////
 
 ///////////////////////////////////// signal handler prototype /////////////////////////////////////
@@ -92,6 +100,12 @@ static struct task_table sd_task_t[] =
 #ifndef RTCONFIG_AVOID_TZ_ENV
         {SIGALRM, 0, task_timezone_checking, 0, PERIOD_10_SEC},
 #endif
+#ifdef RTCONFIG_GTBOOSTER
+        {SIGALRM, 0, task_ark_signature, 0, PERIOD_86400_SEC},
+        {SIGALRM, 0, task_ark_alive, 0, PERIOD_120_SEC},
+        {SIGALRM, 0, task_ark_protection, 0, PERIOD_120_SEC},
+        {SIGALRM, 0, task_ark_history, 0, PERIOD_120_SEC},
+#endif
         {SIGUSR1, 0, sched_daemon_sigusr1, 0, 0},
         {SIGTERM, 0, sched_daemon_exit, 0, 0},
         {SIGCHLD, 0, sched_daemon_reap, 0, 0},
@@ -109,6 +123,8 @@ static struct itimerval itv;
 static int period_time_quota_sec = 0;
 #endif
 static int period_30_sec = 0;
+static int period_120_sec = 0;
+static int period_600_sec = 0;
 static int period_3600_sec = 0;
 static int period_86400_sec = 0;
 ///////////////////////////////////// task prototype /////////////////////////////////////
@@ -125,6 +141,12 @@ static void task_pc_time_quota(void);
 #endif
 #ifndef RTCONFIG_AVOID_TZ_ENV
 static void task_timezone_checking(void);
+#endif
+#ifdef RTCONFIG_GTBOOSTER
+static void task_ark_signature(void);
+static void task_ark_alive(void);
+static void task_ark_protection(void);
+static void task_ark_history(void);
 #endif
 ///////////////////////////////////// task prototype /////////////////////////////////////
 
@@ -250,6 +272,20 @@ static void sched_daemon(int sig)
 
 	task_wireless_schedule();
 
+/*======== The following is for period 120 seconds ========*/
+	if (period_120_sec)
+		return;
+
+#ifdef RTCONFIG_GTBOOSTER
+	task_ark_alive();
+	task_ark_protection();
+	task_ark_history();
+#endif
+
+/*======== The following is for period 600 seconds ========*/
+	if (period_600_sec)
+		return;
+
 /*======== The following is for period 1 hour ========*/
 	if (period_3600_sec)
 		return;
@@ -264,6 +300,9 @@ static void sched_daemon(int sig)
 #endif
 #ifdef RTCONFIG_PC_REWARD
 	task_pc_reward_cleaner();
+#endif
+#ifdef RTCONFIG_GTBOOSTER
+	task_ark_signature();
 #endif
 }
 #endif
@@ -692,6 +731,60 @@ static void task_timezone_checking(void)
 #endif
 }
 #endif	/* RTCONFIG_AVOID_TZ_ENV */
+
+#ifdef RTCONFIG_GTBOOSTER
+#ifdef USE_TIMERUTIL
+static void task_ark_signature(struct timer_entry *timer, void *data)
+#else
+static void task_ark_signature(void)
+#endif
+{
+	ark_sig_update_flow();
+
+#ifdef USE_TIMERUTIL
+	mod_timer(timer, PERIOD_86400_SEC);
+#endif
+}
+
+#ifdef USE_TIMERUTIL
+static void task_ark_alive(struct timer_entry *timer, void *data)
+#else
+static void task_ark_alive(void)
+#endif
+{
+	check_ark_alive_service();
+
+#ifdef USE_TIMERUTIL
+	mod_timer(timer, PERIOD_120_SEC);
+#endif
+}
+
+#ifdef USE_TIMERUTIL
+static void task_ark_protection(struct timer_entry *timer, void *data)
+#else
+static void task_ark_protection(void)
+#endif
+{
+	exe_ark_protection();
+
+#ifdef USE_TIMERUTIL
+	mod_timer(timer, PERIOD_120_SEC);
+#endif
+}
+
+#ifdef USE_TIMERUTIL
+static void task_ark_history(struct timer_entry *timer, void *data)
+#else
+static void task_ark_history(void)
+#endif
+{
+	exe_ark_history();
+
+#ifdef USE_TIMERUTIL
+	mod_timer(timer, PERIOD_120_SEC);
+#endif
+}
+#endif
 
 #ifdef USE_TIMERUTIL
 static void sched_daemon_sigusr1(struct timer_entry *timer, void *data)

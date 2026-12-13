@@ -15,14 +15,16 @@
 #define TRAFFIC_ANALYZER        0x02
 
 #define MON_30_PERIOD           30    /* second */
+/* No need to save right after the daemon starts: bwdpi_db_10 already saves in the first
+ * minutes, so wait longer for the first wake-up to avoid running TrafficAnalyzer at the same time.
+ * Only the first wake-up is delayed, the following ones go back to the top of each hour. */
+#define MON_START_DELAY         90    /* second */
 #define MON_120_PERIOD          120   /* second */
 #define MON_3600_PERIOD         3600  /* second */
 static int debug = 0;
 static int value = 0;
-static int is_first = 1;
 static int hm_alarm_status = 0;
 static struct itimerval itv;
-#define ANALYZER_TIMEOUT       30
 
 static void alarmtimer(unsigned long sec, unsigned long usec)
 {
@@ -32,12 +34,17 @@ static void alarmtimer(unsigned long sec, unsigned long usec)
 	setitimer(ITIMER_REAL, &itv, NULL);
 }
 
+/*
+ * Forks TrafficAnalyzer twice and waits for each, up to BWDPI_SQL_EVAL_TIMEOUT secs,
+ * so it can block for about 2 * BWDPI_SQL_EVAL_TIMEOUT secs.
+ * Call it from a main loop or rc_service only, never from a signal handler.
+ */
 void hm_traffic_analyzer_save()
 {
 	char *analyzer_exe_argv[] = {"TrafficAnalyzer", "-e", NULL};
 	char *analyzer_size_argv[] = {"TrafficAnalyzer", "-d", BWDPI_ANA_DB_SIZE, NULL};
 
-	_eval(analyzer_size_argv, NULL, ANALYZER_TIMEOUT, NULL);
+	_eval(analyzer_size_argv, NULL, BWDPI_SQL_EVAL_TIMEOUT, NULL);
 
 	if (!f_exists(DEVNODE) || !f_exists("/dev/idpfw")) {
 		_dprintf("%s : dpi engine doesn't exist, not to save any database\n", __FUNCTION__);
@@ -45,7 +52,7 @@ void hm_traffic_analyzer_save()
 		return;
 	}
 
-	_eval(analyzer_exe_argv, NULL, ANALYZER_TIMEOUT, NULL);
+	_eval(analyzer_exe_argv, NULL, BWDPI_SQL_EVAL_TIMEOUT, NULL);
 	//logmessage("hour monitor", "store traffic analyzer data"); // DEBUG
 }
 
@@ -112,7 +119,24 @@ static void hour_monitor_save_database()
 		hm_traffic_analyzer_save();
 }
 
-static void catch_sig_exit(int sig)
+/* set by the signal handler, consumed by the main loop */
+static volatile sig_atomic_t got_alrm = 0;
+static volatile sig_atomic_t got_term = 0;
+
+/* the handler only sets flags, the work runs in the main loop */
+static void catch_sig(int sig)
+{
+	if (sig == SIGALRM)
+	{
+		got_alrm = 1;
+	}
+	else if (sig == SIGTERM)
+	{
+		got_term = 1;
+	}
+}
+
+static void exit_daemon(void)
 {
 	alarmtimer(0, 0);
 	hour_monitor_save_database(); /* use for save database only */
@@ -147,11 +171,6 @@ int diff_timer()
 		else {
 			diff_sec = MON_3600_PERIOD;
 		}
-
-		if (is_first) {
-			diff_sec = MON_30_PERIOD;
-			is_first = 0;
-		}
 	}
 	else
 	{
@@ -168,7 +187,7 @@ int diff_timer()
 	return diff_sec;
 }
 
-static void catch_sig_alrm(int sig)
+static void hour_monitor_work(void)
 {
 	int timer_val = diff_timer();
 
@@ -186,7 +205,8 @@ static void catch_sig_alrm(int sig)
 int hour_monitor_main(int argc, char **argv)
 {
 	FILE *fp;
-	sigset_t sigs_to_catch;
+	struct sigaction sa;
+	sigset_t sigs_to_catch, wait_mask;
 
 	debug = nvram_get_int("hour_monitor_debug");
 
@@ -213,21 +233,42 @@ int hour_monitor_main(int argc, char **argv)
 	sigaddset(&sigs_to_catch, SIGTERM);
 	sigaddset(&sigs_to_catch, SIGALRM);
 	sigprocmask(SIG_UNBLOCK, &sigs_to_catch, NULL);
+	sigprocmask(SIG_SETMASK, NULL, &wait_mask); /* mask used while sleeping in sigsuspend() */
 
-	signal(SIGTERM, catch_sig_exit);
-	signal(SIGALRM, catch_sig_alrm);
+	memset(&sa, 0, sizeof(sa));
+	sa.sa_handler = catch_sig;
+	sa.sa_flags = SA_RESTART; /* _eval() waits with waitpid(), without this a signal makes it return early */
+	sigemptyset(&sa.sa_mask);
+	sigaction(SIGTERM, &sa, NULL);
+	sigaction(SIGALRM, &sa, NULL);
 
 	if (debug) {
 		_dprintf("%s: ntp_ready=%d, DST=%s\n", __FUNCTION__, nvram_get_int("ntp_ready"), nvram_safe_get("time_zone_x"));
 		logmessage("hour monitor", "ntp_ready=%d, DST=%s", nvram_get_int("ntp_ready"), nvram_safe_get("time_zone_x"));
 	}
 
-	// alarm 30 secs
-	alarmtimer(MON_30_PERIOD, 0);
+	// the first wake-up, no need to save right after starting
+	alarmtimer(MON_START_DELAY, 0);
 
 	while (1)
 	{
-		pause();
+		/* Block while checking the flags, so a signal cannot arrive between the check
+		 * and going to sleep; sigsuspend() unblocks them atomically. The work runs
+		 * unblocked, otherwise the processes it starts would inherit a blocked SIGTERM. */
+		sigprocmask(SIG_BLOCK, &sigs_to_catch, NULL);
+		while (!got_alrm && !got_term)
+		{
+			sigsuspend(&wait_mask);
+		}
+		got_alrm = 0;
+		sigprocmask(SIG_UNBLOCK, &sigs_to_catch, NULL);
+
+		if (got_term)
+		{
+			exit_daemon();
+		}
+
+		hour_monitor_work();
 	}
 
 	return 0;

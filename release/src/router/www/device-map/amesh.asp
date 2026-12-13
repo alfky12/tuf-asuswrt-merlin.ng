@@ -2429,7 +2429,7 @@ function gen_AiMesh_node_client(_nodeClient_array) {
 				nodeClientHtml += "<div class='clientIcon_no_hover " + icon_type + " aimesh_node_client_icon_default'></div>";
 			}
 			else if(nodeClientObj.vendor != "" ) {
-				var venderIconClassName = getVenderIconClassName(nodeClientObj.vendor.toLowerCase());
+				var venderIconClassName = getVendorIconClassName(nodeClientObj.vendor.toLowerCase());
 				if(venderIconClassName != "" && !downsize_4m_support) {
 					nodeClientHtml += "<div class='venderIcon_no_hover " + venderIconClassName + " aimesh_node_client_icon_vendor'></div>";
 				}

@@ -408,19 +408,19 @@ function show_tor_settings(value){
 						<tr id="tor_socks_tr" style="display:none;">
 				  			<th>Socks Port</th>
 				  			<td>
-				  				<input type="text" maxlength="5" name="Tor_socksport" class="input_6_table" value="<% nvram_get(" Tor_socksport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
+				  				<input type="text" maxlength="5" name="Tor_socksport" class="input_6_table" value="<% nvram_get("Tor_socksport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
 				  			</td>
 						</tr>					 	
 						<tr id="tor_trans_tr" style="display:none;">
 				  			<th>Trans Port</th>
 				  			<td>
-				  				<input type="text" maxlength="5" name="Tor_transport" class="input_6_table" value="<% nvram_get(" Tor_transport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
+				  				<input type="text" maxlength="5" name="Tor_transport" class="input_6_table" value="<% nvram_get("Tor_transport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
 				  			</td>
 						</tr>		
 						<tr id="tor_dns_tr" style="display:none;">
 				  			<th>DNS Port</th>
 				  			<td>
-				  				<input type="text" maxlength="5" name="Tor_dnsport" class="input_6_table" value="<% nvram_get(" Tor_dnsport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
+				  				<input type="text" maxlength="5" name="Tor_dnsport" class="input_6_table" value="<% nvram_get("Tor_dnsport"); %>" onKeyPress="return validator.isNumber(this,event);" onBlur="return validator.numberRange(this, 0, 65535);">
 							</td>
 						</tr>
 						<tr id="tor_redir_tr" style="display:none;">

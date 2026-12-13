@@ -492,7 +492,7 @@ apply.v6opt = function(){
 		$("#wan_dhcp_option_checkbox").prop("checked", false);
 		$("#wan_dhcp_option_checkbox").prev().toggleClass('ui-checkbox-on ui-checkbox-off');
 	}
-	
+
 	if(isWANChanged()){
 		$.ajax({
 			url: "/s46reset.cgi",
@@ -1138,14 +1138,14 @@ apply.wireless = function(){
 		if(hasBlank([$("#wireless_ssid_" + band), $("#wireless_key_" + band)])) return false;
 		if(!validator.stringSSID(document.getElementById("wireless_ssid_" + band))) return false;
 		if(!validator.psk(document.getElementById("wireless_key_" + band))) return false;
-		
+
 		if(isSku("KR")){
 			if(!validator.psk_KR(document.getElementById("wireless_key_" + band))) return false;
 		}
 
 		if(isWeakString($("#wireless_key_" + band).val(), "wpa_key")){
 			if(!confirm("<#JS_common_passwd#>")){
-				$("#wireless_key_" + band).showTextHint("<#AiProtection_scan_note11#>"); 
+				$("#wireless_key_" + band).showTextHint("<#AiProtection_scan_note11#>");
 				return false;
 			}
 		}
@@ -1172,7 +1172,7 @@ apply.wireless = function(){
 			else{
 				qisPostData.wl0_auth_mode_x = "psk2sae"; // 6g is in smart connect band
 				qisPostData.wl0_mfp = "1";
-			}			
+			}
 		}
 		else if(get_wl_unit_by_band("6G") != "" && qisPostData.smart_connect_x == '3'){
 			qisPostData.wl0_auth_mode_x = "psk2";
@@ -1199,14 +1199,14 @@ apply.wireless = function(){
 			else{
 				qisPostData.wl1_auth_mode_x = "psk2sae"; // 6g is in smart connect band
 				qisPostData.wl1_mfp = "1";
-			}			
+			}
 		}
 		else if(get_wl_unit_by_band("6G") != "" && qisPostData.smart_connect_x == '3'){
 			qisPostData.wl1_auth_mode_x = "psk2";
 			qisPostData.wl1_mfp = "0";
 		}
 		else{
-			qisPostData.wl1_auth_mode_x = "psk2";			
+			qisPostData.wl1_auth_mode_x = "psk2";
 		}
 
 		qisPostData.wl1_crypto = "aes";
@@ -1234,7 +1234,7 @@ apply.wireless = function(){
 		if($("#wireless_ssid_3").length){if(!wirelessValidator(3)) return false;}
 
 		qisPostData.wl3_ssid = ($("#wireless_ssid_3").length) ? $("#wireless_ssid_3").val() : scProfile.ssid;
-		qisPostData.wl3_wpa_psk = ($("#wireless_key_3").length) ? $("#wireless_key_3").val() : scProfile.wpa_psk;		
+		qisPostData.wl3_wpa_psk = ($("#wireless_key_3").length) ? $("#wireless_key_3").val() : scProfile.wpa_psk;
 
 		if(get_wl_unit_by_band("6G1") == "3" || get_wl_unit_by_band("6G2") == "3"){
 			qisPostData.wl3_auth_mode_x = "sae";
@@ -3446,16 +3446,16 @@ goTo.OCNVC = function(){
 goTo.V6OPT = function(){
 	if(systemVariable.originWanType.toLowerCase() !== "v6opt"){
 		postDataModel.remove(wanObj.all);
-		
+
 		postDataModel.insert(wanObj.general);
 		postDataModel.insert(wanObj.v6opt);
 		qisPostData.wan_proto = "v6opt";
 	}
-	
+
 	if(systemVariable.manualWanSetup){
 		systemVariable.manualWanType = 'V6OPT';
 	}
-	
+
 	apply.v6opt();
 };
 
@@ -4051,9 +4051,9 @@ goTo.Wireless = function(){
 			else
 				return getAllWlArray();
 		})()
-		
+
 		genWirelessInputField(wlArray);
-		
+
 		if($(".wirelessBand").length == 1)
 			$("#wireless_sync_checkbox").enableCheckBox(false);
 		else
@@ -4074,7 +4074,7 @@ goTo.Wireless = function(){
 			}
 			else{
 				var scArray = getScArray(systemVariable.scMode)
-				__wlArray = scArray.wlArray; 
+				__wlArray = scArray.wlArray;
 				qisPostData.smart_connect_x = scArray.value;
 				if(isSupport("smart_connect_v2")){
 					if(isSupport("smart_connect_v2")){
@@ -4083,14 +4083,14 @@ goTo.Wireless = function(){
 				}
 
 				setupFronthaulNetwork(qisPostData.smart_connect_x);
-				
+
 				if(get_wl_unit_by_band("6G") != "" && qisPostData.smart_connect_x !== '0'){
 					$('#wifi6e_legacy_hint').show();
 				}
 			}
 
 			genWirelessInputField(__wlArray);
-			
+
 			if($(".wirelessBand").length == 1)
 				$("#wireless_sync_checkbox").enableCheckBox(false);
 			else
@@ -4169,7 +4169,7 @@ goTo.Wireless = function(){
 		$("#wireless_mobile_abortBtn").hide();
 	}
 
-/*	
+/*
 	if(isSupport("ENABLE_IPv6") && systemVariable.isDefault && !qisPostData.hasOwnProperty("ipv6_service")){
 		postDataModel.insert(wanObj.v6plus);
 		qisPostData.ipv6_service = "ipv6pt";
@@ -4668,8 +4668,8 @@ goTo.NoWan = function(){
 				setTimeout(function(){$("#noWanDsl").fadeIn(500);}, 500);
 			}
 			else if($("#noWanEth").is(":visible")){
-				$("#noWanEth").fadeOut(500);	
-				setTimeout(function(){$("#noWanUsb").fadeIn(500);}, 500);	
+				$("#noWanEth").fadeOut(500);
+				setTimeout(function(){$("#noWanUsb").fadeIn(500);}, 500);
 			}
 			else{
 				$("#noWanUsb").fadeOut(500);
@@ -5194,9 +5194,9 @@ goTo.Yadns = function(){
 systemVariable.eulaRetryCount = 0;
 
 goTo.EULA = function(){
-	const policyStatus = PolicyStatus()
+	PolicyStatus()
 		.then(data => {
-			if(data.EULA =="1"){
+			if (data.EULA_read == 1) {
 				goTo.PP();
 			} else {
 				const policy_page = document.querySelector('#policy_page');
@@ -5212,7 +5212,7 @@ goTo.EULA = function(){
 
 
 goTo.PP = function () {
-	const policyStatus = PolicyStatus()
+	PolicyStatus()
 		.then(data => {
 			const policy_page = document.querySelector('#policy_page');
 			const qisPolicyPageComponent = new QisPolicyPageComponent({

@@ -1601,6 +1601,10 @@ config RTCONFIG_N18UTXBF
 	bool "enable TXBF for RT-N18U"
 	default n
 
+config RTCONFIG_GTBOOSTER
+	bool "GT-Booster ark engine"
+	default n
+
 config RTCONFIG_BWDPI
 	bool "TrendMicro DPI engine and iQoS and Partenl Control"
 	default n
@@ -1636,6 +1640,10 @@ config RTCONFIG_ROG
 
 config RTCONFIG_ROG_UI
 	bool "ROG theme support"
+	default n
+
+config RTCONFIG_TUF_UI
+	bool "TUF theme support"
 	default n
 
 config RTCONFIG_GEOIP

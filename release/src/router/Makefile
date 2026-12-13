@@ -958,6 +958,14 @@ obj-$(RTCONFIG_PERMISSION_MANAGEMENT) += PMS_DBapis
 
 obj-$(RTCONFIG_SPEEDTEST) += curl
 
+obj-$(RTCONFIG_GTBOOSTER) += ark
+obj-$(RTCONFIG_GTBOOSTER) += pcre-8.31
+obj-$(RTCONFIG_GTBOOSTER) += expat-2.0.1
+obj-$(RTCONFIG_GTBOOSTER) += dbus-1.8.8
+obj-$(RTCONFIG_GTBOOSTER) += libgdbm
+obj-$(RTCONFIG_GTBOOSTER) += libevent-2.0.21
+obj-$(RTCONFIG_GTBOOSTER) += avahi
+
 obj-$(RTCONFIG_BWDPI) += sqlite
 obj-$(RTCONFIG_BWDPI) += bwdpi_source
 obj-$(RTCONFIG_TRAFFIC_LIMITER) += sqlite
@@ -1602,8 +1610,16 @@ obj-$(RTCONFIG_NFCM) += libmnl-1.0.4
 obj-$(RTCONFIG_NFCM) += libnetfilter_conntrack-1.0.7
 obj-$(RTCONFIG_NFCM) += libnetfilter_cttimeout-1.0.0
 
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libev-4.33
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += sqlite
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += json-c
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libnfnetlink-$(NETLINK_LIB_VER)
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libmnl-1.0.4
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libnetfilter_conntrack-1.0.7
+obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libnetfilter_cttimeout-1.0.0
 obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += dnsqd
 obj-$(RTCONFIG_DNSQUERY_INTERCEPT) += libnetfilter_queue
+
 #OPPO
 obj-$(RTCONFIG_ROUTERBOOST) += asus_rbd
 
@@ -4816,17 +4832,17 @@ ifeq ($(RTCONFIG_DSL),y)
 	install -D tr069/conf/ASUSWRT/tr_181.xml.dsl $(INSTALLDIR)/tr069/usr/tr/tr_181.xml
 else
 	install -D tr069/conf/ASUSWRT/tr_181.xml $(INSTALLDIR)/tr069/usr/tr/tr_181.xml
-	install -D tr069/conf/tr181.conf $(INSTALLDIR)/tr069/usr/tr/tr181.conf
 endif
+	install -D tr069/conf/tr181.conf $(INSTALLDIR)/tr069/usr/tr/tr181.conf
 #else
 ifeq ($(RTCONFIG_DSL),y)
 	install -D tr069/conf/ASUSWRT/tr_98.xml.dsl $(INSTALLDIR)/tr069/usr/tr/tr_98.xml
 else
 	install -D tr069/conf/ASUSWRT/tr_98.xml $(INSTALLDIR)/tr069/usr/tr/tr_98.xml
-	install -D tr069/conf/tr098.conf $(INSTALLDIR)/tr069/usr/tr/tr098.conf
 endif
-	install -D tr069/conf/trcurrency.conf $(INSTALLDIR)/tr069/usr/tr/trcurrency.conf
+	install -D tr069/conf/tr098.conf $(INSTALLDIR)/tr069/usr/tr/tr098.conf
 #endif
+	install -D tr069/conf/trcurrency.conf $(INSTALLDIR)/tr069/usr/tr/trcurrency.conf
 
 nt_center/stamp-h1:
 	touch $@
@@ -5740,12 +5756,12 @@ endif
 
 zlib/stamp-h1:
 	cd zlib && \
-	CC=$(CC) AR="ar rc" RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS) -fPIC" LDSHAREDLIBC="$(EXTRALDFLAGS)" \
+	CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS) -fPIC" LDSHAREDLIBC="$(EXTRALDFLAGS)" \
 	./configure --shared --prefix=/usr --libdir=/usr/lib
 	touch $@
 
 zlib: zlib/stamp-h1
-	@$(MAKE) -C zlib CC=$(CC) AR="ar" RANLIB=$(RANLIB) LD=$(LD) all && $(MAKE) $@-stage
+	@$(MAKE) -C zlib CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) all && $(MAKE) $@-stage
 
 zlib-clean:
 	-@$(MAKE) -C zlib clean
@@ -5753,7 +5769,6 @@ zlib-clean:
 
 zlib-install:
 	@$(SEP)
-# commented out for mt-daapd-svn-1696
 ifneq ($(MEDIA_SERVER_STATIC),y)
 	install -d $(INSTALLDIR)/zlib/usr/lib
 	install -D zlib/libz.so.1 $(INSTALLDIR)/zlib/usr/lib/
@@ -7135,7 +7150,7 @@ curl/Makefile: curl/configure
 		--disable-threaded-resolver --disable-ntlm-wb \
 		--disable-doh --disable-netrc --disable-dnsshuffle \
 		--without-libpsl \
-		$(if $(RTCONFIG_TR069),--with-libssh2=$(STAGEDIR)/usr,--without-zlib) \
+		$(if $(RTCONFIG_TR069),--with-libssh2=$(STAGEDIR)/usr,) --with-zlib=$(STAGEDIR)/usr \
 		$(if $(OPENSSL),--with-ssl=$(STAGEDIR)/usr --with-ca-fallback,--without-ssl) \
 		$(if $(RTCONFIG_MBEDTLS),--with-mbedtls=$(STAGEDIR)/usr,--without-mbedtls) \
 		$(if $(RTCONFIG_WOLFSSL),--with-wolfssl=$(STAGEDIR)/usr,--without-wolfssl) \
@@ -7494,14 +7509,16 @@ avahi: expat-2.0.1 libdaemon avahi/Makefile
 
 avahi/Makefile: avahi/configure
 	cd avahi && $(CONFIGURE) \
-		LDFLAGS="$(LDFLAGS) -L$(STAGEDIR)/usr/lib -ldl -lpthread $(EXTRA_LDFLAGS)" \
-		CFLAGS="-Os $(CFLAGS) -I$(STAGEDIR)/usr/include" \
+		LDFLAGS="$(LDFLAGS) -L$(STAGEDIR)/usr/lib -ldl -lpthread $(EXTRA_LDFLAGS) \
+		$(if $(RTCONFIG_GTBOOSTER),-L$(TOP)/libgdbm/.libs -lgdbm -L$(TOP)/dbus-1.8.8/.libs -ldbus-1)" \
+		CFLAGS="-Os $(CFLAGS) -I$(STAGEDIR)/usr/include \
+		$(if $(RTCONFIG_GTBOOSTER),-I$(TOP)/libgdbm -I$(TOP)/dbus-1.8.8/)" \
 		--prefix=/usr --sysconfdir=/tmp localstatedir=/var --with-distro=none \
 		--disable-nls --disable-glib --disable-gobject \
 		--enable-introspection=no \
 		--disable-qt3 --disable-qt4 --disable-qt5 --disable-gtk --disable-gtk3 \
-		--disable-dbus \
-		--disable-gdbm \
+		$(if $(RTCONFIG_GTBOOSTER),--enable-dbus,--disable-dbus) \
+		$(if $(RTCONFIG_GTBOOSTER),--enable-gdbm,--disable-gdbm) \
 		--disable-python --disable-pygtk --disable-python-dbus \
 		--disable-mono --disable-monodoc \
 		--disable-autoipd \
@@ -7524,6 +7541,15 @@ avahi-install: avahi
 	$(STRIP) $(INSTALLDIR)/avahi/usr/lib/libavahi-core.so.7.1.0
 	cd $(INSTALLDIR)/avahi/usr/lib && ln -sf libavahi-common.so.3.5.4 libavahi-common.so.3
 	cd $(INSTALLDIR)/avahi/usr/lib && ln -sf libavahi-core.so.7.1.0 libavahi-core.so.7
+ifdef RTCONFIG_GTBOOSTER
+	install -D avahi/avahi-utils/.libs/avahi-browse $(INSTALLDIR)/avahi/usr/sbin/avahi-browse
+	install -D avahi/avahi-utils/.libs/avahi-resolve $(INSTALLDIR)/avahi/usr/sbin/avahi-resolve
+	install -D avahi/avahi-client/.libs/libavahi-client.so.3.2.9 $(INSTALLDIR)/avahi/usr/lib/libavahi-client.so.3.2.9
+	$(STRIP) $(INSTALLDIR)/avahi/usr/sbin/avahi-browse
+	$(STRIP) $(INSTALLDIR)/avahi/usr/sbin/avahi-resolve
+	$(STRIP) $(INSTALLDIR)/avahi/usr/lib/libavahi-client.so.3.2.9
+	cd $(INSTALLDIR)/avahi/usr/lib && ln -sf libavahi-client.so.3.2.9 libavahi-client.so.3
+endif
 
 avahi-clean:
 	[ ! -f avahi/Makefile ] || $(MAKE) -C avahi distclean
@@ -7635,6 +7661,18 @@ bwdpi_source-clean:
 
 bwdpi_source-install: bwdpi_source
 	cd bwdpi_source && CC=$(CC) && $(MAKE) install
+
+ark:
+	cd ark && CC=$(CC) && $(MAKE) all
+
+ark-clean:
+	cd ark && $(MAKE) clean
+
+ark-install: ark
+	cd ark && CC=$(CC) && $(MAKE) install
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126))
+	-install -D /opt/toolchains/crosstools-arm_hf-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41/arm-buildroot-linux-gnueabihf/sysroot/lib/ld-linux-armhf.so.3 $(INSTALLDIR)/lib/ld-linux-armhf.so.3
+endif
 
 traffic_limiter: sqlite
 	cd traffic_limiter && CC=$(CC) && $(MAKE)
@@ -8851,7 +8889,7 @@ endif
 aaews-clean:
 	cd aaews && make clean
 
-dnsqd:  libnetfilter_queue libnfnetlink-$(NETLINK_LIB_VER) sqlite json-c libev-4.33
+dnsqd:  libnetfilter_queue libnfnetlink-$(NETLINK_LIB_VER) libmnl-1.0.4 libnetfilter_conntrack-1.0.7 sqlite json-c libev-4.33 
 	cd dnsqd && \
 	CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS)" \
 	$(MAKE) all
@@ -8866,7 +8904,7 @@ dnsqd-clean:
 	cd dnsqd && make clean
 
 
-libnetfilter_queue: libnfnetlink-$(NETLINK_LIB_VER) ibmnl-1.0.4 libnetfilter_queue/Makefile
+libnetfilter_queue: libnfnetlink-$(NETLINK_LIB_VER) libmnl-1.0.4 libnetfilter_queue/Makefile
 	$(MAKE) -C libnetfilter_queue
 
 libnetfilter_queue/Makefile:

@@ -2831,9 +2831,9 @@ function showInfo(){
 		<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(7,30);"><#DHCP_query_freq#></a></th>
 		<td>
 		<select name="wan_dhcp_qry" class="input_option">
-			<option value="0" <% nvram_match(" wan_dhcp_qry", "0","selected"); %>><#DHCPnormal#></option>
-			<option value="1" <% nvram_match(" wan_dhcp_qry", "1","selected"); %>><#DHCPaggressive#></option>
-			<option value="2" <% nvram_match(" wan_dhcp_qry", "2","selected"); %>><#Continuous_Mode#></option>
+			<option value="0" <% nvram_match("wan_dhcp_qry", "0","selected"); %>><#DHCPnormal#></option>
+			<option value="1" <% nvram_match("wan_dhcp_qry", "1","selected"); %>><#DHCPaggressive#></option>
+			<option value="2" <% nvram_match("wan_dhcp_qry", "2","selected"); %>><#Continuous_Mode#></option>
 		</select>
 		</td>
 		</tr>

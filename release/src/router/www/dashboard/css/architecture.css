@@ -1,0 +1,3678 @@
+@charset "UTF-8";
+@import "svg-icon.css";
+@import "frame.css";
+@import "effect.css";
+
+
+/* ============================================================================
+ * architecture.css — App 外殼 / 版面樣式層（非 scss 產物，可手改；隨主 dict sync 刷新）
+ * ----------------------------------------------------------------------------
+ * 角色：App chrome（topbar / sidenav / modal / card-float / banner / 通知 / 版面 RWD）。
+ *       與 bootstrap-customize.css（BS 變數橋接層）分屬不同關注點。
+ *
+ * 併入 bootstrap-customize.css 的準備筆記（2026-07-14 整理）：
+ *   - 與 bootstrap-customize 重疊（併檔需人工對齊）的 selector 僅 4 個：
+ *       body（互補：此檔設版面，BS 設字型/顏色/底色 → 可直接合併宣告）
+ *       .card-header / .card-footer（檢查 BS 端是否已定義，避免重複）
+ *       .btn-check:checked+.btn-color（與 §8 的 btn-color 契約有關）
+ *   - 最自然的併入候選：§8 的 BS 元件覆寫 + §12 BOOTSTRAP MODAL OVERRIDES。
+ *   - §1~§7、§9~§11、§13~§17 屬 App 外殼，語意上不屬於 BS 橋接層，建議維持獨立
+ *     （若真要併，整段搬移即可，彼此無跨段 cascade 依賴）。
+ *   - 本檔為上游同步檔：分段/併檔若要保留，需在主 dict 源頭同步進行。
+ *
+ * 章節索引（搜尋 §N 跳段）：
+ *   §1 tokens  §2 base  §3 topbar  §4 sidenav  §5 sidenav-rwd  §6 scrollbar
+ *   §7 body/banner  §8 modal/card-float  §9 card-widgets  §10 card-rwd
+ *   §11 status-tabs  §12 bs-modal  §13 danger/ddns  §14 notification
+ *   §15 right-panel  §16 divider  §17 config-toggle
+ * ========================================================================== */
+
+/* ============================================================================
+ * §1 DESIGN TOKENS — app-shell CSS 變數（背景/文字/漸層/陰影/圖示/邊框/卡片）
+ * ========================================================================== */
+:root {
+    /* BACKGROUND COLOR */
+    --bg-mainBody-color: rgb(var(--color-bg-mainBody));
+    --bg-lang-item-color: rgba(var(--color-bg-lang-item), 0.9);
+    --bg-lang-item-focus-color: rgba(var(--color-bg-lang-item-focus), 0.8);
+    --bg-nav-color: rgb(var(--color-bg-nav), 0.1);
+    --bg-menu-active-color: rgba(var(--color-bg-menu-active), 0.8);
+    --bg-banner-color: rgba(var(--color-bg-banner), 0.5);
+    --bg-time-color: rgba(var(--color-bg-time), 0.4);
+    --bg-shade-color: rgba(var(--color-bg-shade), 0.8);
+    --bg-card-color: rgb(var(--color-bg-card));
+    --bg-btn-regular-color: rgb(var(--color-bg-btn-regular));
+    --bg-btn-confirm-color: rgb(var(--color-bg-btn-confirm));
+    --bg-btn-confirm-hover-color: rgb(var(--color-bg-menu-active));
+    --bg-btn-switch-active-color: rgb(var(--color-bg-btn-switch-active));
+    --bg-card-shadow-color: rgba(var(--color-bg-shade), 0.2);
+    --bg-loader-color: rgba(var(--color-bg-loader), 0.3);
+    --bg-content-color: rgba(var(--color-bg-content), 0.3);
+    --bg-circle-chart-color: rgb(var(--color-bg-circle-chart));
+    --bg-divide-line-color: rgba(var(--color-bg-divide-line), 0.2);
+    --bg-chart-color-1: rgba(var(--color-chart-1), 0.3);
+    --bg-chart-color-2: rgba(var(--color-chart-2), 0.3);
+    --bg-shadow-color: rgba(var(--color-bg-card-shadow), 0.1);
+    /* TEXT */
+    --text-regular-color: var(--text-secondary, var(--text-primary, #c4c7cc));
+    --text-feature-title-color: rgb(var(--text-secondary-rgb));
+    /* --text-highlight-color: rgb(var(--color-text-highlight)); */
+    --text-menu-title-color: rgb(var(--color-text-menu-title));
+    --text-title-color: rgb(var(--color-text-title));
+    --text-value-color: rgb(var(--color-text-value));
+    --text-time-day-color: rgb(var(--color-text-time-day));
+    --text-copyright-color: rgb(var(--color-text-copyright));
+    --text-hint-color: rgb(var(--color-text-hint));
+    --text-hint-color-light: rgb(var(--color-text-hint-light));
+    --text-page-title-color: rgb(var(--color-text-page-title));
+    --text-card-title-color: rgb(var(--color-text-card-title));
+    --text-loading-color: rgba(var(--color-bg-loader), 0.3);
+    --text-loading-text-color: rgb(var(--color-text-loading));
+    --text-loading-active-color: rgb(var(--color-text-loading-active));
+    --text-underline-color: rgb(var(--color-text-underline));
+    --text-invert-color: rgb(var(--color-text-invert));
+    --text-success-color: rgb(var(--color-text-success));
+
+    /* GRADIENT COLOR */
+    --gradient-body-color: -45deg, rgb(var(--color-gradient-body-1)) 0%, rgb(var(--color-gradient-body-2)) 35%, rgb(var(--color-gradient-body-3)) 100%; /* BODY GRADIENT BACKGROUND */
+    --gradient-header-color: at left 0, rgba(var(--color-gradient-header-1), 0.6) 20% 0%, rgb(var(--color-gradient-header-2)) 100%; /* HEADER BACKGROUND */
+    --gradient-nav-left: -45deg, rgb(var(--color-gradient-nav-1)) 0%, rgb(var(--color-gradient-nav-2)) 100%;
+    --gradient-card-color: -135deg, rgba(var(--color-gradient-card-1), 0.7) 0%, rgba(var(--color-gradient-card-2), 0.7) 55%, rgba(var(--color-gradient-card-1), 0.5) 100%; /* CARD BACKGROUND */
+    --gradient-loader-color: 90deg, rgb(var(--color-loader-active-1)) 0%, rgb(var(--color-loader-active-2)) 100%;
+
+    /* SHADOW COLOR */
+    --header-shadow-color: rgba(var(--color-header-shadow), 0.4);
+    --nav-shadow-color: rgba(var(--color-nav-shadow), 0.2);
+    --banner-shadow-color: rgba(var(--color-banner-shadow), 0.4);
+    /* ICON */
+    --icon-active-color: rgb(var(--color-icon-active));
+    --icon-hover-color: rgb(var(--color-icon-hover));
+    --icon-traffic-up-color: rgb(var(--color-icon-traffic-up));
+    --icon-traffic-down-color: rgb(var(--color-icon-traffic-down));
+    /* BORDER */
+    --border-time-color: rgba(var(--color-border-time), 0.6);
+    --border-divide-line-color: rgb(var(--color-border-divide-line));
+    /* CARD */
+    --card-border-line-color: rgba(var(--color-bg-divide-line), 1);
+
+    --loader-color: rgb(var(--gradient-color-primary));
+
+    --chart-color-1: rgb(var(--chart-seq-1-rgb));
+    --chart-bg-1: rgba(var(--chart-seq-1-rgb), .12);
+    --chart-color-2: rgb(var(--chart-seq-2-rgb));
+    --chart-bg-2: rgba(var(--chart-seq-2-rgb), .12);
+    --chart-circle-1: rgba(var(--chart-seq-1-rgb), 1);
+    --chart-circle-2: rgba(var(--chart-seq-5-rgb), 1);
+    --chart-circle-3: rgba(var(--chart-seq-7-rgb), 1);
+    --chart-circle-4: rgba(var(--chart-seq-9-rgb), 1);
+    --chart-circle-5: rgba(var(--chart-seq-10-rgb), 1);
+    --chart-color-good: rgb(var(--chart-seq-2-rgb));
+    --chart-bg-good: rgba(var(--chart-seq-2-rgb), .12);
+    --chart-color-warning: rgb(var(--chart-seq-4-rgb));
+    --chart-bg-warning: rgba(var(--chart-seq-4-rgb), .12);
+    --chart-color-unplug: rgb(var(--chart-seq-8-rgb));
+    --chart-bg-unplug: rgba(var(--chart-seq-8-rgb), .12);
+    --wrt-page-chrome-height: 2.5rem; /* 40px · 頂欄／tabs／page-title 同層 */
+    --app-topbar-height: var(--wrt-page-chrome-height);
+    /* 隱形尺規（滿版頁共用，不是 Dashboard 專用）
+     * --wrt-page-inset      頁緣／logo／title 同軸
+     * --wrt-dash-block-gap  16 板塊／卡↔卡（M3 8dp×2 gutter；wrt-card-m3 不管這層）
+     * --wrt-dash-tight-gap   8 卡內相關列／NM stack（M3 baseline，不是卡距）
+     * 格線只走 gap；禁止再疊 g-*／mb-3。 */
+    --wrt-page-inset: var(--wrt-gutter-md, 1rem);
+    --wrt-dash-block-gap: var(--wrt-gutter-md, 1rem);
+    --wrt-dash-tight-gap: var(--wrt-gutter-xs, 0.5rem);
+    --wrt-sidenav-max-height-open: calc(100dvh - var(--app-topbar-height));
+    --wrt-sidenav-width-current: 240px;
+    --wrt-sidenav-icon-inset: 24px;
+}
+
+@media (min-width: 1920px) {
+    :root {
+        --wrt-sidenav-width-current: 300px;
+        --wrt-sidenav-icon-inset: 24px;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    :root {
+        --wrt-sidenav-width-current: var(--wrt-sidenav-width-reduced, 240px);
+        --wrt-sidenav-icon-inset: 24px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    :root {
+        --wrt-sidenav-width-current: var(--wrt-sidenav-width-collapsed, 72px);
+        --wrt-sidenav-icon-inset: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    :root {
+        --wrt-sidenav-width-current: 48px;
+        --wrt-sidenav-icon-inset: 12px;
+    }
+}
+
+
+/* ============================================================================
+ * §2 BASE — body / page-title / dashboard-layout
+ * ========================================================================== */
+body {
+    font-size: 0.725rem;
+    /* 全站唯一「頁井」色＋tech 底圖。article 禁止再鋪實底，否則一改就全頁連動。 */
+    background-color: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+    background-image: var(--global-bg-image, none);
+    margin: 0;
+    align-items: center;
+    height: 100vh;
+    overflow-x: hidden; /* 勿讓 html 再出一條水平右槽 */
+    background-size: cover;
+    background-position: center var(--app-topbar-height);
+    background-repeat: no-repeat;
+}
+
+.page-title {
+    font-family: var(--page-title-font-style);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--page-title-color);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    height: var(--wrt-page-chrome-height);
+    min-height: var(--wrt-page-chrome-height);
+}
+
+/* 頁標題左緣＝隱形軸，不要品牌紅標線（對齊頂欄 logo／內容卡） */
+.page-title::before {
+    content: none;
+    display: none;
+}
+
+/*
+ * 頁殼 LOCK＝page-shell-stack-v1（2026-08-21 凍結）
+ * 誤改層級／inset／chrome／卡距 → 用基線拉回：
+ * docs/phases/baselines/phase-3-governance__20260821__page-shell-stack-v1.md
+ * 升堆疊＝另開 v2；禁止默改本段當新契約。
+ *
+ * 共用（所有頁，只這三件事）：
+ *   1. body = 頁井色＋tech --global-bg-image
+ *   2. article.main-content = 永遠透明（捲動殼，不是畫布）
+ *   3. main.container-fluid = --wrt-page-inset（Dashboard／Clients＝88）
+ *      QoE：tabs／英雄底滿寬；Adaptive 滿版；Limiter／Monitor＝內層 .container 微寬島
+ *      島內 --wrt-page-inset，內容不貼島緣。勿 max-width:100% 蓋掉 1320。
+ *
+ * 頁角色（injectMainPageHtml 寫 data-page-shell；預設 island）：
+ *   bleed  — Dashboard／Clients／QoE：main 透明；QoE 英雄底只在 #workarea.qoe-hero
+ *   island — Settings／VPN／AiMesh／家長／SDN…：main 實底；內容島 .container 1320
+ *            島頁 tab chrome 貼井（72）；內容仍 .container
+ *
+ * 禁止：article.main-content 實底／tech 特例透明；col-xxl-10／iframe 98% 充當閱讀寬；
+ * 禁止：為單一頁改 main.container-fluid 泛用選擇器（改該頁 DOM 或 :has／[data-page-shell=…]）。
+ */
+main.container-fluid {
+    --wrt-page-chrome-gap: var(--wrt-gutter-md, 1rem);
+    padding-left: var(--wrt-page-inset);
+    padding-right: var(--wrt-page-inset);
+    background: transparent;
+}
+
+/* QoE：tabs／英雄底貼內容井。Adaptive 滿版；Limiter／Monitor 走內層 .container 微寬島。
+   勿負 margin 拉出；勿動泛用 main inset。Dashboard／Clients 仍走 --wrt-page-inset。 */
+main.container-fluid:has(> #workarea.qoe-hero) {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+main.container-fluid[data-page-shell="island"] {
+    background: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+    min-height: calc(100dvh - var(--app-topbar-height));
+}
+
+main.container-fluid[data-page-shell="bleed"] {
+    background: transparent;
+}
+
+/*
+ * 頁內容父容器只兩種（居中窄版先不做）：
+ * 1. 全寬滿版 bleed — 內容直接在 main＋--wrt-page-inset
+ * 2. 居中微寬 island — 內容島掛 Bootstrap .container（≥1400＝1320 置中）
+ * page-chrome／tabs 永遠滿寬，不要包進 .container。
+ */
+main.container-fluid > .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/*
+ * 滿版尺規（唯一）：main 的 --wrt-page-inset。
+ * 頂欄 logo、page-title、滿版內容左／右起始同一條軸（收合側欄 72＋16＝88）。
+ * 禁止子層再墊左右 padding；禁止負 margin 把內容／workarea 拉出 inset。
+ * 例外：島頁 `.page-chrome-pin-slot` 取消 main inset，tab 底線貼內容井（側欄緣）。
+ * 欄與欄之間只留 col「內側」半 gutter（first 左 0、last 右 0）；勿 column-gap 配 % 欄。
+ */
+main.container-fluid > .row > [class*="col-"]:first-child {
+    padding-left: 0;
+}
+main.container-fluid > .row > [class*="col-"]:last-child {
+    padding-right: 0;
+}
+
+main.container-fluid > .page-chrome,
+main.container-fluid > .page-chrome-pin-slot,
+main.container-fluid > .dashboard-page-toolbar,
+main.container-fluid > .settings-shell-header,
+main.container-fluid > .d-flex.align-items-center:first-child:has(.page-title),
+main.container-fluid > .page-title {
+    margin-top: 0;
+    margin-bottom: var(--wrt-page-chrome-gap);
+}
+
+/*
+ * 頁級 .row 必須與 page-chrome 同一條 --wrt-page-inset。
+ * BS .row 負 margin（g-3 左右各 −8px、g-xl-4 各 −12px）會讓內容列比標題列更寬、起始軸每頁不同；
+ * g-* 的 margin-top: −gutter-y 會把 --wrt-page-chrome-gap 吃成 0。
+ * 欄距仍走 col padding（勿改 gap：百分比欄寬 + column-gap 會溢位）。
+ */
+main.container-fluid > .row {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    width: 100%;
+    max-width: 100%;
+    row-gap: var(--bs-gutter-y, 0);
+}
+
+main.container-fluid > .row > * {
+    margin-top: 0;
+}
+
+/* 標題在第一列 col-12（AiMesh／Clients）：間隙由 .page-title 出，不要整列再墊一次、也不要 col mb-3 疊高 */
+main.container-fluid > .row:first-child:has(> .col-12 > .page-title) {
+    margin-bottom: 0;
+}
+
+main.container-fluid > .row:first-child:has(> .col-12 > .page-title) > .col-12 {
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+main.container-fluid > .row > .col-12 > .page-title {
+    margin-bottom: var(--wrt-page-chrome-gap);
+}
+
+/* 標題列＝tab chrome 同層高（40px）。Dashboard 工具列可 wrap（Last updated），勿鎖死 height。 */
+main.container-fluid > .settings-shell-header,
+main.container-fluid > .d-flex.align-items-center:first-child:has(.page-title),
+#workarea.row > .page-chrome:not(:has(.wrt-nav-tabs--track)) {
+    height: var(--wrt-page-chrome-height);
+    min-height: var(--wrt-page-chrome-height);
+    box-sizing: border-box;
+    align-items: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+main.container-fluid > .dashboard-page-toolbar {
+    height: auto;
+    min-height: var(--wrt-page-chrome-height);
+    box-sizing: border-box;
+    align-items: center;
+    overflow: visible;
+    position: relative;
+    z-index: 3;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* VPN／家長：頁內 tab 列必須當欄。直接當 .row 子項會吃負 margin，左邊界貼出內容軸 */
+main.container-fluid > .row > .nav.nav-tabs:not([class*="col-"]) {
+    flex: 0 0 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+
+main.container-fluid > .row > .nav.nav-tabs {
+    margin-top: 0;
+}
+
+/* 非 tab 的 page-chrome（Dashboard toolbar／Settings header）：對齊內容軸，不要底線切版 */
+#workarea.row > .page-chrome:not(:has(.wrt-nav-tabs--track)) {
+    margin-top: 0;
+    margin-bottom: var(--wrt-page-chrome-gap, 1rem);
+    min-width: 0;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/*
+ * 頁級 tab chrome（QoE／VPN／家長／AiMesh 同一套）：
+ * 滿寬底線分割版面；選單群 hug 置內容中軸。
+ * 選項之間不要 `|`（`.tab-navigation__divider` 由 bridge 隱藏）。
+ * VPN／家長 chrome＝`.page-chrome`（勿掛 `.nav-tabs`：B0 `.nav-tabs !important` 未定義 token 會把底線算成 none）。
+ */
+#workarea.row > .page-chrome:has(.wrt-nav-tabs--track),
+#workarea.row > .page-chrome-pin-slot > .page-chrome:has(.wrt-nav-tabs--track),
+main.container-fluid > .page-chrome:has(.wrt-nav-tabs--track),
+main.container-fluid > .row > .page-chrome:has(.wrt-nav-tabs--track),
+main.container-fluid > .row > .nav.nav-tabs.page-chrome,
+#vpnTabList.page-chrome,
+#parentalcontrolTabList.page-chrome,
+#settingsTabList.page-chrome,
+#aimeshTabList.page-chrome {
+    --wrt-page-chrome-tabs: var(--wrt-page-chrome-height);
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--wrt-page-chrome-height);
+    min-height: var(--wrt-page-chrome-height);
+    margin-top: 0;
+    margin-bottom: var(--wrt-page-chrome-gap, 1rem);
+    padding-left: 0;
+    padding-right: 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--wrt-nav-tabs-border, var(--wrt-nav-tabs-border-color, var(--border-subtle, var(--divider-default))));
+    list-style: none;
+}
+
+/*
+ * 頁級 tabs：不用 CSS sticky（主欄 overflow 會吃掉）。
+ * .page-chrome-pin-slot 佔位 + .is-pinned { position:fixed }（basic.js bindPageChromePin）。
+ * VPN／家長／QoE／Settings 同一套；短頁無溢位不釘。
+ */
+.page-chrome-pin-slot {
+    height: var(--wrt-page-chrome-height);
+    margin-bottom: var(--wrt-page-chrome-gap, 1rem);
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+.page-chrome-pin-slot > .page-chrome {
+    margin-bottom: 0;
+}
+#vpnTabList.page-chrome,
+#parentalcontrolTabList.page-chrome,
+#settingsTabList.page-chrome,
+#aimeshTabList.page-chrome {
+    background: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+}
+.page-chrome.is-pinned {
+    position: fixed;
+    z-index: 1100;
+    margin: 0;
+}
+
+.page-chrome > .wrt-nav-tabs--track {
+    height: 100%;
+    min-height: 100%;
+}
+
+/* Settings：L2 一列（L3＝貼該項 dropdown）；height auto 讓窄屏 L2 可 2.75rem。
+   ID 選擇器會蓋掉 `.page-chrome-pin-slot > .page-chrome { margin-bottom:0 }`，
+   兩層 gap 疊成滿寬空縫、底色透出——這裡歸零，間距改給表單 `.container`。 */
+#settingsTabList.page-chrome {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    height: auto;
+    min-height: var(--wrt-page-chrome-height);
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-bottom: 0;
+    gap: 0;
+    background: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+}
+.page-chrome-pin-slot:has(#settingsTabList) {
+    height: auto;
+    min-height: var(--wrt-page-chrome-height);
+    margin-bottom: 0;
+    background: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+}
+
+/* 島頁 tab chrome 貼內容井左右緣（72），不要吃 main 的 --wrt-page-inset（88）。
+   內容仍走內層 .container。QoE 已是 main padding 0，勿再拉。 */
+main.container-fluid[data-page-shell="island"] > .page-chrome-pin-slot {
+    width: calc(100% + (2 * var(--wrt-page-inset)));
+    max-width: none;
+    margin-left: calc(-1 * var(--wrt-page-inset));
+    margin-right: calc(-1 * var(--wrt-page-inset));
+}
+
+/*
+ * QoE 英雄底：三個 tab 共用。
+ * 舞台幾何在此（高度鎖視窗；勿 inset/bottom:0）。
+ * 圖的 url() 在 pages/qoe.html 宣告，也必須在同檔 paint——勿在此檔 background-image: var()
+ * （自訂屬性裡的相對 url 會對 css/ 解析，圖會 404）。
+ * .page-chrome 在流裡隨內容捲，碰到頂欄再 pin（勿再 absolute 抽離）。
+ * 底圖＝::before（z:0）；tab 內容在上（z:1）且透明。勿給 Limiter／Monitor 實色托盤。
+ */
+#workarea.row.qoe-hero {
+    --qoe-hero-chrome: var(--wrt-page-chrome-height);
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100dvh - var(--app-topbar-height));
+    overflow: visible;
+    background-color: var(--body-bg-color, var(--surface-body));
+    /* 勿 stretch 各 flex 行：min-height 多餘高度會把 Limiter／Monitor 整塊往下推 */
+    align-content: start;
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+#workarea.row.qoe-hero > .tab-content {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    background-color: transparent;
+    background-image: none;
+}
+/* 微寬內容島＝內層 .container（≥1400＝1320）；tab 本身透明，底圖在 ::before。
+   島內再留 --wrt-page-inset，內容不要貼島緣。勿 max-width:100% 蓋掉 .container。 */
+#workarea.row.qoe-hero > #tab-section-bandwidth,
+#workarea.row.qoe-hero > #tab-section-bwmonitor {
+    padding-left: 0;
+    padding-right: 0;
+}
+#workarea.row.qoe-hero > #tab-section-bandwidth > .container,
+#workarea.row.qoe-hero > #tab-section-bwmonitor > .container {
+    padding-left: var(--wrt-page-inset);
+    padding-right: var(--wrt-page-inset);
+}
+#workarea.row.qoe-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - var(--app-topbar-height));
+    z-index: 0;
+    pointer-events: none;
+}
+#workarea.row.qoe-hero > .page-chrome-pin-slot {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    position: relative;
+    z-index: 2;
+}
+#workarea.row.qoe-hero > .page-chrome-pin-slot > .page-chrome {
+    background: transparent;
+    margin-bottom: 0;
+}
+#workarea.row.qoe-hero .page-chrome.is-pinned {
+    background: var(--surface-body, var(--body-bg-color, var(--bg-mainBody-color)));
+}
+
+.dashboard-layout {
+    height: calc(100% - var(--app-topbar-height));
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ============================================================================
+ * §3 APP TOPBAR & HEADER — 漢堡＝收合軌道圖示軸；logo／搜尋不隨側欄展開位移
+ * ========================================================================== */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: stretch;
+    height: var(--app-topbar-height);
+    min-height: var(--app-topbar-height);
+    overflow: visible;
+    background: var(--surface-body);
+    box-shadow: none;
+    transition: box-shadow .2s ease;
+    /* 頂欄軌道鎖收合寬：側欄展開只推主內容，不推 logo */
+    --app-topbar-rail-width: var(--wrt-sidenav-width-collapsed, 72px);
+    --app-topbar-rail-inset: 24px;
+    --app-topbar-chip-radius: 8px;
+    --app-topbar-chip-min-height: 28px;
+    --app-topbar-chip-bg: var(--black-alpha-5, rgba(0, 0, 0, 0.05));
+    --app-topbar-chip-border: rgba(0, 0, 0, 0.08);
+    --app-topbar-chip-bg-hover: var(--black-alpha-2, rgba(0, 0, 0, 0.02));
+    --app-topbar-chip-border-hover: rgba(0, 0, 0, 0.14);
+    --app-topbar-chip-bg-active: var(--black-alpha-20, rgba(0, 0, 0, 0.2));
+    --app-topbar-chip-focus-border: var(--brand-color, var(--primary-btn-normal-fill, var(--wrt-btn-primary-bg)));
+    --app-topbar-chip-focus-shadow: 0 6px 18px rgba(var(--brand-primary-rgb, 232, 17, 35), 0.38), 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+[data-asuswrt-color="dark"] .app-topbar {
+    --app-topbar-chip-bg: var(--white-alpha-8, rgba(255, 255, 255, 0.08));
+    --app-topbar-chip-border: rgba(255, 255, 255, 0.13);
+    --app-topbar-chip-bg-hover: rgba(255, 255, 255, 0.11);
+    --app-topbar-chip-border-hover: rgba(255, 255, 255, 0.22);
+    --app-topbar-chip-bg-active: var(--white-alpha-40, rgba(255, 255, 255, 0.4));
+}
+
+/* Inside the native APP the top bar is hidden — either by index.html (d-none, when
+   the appInterface bridge is present) or by asus.js webInterface({hideHeader:1}),
+   which sets an inline `display:none !important` on every .notInApp element.
+   .dashboard-layout / article.main-content still subtract --app-topbar-height, so
+   without releasing it the shell ends one top-bar height above the bottom of the
+   webview and leaves a dead strip there. */
+body:has(> .app-topbar.d-none),
+body:has(> .app-topbar[style*="display:none"]) {
+    --app-topbar-height: 0px;
+}
+
+/* APP 捲軸是 overlay；與主欄 scrollbar-gutter:auto 同一套，勿再 stable 偏右。 */
+body:has(> .app-topbar.d-none) article.main-content,
+body:has(> .app-topbar[style*="display:none"]) article.main-content {
+    scrollbar-gutter: auto;
+}
+
+/* Inside the native APP the top bar is hidden — either by index.html (d-none, when
+   the appInterface bridge is present) or by asus.js webInterface({hideHeader:1}),
+   which sets an inline `display:none !important` on every .notInApp element.
+   .dashboard-layout / article.main-content still subtract --app-topbar-height, so
+   without releasing it the shell ends one top-bar height above the bottom of the
+   webview and leaves a dead strip there. */
+body:has(> .app-topbar.d-none),
+body:has(> .app-topbar[style*="display:none"]) {
+    --app-topbar-height: 0px;
+}
+
+/* Same case: the reserved scrollbar gutter (see article.main-content) only earns its
+   keep where a classic scrollbar can appear and make the column jump. In the APP the
+   shell is the whole screen and the scrollbar is an overlay, so the reserved slot is
+   just an off-centre bias to the left. */
+body:has(> .app-topbar.d-none) article.main-content,
+body:has(> .app-topbar[style*="display:none"]) article.main-content {
+    scrollbar-gutter: auto;
+}
+
+.app-topbar.has-shadow {
+    box-shadow: 0 2px 8px rgba(var(--shadow-ambient-20-rgb, 0, 0, 0), .35);
+}
+
+/* 頂欄漢堡軌道鎖收合寬。勿吃 --wrt-sidenav-width-current，否則展開會推走 logo */
+.app-topbar .menu-header,
+.app-topbar .app-topbar__menu {
+    flex: 0 0 var(--app-topbar-rail-width, 72px);
+    width: var(--app-topbar-rail-width, 72px);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 0 0 var(--app-topbar-rail-inset, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+@media (max-width: 767px) {
+    .app-topbar {
+        --app-topbar-rail-width: 48px;
+        --app-topbar-rail-inset: 12px;
+    }
+}
+
+/* HEADER：緊接固定軌道；logo 左緣不隨側欄展開移動 */
+.app-topbar header,
+.app-topbar .app-topbar__main {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    background: transparent;
+    background-repeat: no-repeat;
+    background-size: 100%;
+    box-shadow: unset;
+    height: var(--app-topbar-height);
+    min-height: var(--app-topbar-height);
+    padding-left: var(--wrt-page-inset);
+    padding-right: var(--wrt-page-inset);
+    gap: 0.75rem;
+}
+
+.app-topbar__brand {
+    flex: 0 0 auto;
+    min-width: 0;
+    margin-right: 0;
+    align-items: center;
+    overflow: visible;
+}
+
+/* 頂欄 40px：logo 高度撐滿 chrome，寬依資產等比，mask/bg contain 勿裁 */
+.app-topbar .icon-logo-asus {
+    --app-topbar-logo-h: var(--app-topbar-height);
+    box-sizing: border-box;
+    flex-shrink: 0;
+    align-self: stretch;
+    height: var(--app-topbar-logo-h);
+    width: calc(var(--logo-width) / var(--logo-height) * var(--app-topbar-logo-h));
+    overflow: visible;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center left;
+    mask-position: center left;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center left;
+}
+
+.app-topbar__spacer {
+    flex: 1 1 auto;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.app-topbar__time,
+.app-topbar__config,
+.app-topbar header > [role="btn-notification"],
+.app-topbar__notify {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+}
+
+/* 時間＝頂欄輕量按鈕晶片：8px 圓角＋淺底；hover／focus／active 可點進系統頁 */
+.app-topbar__time {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    max-width: none;
+    min-width: 0;
+    min-height: var(--app-topbar-chip-min-height, 28px);
+    height: var(--app-topbar-chip-min-height, 28px);
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    gap: 0.375rem;
+    border-radius: var(--app-topbar-chip-radius, 8px);
+    background-color: var(--app-topbar-chip-bg);
+    border: 1px solid var(--app-topbar-chip-border);
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.app-topbar__time:hover {
+    background-color: var(--app-topbar-chip-bg-hover);
+    border-color: var(--app-topbar-chip-border-hover);
+}
+
+.app-topbar__time:focus {
+    outline: none;
+}
+
+.app-topbar__time:focus-visible {
+    outline: none;
+    border-color: var(--app-topbar-chip-focus-border);
+    background-color: var(--app-topbar-chip-bg);
+    box-shadow: var(--app-topbar-chip-focus-shadow);
+}
+
+.app-topbar__time:active {
+    background-color: var(--app-topbar-chip-bg-active);
+}
+
+.app-topbar__time .banner-time-icon {
+    width: 16px;
+    height: 16px;
+    background-color: var(--text-secondary, var(--body-text-color));
+}
+
+.app-topbar__time .banner-time {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text-secondary, var(--body-text-color));
+    letter-spacing: 0.01em;
+}
+
+.app-topbar__time .banner-time-meridiem {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary, var(--body-text-color));
+    letter-spacing: 0.02em;
+}
+
+.app-topbar header > [role="btn-notification"],
+.app-topbar__notify {
+    margin: 0;
+    padding: 0;
+}
+
+.app-topbar header > [role="btn-notification"] .dropdown,
+.app-topbar__notify .dropdown {
+    margin: 0;
+}
+
+.app-topbar__config {
+    padding: 0.25rem;
+    min-width: 32px;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    box-shadow: none;
+}
+
+/* 搜尋：主內容欄中線；休息時提示置中、focus 左定點（Cursor 頂欄互動） */
+.app-topbar [role="router-assistant"],
+.app-topbar .router-assistant-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    max-width: min(280px, calc(100% - 2rem));
+    margin: 0 !important;
+    flex-grow: 0 !important;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+}
+
+.app-topbar__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.app-topbar__search-idle {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    pointer-events: none;
+    color: var(--wrt-form-control-placeholder, var(--text-muted, #80868b));
+    font-size: var(--wrt-form-size-sm-font-size, 0.8125rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    transition: opacity 0.12s ease;
+}
+
+.app-topbar__search-idle [role="icon"] {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    background-color: currentColor;
+}
+
+.app-topbar__search-hint {
+    line-height: 1;
+}
+
+.app-topbar__search-lead-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    transform: translateY(-50%);
+    opacity: 0;
+    background-color: var(--wrt-form-control-placeholder, var(--text-muted, #80868b));
+    transition: opacity 0.12s ease;
+}
+
+.app-topbar__search:focus-within .app-topbar__search-idle,
+.app-topbar__search.is-filled .app-topbar__search-idle {
+    opacity: 0;
+}
+
+.app-topbar__search:focus-within .app-topbar__search-lead-icon,
+.app-topbar__search.is-filled .app-topbar__search-lead-icon {
+    opacity: 0.65;
+}
+
+.icon-menu {
+    background-color: var(--wrt-sidenav-icon-color);
+}
+
+.icon-logo {
+    background-color: var(--icon-logo-color);
+}
+
+.icon-size-logo {
+    width: 90px;
+    height: 20px;
+}
+
+.model-name {
+    font-family: var(--model-name-font-style);
+    font-weight: var(--wrt-type-fw-body, 400);
+    font-size: var(--font-size-16);
+    line-height: 1.2;
+    letter-spacing: 0.15px;
+    color: var(--model-name-color);
+    white-space: nowrap;
+}
+
+.lang-title,
+.logout-title,
+.reboot-title {
+    font-size: 14px;
+    letter-spacing: 0.25px;
+    color: var(--body-text-color);
+}
+
+.lang-item, .dropdown-item,
+.lang-title:focus,
+.logout-title:focus,
+.reboot-title:focus {
+    color: var(--text-highlight-color);
+}
+
+.lang-title:focus,
+.logout-title:focus,
+.reboot-title:focus,
+.lang-title:hover,
+.logout-title:hover,
+.reboot-title:hover {
+    color: var(--text-highlight-color);
+}
+
+.lang-menu, .dropdown-menu {
+    color: var(--body-text-color);
+    font-size: 0.675rem;
+    border-radius: var(--global-radius);
+    background-color: var(--dropdown-bg-color);
+    border: 1px solid var(--dropdown-stroke-color);
+    transform: translate(-48px, 36px);
+}
+
+.lang-item:focus,
+.lang-item:hover,
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--dropdown-item-bg-hover-color);
+    color: var(--text-brand-color);
+}
+
+[role~="btn-notification"],
+[role~="btn-logout"],
+[role~="btn-reboot"],
+[role~="icon"][class~="icon-language"],
+[role~="icon"][class~="icon-menu"] {
+    cursor: pointer;
+}
+
+[role~="btn-notification"] {
+    visibility: hidden;
+}
+
+
+/* ============================================================================
+ * §4 SIDENAV — sidebar / nav / menu / menu-header
+ * ========================================================================== */
+aside.sidebar {
+    /* 視覺寬由 position:fixed 的 width 負責；flex 軌道勿再占一份（否則主欄變窄、右側留空） */
+    flex: 0 0 0;
+    min-width: 0;
+    width: 300px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--wrt-sidenav-border);
+    background: var(--wrt-sidenav-bg);
+    position: fixed; /* 固定在視窗左側 */
+    top: var(--app-topbar-height); /* 讓出頂部工具列高度 */
+    left: 0;
+    bottom: 0;
+    height: auto; /* 由 top/bottom 撐出高度 */
+    z-index: 1030; /* 確保不被主內容覆蓋 */
+}
+
+aside.sidebar.sidebar-collapse-80 {
+    width: var(--wrt-sidenav-width-collapsed, 72px);
+}
+
+article.main-content {
+    -webkit-box-flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    --wrt-sidenav-push: 300px;
+    --wrt-sidenav-axis: var(--wrt-sidenav-width-collapsed, 72px);
+    padding-left: var(--wrt-sidenav-push); /* 與固定側欄同寬，避免覆蓋 */
+    margin-left: 0;
+    height: calc(100dvh - var(--app-topbar-height));
+    overflow-y: auto; /* 只有主內容捲動 */
+    overflow-x: hidden;
+    scrollbar-gutter: auto;
+    box-sizing: border-box;
+    background: transparent; /* LOCK：不是畫布。paint 只在 body／[data-page-shell]／頁自有英雄層 */
+    transition: padding-left .35s cubic-bezier(.22, .61, .36, 1);
+}
+
+aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+    --wrt-sidenav-push: var(--wrt-sidenav-width-collapsed, 72px);
+}
+
+/* 頁級 tabs 跟內容同一條軸（漢堡展開一起走）。頂欄 logo／搜尋才鎖收合軸。 */
+
+/* MENU */
+aside.sidebar nav {
+    box-sizing: border-box;
+    backdrop-filter: blur(50px);
+    z-index: 1030;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    transition-duration: 0.35s;
+    transition-property: max-width;
+    transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+    height: 100%;
+}
+
+aside.sidebar.sidebar-collapse-80 nav {
+    max-width: var(--wrt-sidenav-width-collapsed, 72px);
+}
+
+aside.sidebar.sidebar-show {
+    display: block;
+}
+
+aside.sidebar.sidebar-show .tooltip {
+    display: none;
+}
+
+aside.sidebar nav .menu-name {
+    display: none;
+    text-align: start;
+    white-space: nowrap;
+}
+
+aside.sidebar.sidebar-show nav .menu-name {
+    display: block;
+    color: var(--wrt-sidenav-link-color);
+    font-size: 0.745rem;
+}
+
+aside.sidebar nav [role~="menu-close"] {
+    display: none;
+}
+
+aside.sidebar.sidebar-show nav [role~="menu-close"] {
+    display: flex;
+    justify-content: end;
+    height: 48px;
+    min-height: 48px;
+}
+
+aside.sidebar nav button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 48px;
+    font-size: 0.745rem;
+}
+
+aside.sidebar.sidebar-show nav button {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    width: 100%;
+    gap: 24px;
+    padding: 0 32px 0 24px;
+}
+
+aside.sidebar.sidebar-show nav button [role~=icon] {
+    min-width: 24px;
+}
+
+aside.sidebar .menu-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 48px;
+}
+
+aside.sidebar.sidebar-show .menu-header {
+    display: none;
+}
+
+aside.sidebar.sidebar-show nav {
+    max-width: 300px;
+    height: 100%;
+}
+
+/* Responsive defaults: Sidenav behavior across breakpoints */
+/* 1400px - 1919.98px: fixed 240px nav width */
+
+/* ============================================================================
+ * §5 SIDENAV — RESPONSIVE 斷點（240/300/72/overlay；992–1199 不再擠成 180）
+ * ========================================================================== */
+@media (min-width: 1400px) and (max-width: 1919.98px) {
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+}
+
+/* ≥1920px: expanded 300px nav width */
+@media (min-width: 1920px) {
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-expanded, 300px);
+    }
+}
+
+/* ≥1200px and <1400px: reduced width by default */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    /* default reduced */
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    /* no expand to 300 in this range */
+    aside.sidebar.sidebar-show nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+}
+
+/* ≥992px and <1200px: 展開＝reduced 240（字／icon 不縮）；可收合 */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-show nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav {
+        max-width: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+}
+
+/* ≤767px: overlay 展開（覆蓋 main-content） */
+@media (max-width: 767px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    /* 手機：預設隱藏，展開時以 overlay 覆蓋 */
+    aside.sidebar {
+        display: none;
+    }
+
+    aside.sidebar.sidebar-show {
+        display: block !important;
+        width: 100% !important;
+        position: fixed; /* 以 overlay 方式覆蓋內容 */
+        top: var(--app-topbar-height);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: auto;
+        z-index: 2000;
+    }
+
+    /* 強制展開/收合狀態皆為全寬，避免收合寬設定殘留 */
+    aside.sidebar.sidebar-show {
+        width: 100% !important;
+    }
+
+    aside.sidebar.sidebar-collapse-80 {
+        width: 100% !important;
+    }
+
+    aside.sidebar nav {
+        max-width: 100%;
+        transition-property: max-height;
+        transition-duration: 0.3s;
+        transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+        overflow-x: hidden;
+        overflow-y: auto;
+        max-height: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+    }
+
+    aside.sidebar.sidebar-show nav {
+        max-height: var(--wrt-sidenav-max-height-open, 100%);
+        max-width: 100% !important;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav {
+        max-height: 0;
+        max-width: 100% !important;
+    }
+}
+
+/* 768px - 991.98px: 固定收合欄（僅圖示），展開 overlay 240；字／icon 不縮 */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    aside.sidebar {
+        width: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    aside.sidebar ~ article.main-content {
+        --wrt-sidenav-push: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    /* 文字隱藏，僅顯示 icon */
+    aside.sidebar nav .menu-name {
+        display: none;
+    }
+
+    /* 展開時以 overlay 覆蓋 main-content；字級／icon 與桌面展開相同 */
+    aside.sidebar.sidebar-show {
+        position: fixed;
+        top: var(--app-topbar-height);
+        left: 0;
+        bottom: 0;
+        width: var(--wrt-sidenav-width-reduced, 240px);
+        z-index: 2000;
+    }
+
+    aside.sidebar.sidebar-show nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-show nav .menu-name {
+        display: block;
+        font-size: 0.745rem;
+    }
+
+    aside.sidebar.sidebar-show nav button {
+        justify-content: start;
+        align-items: center;
+        gap: 24px;
+        padding: 0 32px 0 24px;
+    }
+
+    aside.sidebar.sidebar-show nav button [role~=icon] {
+        min-width: 24px;
+        width: 24px;
+        height: 24px;
+    }
+}
+
+/* 小於 768px，側欄隱藏時主內容回到全寬 */
+@media (max-width: 767px) {
+    article.main-content {
+        width: 100%;
+        --wrt-sidenav-push: 0px;
+        --wrt-sidenav-axis: 0px;
+    }
+
+    /* 折疊時主內容仍全寬 */
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        --wrt-sidenav-push: 0px;
+    }
+}
+
+/* 992px - 1199.98px: 展開 240（字級／icon 與 ≥1200 相同），可收合 */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    aside.sidebar {
+        width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-collapse-80 {
+        width: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    aside.sidebar ~ article.main-content {
+        --wrt-sidenav-push: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        --wrt-sidenav-push: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    aside.sidebar nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav {
+        max-width: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    /* 防止 .sidebar-show 將寬度擴到 300 */
+    aside.sidebar.sidebar-show {
+        width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar.sidebar-show nav {
+        max-width: var(--wrt-sidenav-width-reduced, 240px);
+    }
+
+    aside.sidebar nav .menu-name {
+        display: block;
+        color: var(--wrt-sidenav-link-color);
+    }
+
+    aside.sidebar nav .menu-name a {
+        color: var(--wrt-sidenav-link-color);
+        text-decoration: none;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav .menu-name {
+        display: none;
+    }
+
+    aside.sidebar:not(.sidebar-collapse-80) nav button,
+    aside.sidebar.sidebar-show nav button {
+        justify-content: start;
+        align-items: center;
+        gap: 24px;
+        padding: 0 32px 0 24px;
+    }
+
+    aside.sidebar nav button [role~=icon],
+    aside.sidebar.sidebar-show nav button [role~=icon] {
+        min-width: 24px;
+        width: 24px;
+        height: 24px;
+    }
+
+    aside.sidebar:not(.sidebar-collapse-80) .menu-header {
+        display: none;
+    }
+}
+
+/* 1200px - 1919.98px: 固定 240（不再 300） */
+@media (min-width: 1200px) and (max-width: 1919.98px) {
+    aside.sidebar {
+        width: 240px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        --wrt-sidenav-push: 240px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        --wrt-sidenav-push: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+
+    /* 預設 240 時顯示功能名稱；非收合狀態使用展開排列樣式 */
+    aside.sidebar nav .menu-name {
+        display: block;
+        color: var(--wrt-sidenav-link-color);
+    }
+
+    aside.sidebar nav .menu-name a {
+        color: var(--wrt-sidenav-link-color);
+        text-decoration: none;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav .menu-name {
+        display: none;
+    }
+
+    aside.sidebar:not(.sidebar-collapse-80) nav button {
+        justify-content: start;
+        align-items: center;
+        gap: 24px;
+        padding: 0 32px 0 24px;
+    }
+
+    aside.sidebar:not(.sidebar-collapse-80) .menu-header {
+        display: none;
+    }
+}
+
+/* ≥1920px: expanded 300px */
+@media (min-width: 1920px) {
+    aside.sidebar {
+        width: 300px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        --wrt-sidenav-push: 300px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        --wrt-sidenav-push: var(--wrt-sidenav-width-collapsed, 72px);
+    }
+}
+
+
+/* ============================================================================
+ * §6 SCROLLBARS
+ * ========================================================================== */
+::-webkit-scrollbar {
+    width: 0px;
+}
+
+/* 主內容捲動區的捲軸要可見（全域 ::-webkit-scrollbar 把寬度歸零，這裡覆寫回來） */
+article.main-content::-webkit-scrollbar {
+    width: var(--wrt-scrollbar-width, 8px);
+    height: var(--wrt-scrollbar-height, 8px);
+}
+
+article.main-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+article.main-content::-webkit-scrollbar-thumb {
+    background: var(--wrt-scrollbar-thumb-color, rgba(0, 0, 0, 0.28));
+    border-radius: var(--wrt-scrollbar-radius, 4px);
+}
+
+article.main-content::-webkit-scrollbar-thumb:hover {
+    background: var(--wrt-scrollbar-thumb-hover-color, rgba(0, 0, 0, 0.45));
+}
+
+
+/* ============================================================================
+ * §7 APP BODY / BANNERS / MENU STATE — article·section / menu-clicked / info·fw·time banner / copyright
+ * ========================================================================== */
+article {
+    -webkit-box-flex: 1;
+    flex-grow: 1;
+    overflow: visible;
+}
+
+section {
+    width: 100%;
+}
+
+.menu-clicked {
+    border-radius: 0 8px 8px 0;
+    background-color: var(--wrt-sidenav-active-bg);
+}
+
+.menu-clicked::before {
+    content: "";
+    background-image: unset;
+    background-color: var(--wrt-sidenav-active-indicator-bg);
+    position: absolute;
+    height: 100%;
+    width: 4px;
+    left: unset;
+    right: 0;
+    top: 0;
+}
+
+.menu-clicked > [role~="icon"] {
+    background-image: var(--wrt-sidenav-icon-active-color);
+}
+
+/* Menu text colors: default and selected(highlight) */
+aside.sidebar nav .menu-name {
+    color: var(--wrt-sidenav-link-color);
+}
+
+aside.sidebar nav .menu-name a {
+    color: var(--wrt-sidenav-link-color);
+    text-decoration: none;
+}
+
+.menu-clicked .menu-name,
+.menu-clicked .menu-name a {
+    color: var(--wrt-sidenav-link-active-color);
+}
+
+.menu-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+button {
+    box-shadow: none !important;
+}
+
+[role~="menu"] {
+    position: relative;
+}
+
+[role~="menu"]:hover {
+    background-color: var(--wrt-sidenav-hover-bg);
+}
+
+[role~="menu"]:hover [role~="icon"],
+[role~="icon"][class~="icon-menu"]:hover,
+[role~="btn-notication"]:hover [role~="icon"],
+[role~="btn-logout"]:hover [role~="icon"],
+[role~="icon"]:hover {
+    background-color: var(--wrt-sidenav-icon-hover-color);
+}
+
+[role~="btn-notication"]:hover [role~="info-text"],
+[role~="btn-logout"]:hover [role~="info-text"],
+[role~="btn-reboot"]:hover [role~="info-text"] {
+    color: rgb(var(--icon-hover-color));
+    word-break: keep-all;
+}
+
+/* BANNER, SSID/FW VERSION, OPERATION MODE, STATUS ICON */
+[role~="info-banner"] {
+    background-color: var(--panel-bg-color);
+    box-shadow: 0px 1px 4px 0px var(--elevation-20);
+    display: none !important;
+}
+
+[role~="op-mode-banner"],
+[role~="fw-ver-banner"],
+[role~="info-banner"] [role~="time-banner"] {
+    cursor: pointer;
+    max-width: 200px;
+    min-width: 120px;
+}
+
+[role~="info-banner"] [role~="time-banner"] {
+    background-color: var(--surface-banner);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    align-items: center;
+}
+
+.app-topbar [role~="time-banner"] {
+    cursor: pointer;
+}
+
+/* Tight line-boxes so the glyphs sit dead-centre on the row (no leading skew),
+   and keep everything on one line so the row never wraps and breaks centring. */
+[role~="time-banner"] .banner-title,
+[role~="time-banner"] .banner-time,
+[role~="time-banner"] .banner-time-meridiem {
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.banner-active {
+    background-color: rgb(var(--icon-hover-color));
+}
+
+.banner-title {
+    color: var(--text-primary);
+    font-size: 10px;
+    letter-spacing: 0.4px;
+}
+
+.banner-text {
+    color: var(--brand-primary);
+    font-size: 12px;
+    letter-spacing: 0.25px;
+}
+
+.banner-time {
+    color: var(--text-primary);
+    font-size: 14px;
+    /* Fixed-width digits: the clock retexts every second, and proportional digits make
+       the top-bar chip change width on every tick, which re-lays out the header and
+       re-triggers its ResizeObserver. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+.banner-time-day {
+    color: var(--text-brand-color);
+    font-size: 10px;
+}
+
+.banner-time-meridiem {
+    color: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.11px;
+    line-height: 0.825rem;
+}
+
+/* Clock icon in the time banner — accent-coloured to pair with the weekday,
+   follows the active theme. */
+.banner-time-icon {
+    background-color: var(--brand-primary);
+    flex: 0 0 auto;
+}
+
+.border-left-title {
+    border-left: 3px solid var(--brand-color);
+}
+
+.copyright {
+    display: none;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--body-text-color);
+    position: absolute;
+    bottom: 0;
+}
+
+.divide-menu {
+    width: 35%;
+    height: 3px;
+    background-color: var(--divide-stroke-color-default);
+}
+
+/* SVG icon color*/
+.icon-color-menu {
+    background-color: var(--wrt-sidenav-icon-color);
+}
+
+.color-logo {
+    background-color: var(--icon-logo-color);
+}
+
+/* MAIN CONTENT */
+
+/* ============================================================================
+ * §8 MODAL & CARD-FLOAT PATTERN — shadow-bg / .modal z-index / card-float 系列 / btn-confirm·regular·color  [含 BS 重疊: .card-header/.card-footer/.btn-check:checked+.btn-color — 併檔衝突點]
+ * ========================================================================== */
+main {
+    height: 100%;
+}
+
+/* POP UP CARD */
+.shadow-bg {
+    background-color: var(--wrt-modal-backdrop-bg);
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 24px;
+    padding-bottom: 24px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.shadow-bg > .pop_up_card {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+/* Bootstrap 原生 modal 抬到與 shadow-bg 同層（topbar=1200 < modal 層=1300）。
+   BS bundle 內建 .modal=1060 / .modal-backdrop=1040 會被 sticky topbar(1200) 蓋住，此處還原正確疊層。 */
+.modal {
+    z-index: 1301;
+}
+
+.modal-backdrop {
+    z-index: 1300;
+}
+
+.card-header {
+    font-size: 14px !important;
+}
+
+/* Dashboard 卡內 badge（剛剛／狀態 pill）統一 10 */
+.dashboard-focus-card {
+    --wrt-badge-font-size: var(--font-size-10);
+    /* 資訊列（WAN／USB 等）列高：無正式 L1 list-row token，先用 dashboard 局部 token 統一 */
+    --dash-info-row-pad-y: 0.5rem;
+}
+
+.card-float {
+    width: 100%;
+    color: var(--body-text-color);
+    background: linear-gradient(var(--gradient-card-color)) var(--bg-card-color);
+    border-radius: 10px;
+    min-height: 150px;
+    padding: 16px;
+    margin: 0 12px;
+    box-shadow: var(--shadow-ambient-20);
+    border: 1px solid var(--wrt-card-border-color);
+}
+
+.card-header-float {
+    font-size: 24px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--wrt-divider-color);
+}
+
+.card-body-float {
+    padding: 8px 12px;
+    min-height: 100px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.card-body-float-max {
+    max-height: 70vh;
+}
+
+.card-footer {
+    background-color: transparent !important;
+    border-top: 1px solid var(--wrt-divider-color);
+}
+
+.card-footer-float {
+    padding: 12px 12px 0 12px;
+    border-top: 1px solid var(--wrt-divider-color);
+}
+
+.card-content-float {
+    width: 50%;
+}
+
+.btn-regular,
+.btn-confirm {
+    margin: 0 12px;
+    padding: 8px 12px;
+    min-width: 80px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-regular {
+    background-color: var(--wrt-btn-default-bg);
+    color: var(--wrt-btn-default-color);
+    border: 1px solid var(--wrt-btn-default-border);
+    transition: all 0.2s ease;
+
+    &:hover {
+        background-color: var(--wrt-btn-default-hover-bg);
+        color: var(--wrt-btn-default-hover-color);
+        border: 1px solid var(--wrt-btn-default-hover-border);
+    }
+}
+
+.btn-confirm {
+    background-color: var(--wrt-btn-primary-bg);
+    color: var(--wrt-btn-primary-color);
+    border: 1px solid var(--wrt-btn-primary-border);
+    transition: all 0.2s ease;
+
+    &:hover {
+        background-color: var(--wrt-btn-primary-hover-bg);
+        color: var(--wrt-btn-primary-hover-color);
+        border: 1px solid var(--wrt-btn-primary-hover-border);
+    }
+}
+
+
+.btn-check:checked + .btn-color, .btn-confirm {
+    color: var(--wrt-btn-primary-color);
+}
+
+
+.hint-text {
+    color: var(--text-hint-color);
+}
+
+.loader-circle-color {
+    border-top-color: var(--loader-color);
+    border-left-color: var(--loader-color);
+    border-bottom-color: var(--loader-color);
+}
+
+
+/* ============================================================================
+ * §9 DASHBOARD CARD WIDGETS — card-data / WAN card / eth-ports / usb / traffic
+ * ========================================================================== */
+.card-data-title {
+    color: var(--text-primary);
+    font-size: var(--font-size-14, 0.875rem);
+    text-transform: uppercase;
+}
+
+.card-data-value {
+    color: var(--text-primary);
+    font-size: var(--font-size-13, 0.8125rem);
+}
+
+.card-data-value a {
+    color: var(--text-hyperlink-default-color);
+}
+
+/* ===== WAN card redesign (主要 WAN) ===== */
+.wan-card-header {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    text-transform: none;
+}
+
+.wan-header-icon {
+    background-color: var(--text-secondary-color, #9aa0a6);
+    flex: 0 0 32px;
+}
+
+.wan-header-title {
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: bolder;
+    line-height: 1.2;
+    text-transform: none;
+}
+
+.wan-header-subtitle {
+    color: var(--text-secondary-color, #9aa0a6);
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: none;
+    margin-top: 2px;
+}
+
+.wan-connected-box {
+    /* C1 well＝.wrt-card-m3__hero-surface；此層只排 icon／狀態列，不再第二層底色 */
+    padding: 0;
+    margin: 0;
+    background: none;
+    background-color: transparent;
+}
+
+.wan-connected-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    /* 對齊 #/badges Online：container + success */
+    background-color: var(--badge-success-container-bg, rgba(30, 166, 90, 0.16));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+}
+
+.wan-connected-avatar-icon {
+    background-color: var(--badge-success-container-text, var(--status-msg-positive-strong, #1ea65a));
+}
+
+.wan-connected-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--surface-card, #fff);
+    background-color: var(--badge-success-container-text, var(--status-msg-positive-strong, #1ea65a));
+}
+
+.wan-connected-name {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: bolder;
+    line-height: 1.2;
+}
+
+.wan-connected-status {
+    color: var(--badge-success-container-text, var(--status-msg-positive-strong, #1ea65a));
+    font-size: 15px;
+    font-weight: bolder;
+    display: flex;
+    align-items: center;
+}
+
+.wan-connected-meta {
+    /* dark：調高明度，避免 #B3B3B3 落在 tint 上對比 ~1.16 */
+    color: #e8eaed;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+html[data-asuswrt-color="light"] .wan-connected-meta {
+    /* light：加深＋提高彩度（混入 info accent） */
+    color: color-mix(in srgb, var(--status-msg-important, #4a90e2) 28%, #3c4043 72%);
+}
+
+.wan-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.wan-connected-interface {
+    background-color: var(--status-msg-important, #4a90e2);
+    flex: 0 0 32px;
+}
+
+.wan-info-row {
+    padding: var(--dash-info-row-pad-y, 0.5rem) 0;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--wrt-divider-color);
+}
+
+.wan-info-row:last-child {
+    border-bottom: none;
+}
+
+.wan-info-icon {
+    background-color: var(--text-secondary-color, #9aa0a6);
+    flex: 0 0 20px;
+}
+
+.wan-info-label {
+    color: var(--text-secondary, var(--text-primary));
+    text-transform: none;
+}
+
+.wan-info-value {
+    color: var(--text-primary, var(--text-primary));
+    text-align: right;
+}
+
+.wan-info-value-success {
+    color: var(--status-msg-success, #1ea65a);
+}
+
+/* ===== Ethernet Ports card redesign (乙太網路連接埠) ===== */
+.eth-ports-header {
+    text-transform: none;
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.eth-ports-header-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--badge-success-container-bg, rgba(30, 166, 90, 0.16));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+}
+
+.eth-ports-header-icon {
+    background-color: var(--status-msg-positive-strong, #1ea65a);
+}
+
+.eth-ports-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.eth-port-tile {
+    background-color: var(--wrt-port-tile-surface, var(--wrt-card-content-emphasis-bg));
+    border-radius: var(--wrt-card-radius, var(--radius-md, 0.625rem));
+    padding: 8px 2px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.eth-port-tile-icon-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eth-port-tile[data-state="conn"] .eth-port-tile-icon-wrap {
+    background-color: var(--badge-success-container-bg, rgba(30, 166, 90, 0.16));
+}
+
+.eth-port-tile[data-state="conn"] [role="icon"],
+.eth-port-tile[data-state="conn"] .wrt-icon {
+    background-color: var(--status-msg-positive-strong, #1ea65a);
+}
+
+.eth-port-tile[data-state="warn"] .eth-port-tile-icon-wrap {
+    background-color: var(--badge-warning-container-bg, rgba(247, 144, 9, 0.18));
+}
+
+.eth-port-tile[data-state="warn"] [role="icon"],
+.eth-port-tile[data-state="warn"] .wrt-icon {
+    background-color: var(--status-msg-negative, #f79009);
+}
+
+.eth-port-tile[data-state="unplug"] .eth-port-tile-icon-wrap {
+    background-color: transparent;
+}
+
+.eth-port-tile[data-state="unplug"] [role="icon"],
+.eth-port-tile[data-state="unplug"] .wrt-icon {
+    background-color: var(--text-secondary-color, #9aa0a6);
+}
+
+.eth-port-tile-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: var(--status-msg-important, #4a90e2);
+    border: 2px solid var(--surface-card, #fff);
+}
+
+.eth-port-tile-poe-dot {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--surface-card, #fff);
+}
+
+.eth-port-tile-poe-dot.poe_en {
+    background-color: #6DD400;
+}
+
+.eth-port-tile-poe-dot.poe_dis {
+    background-color: #999999;
+}
+
+.eth-port-tile-wan-globe {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--status-msg-important, #4a90e2);
+    border: 2px solid var(--surface-card, #fff);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eth-port-tile-wan-globe-icon {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+    background-color: #fff;
+    -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.6.08-1.18.21-1.74L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.6.08-1.18.21-1.74L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+/* When PoE is also present on the same port, shift the globe up so the two badges don't collide. */
+.eth-port-tile-poe-dot ~ .eth-port-tile-wan-globe {
+    bottom: 14px;
+}
+
+.eth-port-tile-label {
+    margin-top: 10px;
+    font-size: 0.625rem;
+    font-weight: bolder;
+    color: var(--text-title-color);
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.eth-port-tile[data-state="unplug"] .eth-port-tile-label {
+    color: var(--text-secondary-color, #9aa0a6);
+    font-weight: 400;
+}
+
+.eth-ports-legend {
+    column-gap: 18px;
+    row-gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary-color, var(--text-title-color));
+}
+
+.eth-ports-legend-item {
+    text-transform: none;
+}
+
+.eth-ports-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    display: inline-block;
+    flex: 0 0 12px;
+}
+
+.eth-ports-legend-dot-conn {
+    background-color: var(--status-msg-positive-strong, #1ea65a);
+}
+
+.eth-ports-legend-dot-warn {
+    background-color: var(--status-msg-negative, #f79009);
+}
+
+.eth-ports-legend-dot-unplug {
+    background-color: var(--text-secondary-color, #9aa0a6);
+}
+
+/* ===== USB card redesign ===== */
+.usb-info-row {
+    padding: var(--dash-info-row-pad-y, 0.5rem) 0;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--wrt-divider-color);
+}
+
+.usb-info-icon {
+    background-color: var(--text-secondary-color, #9aa0a6);
+    flex: 0 0 20px;
+}
+
+.usb-info-label {
+    color: var(--text-secondary, var(--text-primary));
+    text-transform: none;
+}
+
+.usb-info-value {
+    color: var(--text-value-color, var(--text-primary));
+    text-align: right;
+    word-break: break-word;
+}
+
+.usb-progress {
+    margin-top: 10px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--wrt-progress-track-bg, var(--progress-track-bg));
+    overflow: hidden;
+}
+
+.usb-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--status-msg-important, #4a90e2);
+    transition: width 0.3s ease;
+}
+
+.usb-progress-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-secondary-color, var(--text-title-color));
+}
+
+.usb-progress-meta span:last-child {
+    color: var(--text-secondary-color, var(--text-title-color));
+    opacity: 0.7;
+}
+
+.usb-footer {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.usb-footer-icon {
+    background-color: var(--text-secondary-color, #9aa0a6);
+    cursor: pointer;
+}
+.usb-format-btn,
+.usb-eject-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.usb-footer-icon:hover {
+    background-color: var(--text-title-color, var(--text-primary));
+}
+
+/* Eject (safely-remove) icon — not in svg-icon.css, embed inline. */
+.icon-eject {
+    -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M5 17h14v2H5v-2zm7-12L5.33 15h13.34L12 5z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M5 17h14v2H5v-2zm7-12L5.33 15h13.34L12 5z'/%3E%3C/svg%3E");
+}
+
+/* .content-text {
+    color: var(--text-value-color);
+    font-size: 14px;
+    font-weight: 500;
+} */
+.traffic-up-value-color {
+    color: var(--wrt-text-primary);
+}
+
+.traffic-up-color,
+.traffic-up-color:hover {
+    background-color: var(--icon-traffic-up-color);
+}
+
+.traffic-down-value-color {
+    color: var(--wrt-text-primary);
+}
+
+.traffic-down-color,
+.traffic-down-color:hover {
+    background-color: var(--icon-traffic-down-color);
+}
+
+
+/* ============================================================================
+ * §10 DASHBOARD CARD — RESPONSIVE
+ * ========================================================================== */
+@media (min-width: 0px) {
+    .tooltip-menu {
+        display: none;
+    }
+}
+
+/* width < 300x */
+@media (max-width: 300px) {
+    [role~="btn-notification"] {
+        visibility: hidden !important;
+        display: none !important;
+    }
+}
+
+/* width < 576x */
+@media (max-width: 576px) {
+    [role~="info-banner"],
+    [role~="btn-notication"] {
+        display: none !important;
+    }
+
+    .card-float {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+
+    .card-content-float {
+        width: 100%;
+    }
+
+    .card-body-float {
+        padding: 5px !important;
+    }
+
+    .notDisplayInMobile {
+        display: none;
+    }
+
+    aside.sidebar.sidebar-show nav {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 650px) {
+    [role~="router-assistant"] {
+        display: none !important;
+    }
+}
+
+/* width > 768px */
+@media (min-width: 769px) {
+    aside.sidebar {
+        display: block;
+    }
+
+    .tooltip-menu {
+        display: block;
+    }
+
+    .card-float {
+        width: 650px;
+    }
+
+    .clientList-card-float {
+        width: 80% !important;
+    }
+}
+
+/* width < 768px */
+@media (max-width: 767px) {
+
+    .nav-menu {
+        text-align: left !important;
+    }
+
+    [role~="ssid-banner"],
+    [class~="icon-logo"] {
+        display: none !important;
+    }
+}
+
+/* width < 992px*/
+@media (max-width: 992px) {
+    [role~="fw-ver-banner"] {
+        display: none !important;
+    }
+
+    [role~="info-banner"] {
+        display: none !important;
+    }
+}
+
+/* width > 1200px*/
+@media (min-width: 1200px) {
+    aside.sidebar.sidebar-show nav {
+        display: flex;
+        flex-direction: column;
+    }
+
+    [role~="ssid-banner"] {
+        display: block !important;
+        cursor: pointer;
+        max-width: 96px;
+    }
+
+    [role~="info-text"] {
+        display: block !important;
+    }
+
+    .divide-menu {
+        width: 80%;
+    }
+}
+
+/* width < 1200px*/
+@media (max-width: 1200px) {
+    [role~="op-mode-banner"] {
+        display: none !important;
+    }
+
+    [role~="btn-notification"] {
+        visibility: hidden !important;
+        display: none !important;
+    }
+}
+
+/* width > 1400px*/
+@media (min-width: 1400px) {
+    [role~="ssid-banner"] {
+        max-width: 600px;
+    }
+}
+
+/* BACKDROP FILTER HACK FOR FIREFOX */
+@supports not ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
+    aside.sidebar.sidebar-show nav {
+        background: radial-gradient(at 30% 0, rgba(9, 98, 124, 1) 20% 0%, rgb(56, 56, 77, 1) 100%);
+    }
+}
+
+
+/* ============================================================================
+ * §11 STATUS TABS / DATEPICKER / iframe / success
+ * ========================================================================== */
+.datePicker {
+    background-color: var(--bg-nav-color) !important;
+    border: 1px solid var(--bg-circle-chart-color) !important;
+    border-radius: 0.25rem;
+    padding: 0.375rem 0rem 0.375rem 0.75rem;
+}
+
+.system-good-tab {
+    width: 12px;
+    height: 12px;
+    background-color: #10b880;
+    border-radius: 2px;
+}
+
+.system-warning-tab {
+    width: 12px;
+    height: 12px;
+    background-color: var(--portstatus-chart-warning-tab);
+    border-radius: 2px;
+}
+
+.portstatus-warning-tab {
+    width: 12px;
+    height: 12px;
+    background-color: var(--chart-color-warning);
+    border-radius: 2px;
+}
+
+.system-unplug-tab {
+    width: 12px;
+    height: 12px;
+    background-color: var(--chart-color-unplug);
+    border-radius: 2px;
+}
+
+.system-good-tab.poe-status {
+    position: relative;
+}
+
+.system-good-tab.poe-status:after {
+    position: absolute;
+    content: "";
+    width: 10px;
+    height: 10px;
+    right: -3px;
+    border-radius: 50%;
+    background-clip: padding-box;
+    top: -3px;
+    border: 2px solid #FFFFFF;
+}
+
+.system-good-tab.poe-status.poe_en:after {
+    background-color: #6DD400;
+}
+
+.system-good-tab.poe-status.poe_dis:after {
+    background-color: #999999;
+}
+
+.iframeInCard {
+    width: 90%;
+    max-width: 450px;
+    height: 310px !important;
+    margin: 0 auto;
+}
+.iframeInCard#light_effect_iframe {
+    width: 100%;
+    background-color: transparent;
+    color-scheme: inherit;
+}
+
+.icon-check {
+    -webkit-mask-image: url("../images/icon-visible@2x.png");
+    mask-image: url("../images/icon-visible@2x.png");
+}
+
+.text-success {
+    color: var(--hint-on-status-fill) !important;
+    font-weight: 400 !important;
+}
+
+.bg-success {
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--hint-on-status-fill) !important;
+}
+
+
+/* ============================================================================
+ * §12 BOOTSTRAP MODAL OVERRIDES — .modal content/body/footer/header/close_btn + modal-xl  [BS 相關，最自然的併入 bootstrap-customize 候選]
+ * ========================================================================== */
+.modal .modal-content {
+    background: linear-gradient(var(--gradient-card-color)) var(--bg-card-color);
+    border-color: var(--wrt-modal-border);
+}
+
+.modal .modal-body {
+    position: relative;
+    -webkit-box-flex: 1;
+    -ms-flex: 1 1 auto;
+    flex: 1 1 auto;
+    padding: 1rem;
+}
+
+.modal .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-top-left-radius: 0.3rem;
+    border-top-right-radius: 0.3rem;
+    padding: var(--wrt-gutter-lg) var(--wrt-gutter-md) 0;
+    border-bottom: none;
+}
+
+.modal .modal-footer {
+    border: transparent;
+}
+
+.modal .modal-header .modal-title {
+    color: var(--text-primary);
+    font-weight: bold;
+    font-size: var(--font-size-body-01);
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.loading-backdrop {
+    backdrop-filter: blur(5px) !important;
+    -webkit-backdrop-filter: blur(5px) !important;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 1 !important;
+}
+
+.modal .close_btn {
+    width: 28px;
+    height: 28px;
+    background-color: var(--text-loading-text-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+}
+
+@media (min-width: 1400px) {
+  .modal-xxl {
+    width: calc(100vw - 80px);
+    max-width: 1600px;
+  }
+}
+
+/* DDNS */
+
+/* ============================================================================
+ * §13 DANGER / DDNS ICONS
+ * ========================================================================== */
+.gg-danger {
+    box-sizing: border-box;
+    position: relative;
+    display: block;
+    transform: scale(1);
+    width: 20px;
+    height: 20px;
+    border: 2px solid;
+    border-radius: 40px
+}
+
+.gg-danger::after,
+.gg-danger::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    position: absolute;
+    border-radius: 3px;
+    width: 2px;
+    background: currentColor;
+    left: 7px
+}
+
+.gg-danger::after {
+    top: 2px;
+    height: 8px
+}
+
+.gg-danger::before {
+    height: 2px;
+    bottom: 2px
+}
+
+.icon-clone.ddns {
+    background-color: #47A2FF;
+}
+
+.gg-danger.ddns {
+    color: #ECC000;
+}
+
+.icon-clone.ddns:hover {
+    background-color: #0b5ed7;
+}
+
+.gg-danger.ddns:hover {
+    color: #ffc107;
+}
+
+
+/* ============================================================================
+ * §14 NOTIFICATION PANEL
+ * ========================================================================== */
+.notification-item {
+    width: 300px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 8px;
+    max-width: 300px;
+}
+
+.notification-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    margin-right: 10px;
+}
+
+.notification-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+}
+
+.app-name {
+    font-weight: bold;
+    font-size: 16px;
+    color: var(--wrt-text-primary);
+}
+
+.notification-text {
+    font-size: 13px;
+    color: var(--wrt-text-secondary);
+}
+
+/* ============================================================================
+ * §15 RIGHT PANEL / TOGGLE BUTTON / router-assistant
+ * ========================================================================== */
+#right-panel {
+    position: fixed;
+    bottom: 0;
+    z-index: 1001;
+    top: 56px;
+    height: calc(100% - 56px);
+    max-height: 100vh;
+    background-color: var(--panel-bg-color);
+    border-radius: var(--global-radius) 0;
+    opacity: 0;
+    visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    background-clip: padding-box;
+    outline: 0;
+    transition: transform .3s ease-in-out, opacity 0.5s ease;
+    right: 0;
+    width: fit-content;
+    transform: translateX(100%);
+    padding: 0;
+}
+
+#right-panel.show {
+    transform: none;
+    box-shadow: var(--shadow-elevation30);
+    opacity: 1;
+    visibility: visible;
+}
+
+.toggle-button {
+    width: 46px;
+    height: 24px;
+    display: flex;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    align-items: center;
+    justify-content: space-between;
+    border: 1.5px solid var(--switch-btn-off-normal-ellipse-stroke-color);
+    cursor: pointer;
+    transition: all 0.6s;
+    position: relative;
+    overflow: hidden;
+}
+
+.toggle-button.with-text {
+    width: 52px;
+}
+
+.toggle-button.with-text::before {
+    font-family: "Roboto";
+    content: "OFF";
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--switch-btn-off-normal-ellipse-stroke-color);
+    transition: all 0.6s;
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.toggle-button.with-text::after {
+    font-family: "Roboto";
+    content: "ON";
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--switch-btn-on-normal-text-color);
+    transition: all 0.6s;
+    position: absolute;
+    left: 4px;
+    opacity: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.toggle-button.with-text.active::before {
+    opacity: 0;
+}
+
+.toggle-button.with-text.active::after {
+    opacity: 1;
+}
+
+.toggle-button.active {
+    background-color: var(--switch-btn-on-normal-fill-color);
+    border: 1.5px solid var(--switch-btn-on-normal-ellipse-stroke-color);
+}
+
+.toggle-button .toggle-button-handle {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-lg);
+    background-color: var(--switch-btn-off-normal-ellipse-stroke-color);
+    transition: all 0.6s;
+    position: absolute;
+    left: 4px;
+    pointer-events: none;
+}
+
+.toggle-button.active .toggle-button-handle {
+    background-color: var(--switch-btn-on-normal-ellipse-fill-color);
+    transform: translateX(20px);
+}
+
+.toggle-button.with-text.active .toggle-button-handle {
+    background-color: var(--switch-btn-on-normal-ellipse-fill-color);
+    transform: translateX(26px);
+}
+
+.router-assistant-container {
+    max-width: 280px;
+}
+
+#router-assistant-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+/* Layout B：頂欄搜尋只排版；色／態吃 `.form-control`（#/forms-form-control） */
+.app-topbar #router-assistant-input.form-control {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    font-family: inherit;
+    resize: none;
+    overflow-y: hidden;
+    height: var(--app-topbar-chip-min-height, 28px);
+    min-height: var(--app-topbar-chip-min-height, 28px);
+    max-height: 7.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 2.25rem;
+    padding-right: 0.75rem;
+    line-height: 26px;
+    text-align: left;
+    border-radius: var(--app-topbar-chip-radius, 8px);
+    transition: height 0.2s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-topbar #router-assistant-input.form-control:focus {
+    position: relative;
+    z-index: 6;
+}
+
+.app-topbar #router-assistant-input.form-control::placeholder {
+    color: transparent;
+}
+
+/* tech 的 `.card` 玻璃殼＝12px 切角：::before 畫切角實底、::after 畫切角光邊
+   （bootstrap-customize.css `B0 · tech .card 玻璃殼`）。assistant 的回應面板是頂欄
+   下拉，不該長成切角卡片，所以在 tech 下關掉這兩個偽元素，改回實底＋單線框＋圓角。
+   註：B0 自帶的 `.card-cut-none` 只擋得掉 ::before——它的 ::after 規則帶
+   `:not(.card-bar):not(.card-bar-2)`（0,5,0）比 `.card-cut-none::after`（0,4,0）強，
+   切角光邊會留著，所以這裡直接用 ID 選擇器（1,2,0）壓過整組。 */
+[data-asuswrt-style~="tech"] #router-assistant-response.card::before,
+[data-asuswrt-style~="tech"] #router-assistant-response.card::after {
+    content: none;
+}
+
+[data-asuswrt-style~="tech"] #router-assistant-response.card {
+    color: var(--text-primary);
+    background-color: var(--wrt-card-bg, var(--surface-card, var(--bg-card-color)));
+    border-radius: var(--wrt-card-radius, var(--global-radius, 8px));
+}
+
+/* Ensure no left gap on mobile when toggling sidebar (avoid collapsed-rail padding-left) */
+@media (max-width: 767px) {
+    aside.sidebar ~ article.main-content,
+    aside.sidebar.sidebar-show ~ article.main-content,
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        --wrt-sidenav-push: 0px !important;
+        --wrt-sidenav-axis: 0px !important;
+        padding-left: 0 !important;
+    }
+}
+
+/* ==================== Utilities: Divider ==================== */
+
+/* ============================================================================
+ * §16 DIVIDER (wrt-divider)
+ * ========================================================================== */
+.wrt-divider {
+    display: block;
+    width: 100%;
+    height: var(--wrt-divider-thickness, 1px);
+    background-color: var(--wrt-divider-color, var(--border-subtle));
+    opacity: var(--wrt-divider-opacity, 1);
+    margin: var(--wrt-divider-gap-y, 16px) 0;
+}
+
+.wrt-divider.strong {
+    height: var(--wrt-divider-strong-thickness, 2px);
+    background-color: var(--wrt-divider-strong-color, var(--border-subtle));
+}
+
+.wrt-divider.inset-start {
+    margin-left: var(--wrt-divider-inset, 1rem);
+}
+
+.wrt-divider.inset-end {
+    margin-right: var(--wrt-divider-inset, 1rem);
+}
+
+.wrt-divider-vertical {
+    display: inline-block;
+    width: var(--wrt-divider-thickness, 1px);
+    height: 100%;
+    background-color: var(--wrt-divider-color, var(--border-subtle));
+    margin: 0 var(--wrt-divider-gap-x, 16px);
+    align-self: stretch;
+}
+
+.wrt-divider.dashed {
+    background: repeating-linear-gradient(to right,
+    var(--wrt-divider-color, var(--border-subtle)),
+    var(--wrt-divider-color, var(--border-subtle)) 4px,
+    transparent 4px,
+    transparent 8px);
+}
+
+/* config toggle button group */
+
+/* ============================================================================
+ * §17 CONFIG TOGGLE BUTTON GROUP
+ * ========================================================================== */
+.config-title {
+    line-height: 1.5;
+    margin: 16px 0px 8px;
+    font-weight: 600;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+}
+
+.config-toggle-button-group-root {
+    display: inline-flex;
+    border-radius: var(--global-radius);
+    width: 100%;
+    background-color: var(--wrt-segment-fill-bg, var(--surface-panel, #f0f0f0));
+}
+
+.config-toggle-button {
+    align-items: center;
+    position: relative;
+    background-color: transparent;
+    cursor: pointer;
+    text-transform: none;
+    font-weight: 500;
+    color: var(--body-text-color);
+    display: flex;
+    -webkit-box-pack: center;
+    justify-content: center;
+    width: 100%;
+    transition: 100ms ease-in;
+    border-radius: var(--global-radius);
+    padding: 11px;
+    border: 1px solid;
+    border-color: var(--wrt-segment-fill-border);
+}
+
+.config-toggle-button:hover {
+    text-decoration: none;
+    background-color: var(--wrt-segment-fill-hover-bg);
+}
+
+.config-toggle-button.selected {
+    background-color: var(--wrt-segment-fill-selected-bg);
+    color: var(--wrt-segment-fill-selected-color);
+    border-color: var(--wrt-segment-fill-selected-border);
+}
+
+.config-toggle-button i[role="icon"] {
+    margin-right: 8px;
+}
+
+.config-toggle-button.selected i[role="icon"] {
+    background-color: var(--wrt-segment-fill-selected-color);
+}
+
+.config-toggle-button.selected:hover {
+    background-color: var(--wrt-segment-fill-selected-hover-bg);
+}
+
+.config-toggle-button-group-first {
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+.config-toggle-button-group-last {
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
+
+
+/* ===== hybrid-dashboard layout (moved from clients.css) ===== */
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+:root {
+    --hybrid-networkmap-min-height: 656px;
+    --hybrid-networkmap-bottom-gap: 0px;
+}
+
+.hybrid-dashboard-layout {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--wrt-dash-block-gap);
+    row-gap: var(--wrt-dash-block-gap);
+    align-items: start;
+    min-height: var(--hybrid-networkmap-min-height);
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* 比 main.container-fluid > .row { row-gap } 更專；H＝V＝板塊 16 */
+main.container-fluid > .row.hybrid-dashboard-layout {
+    column-gap: var(--wrt-dash-block-gap);
+    row-gap: var(--wrt-dash-block-gap);
+}
+
+main.container-fluid > .row.hybrid-dashboard-layout > [class*="col-"] {
+    width: auto;
+    max-width: none;
+    flex: none;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0 !important; /* BS .mb-3 是 !important，會把垂直疊成 16+16 */
+}
+
+@media (min-width: 992px) {
+    .hybrid-dashboard-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1400px) {
+    .hybrid-dashboard-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+}
+
+/* TEMP-AI-NM-HIDE (temporary; removal list in pages/dashboard.html).
+   Flag set by index.html. Grid must collapse to 1 column too, or the remaining
+   content column lands in column 1 at 1/3 width.
+   Remove: delete this comment and the 5 rules below. Keep the media queries above. */
+html.ai-support-hide-networkmap #networkmap_field {
+    display: none !important;
+}
+
+html.ai-support-hide-networkmap .hybrid-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* TEMP-AI-NM-HIDE: page title swaps "Network Map" -> "Dashboard".
+   Both spans live in the HTML; CSS picks one (JS text swap would flash). */
+.page-title .temp-ai-nm-title-dashboard {
+    display: none;
+}
+
+html.ai-support-hide-networkmap .page-title .temp-ai-nm-title-networkmap {
+    display: none;
+}
+
+html.ai-support-hide-networkmap .page-title .temp-ai-nm-title-dashboard {
+    display: block;
+}
+
+/* 卡寬＝Bootstrap 欄寬：col-12 / col-xl-6 / col-xxl-4｜8 由 markup 決定，CSS 不再自訂
+ * grid 軌道與 span。間距走 BS gutter（欄內左右 padding ＋ 列 margin-top），不是 column-gap
+ * ——百分比欄寬疊 column-gap 才會把列撐爆，用 gutter 就沒這問題。
+ * .row 依 BS 原樣往左右各外推半個 gutter（8px）：那 8px 落在 main 的 16px 頁緣與雙欄之間
+ * 的 16px gap 裡，所以卡片邊緣仍與區塊對齊，也不會產生水平捲動。 */
+#dashboard_card_grid.row {
+    --bs-gutter-x: var(--wrt-dash-block-gap);
+    --bs-gutter-y: var(--wrt-dash-block-gap);
+    /* Pin the row to exactly section + one gutter so the half-gutter outdent lands on the
+       section edge: width:auto resolves a few px short inside this grid/flex ancestry. */
+    width: calc(100% + var(--bs-gutter-x));
+}
+
+#dashboard_card_grid > [class*="col-"] {
+    margin-bottom: 0 !important; /* 卡群只走 gutter；勿讓 .mb-3 把垂直加一倍 */
+}
+
+/* 島頁卡群尺規（AiProtection／Traffic Monitor…）：與 Dashboard 同一條 --wrt-dash-block-gap 16 H＝V
+ * 百分比 col + column-gap 會溢位，所以改 CSS grid。禁止再疊 g-*／mb-3。 */
+.wrt-dash-card-grid.row {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--wrt-dash-block-gap);
+    row-gap: var(--wrt-dash-block-gap);
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.wrt-dash-card-grid.row + * {
+    margin-top: var(--wrt-dash-block-gap);
+}
+
+main.container-fluid > .row.wrt-dash-card-grid {
+    column-gap: var(--wrt-dash-block-gap);
+    row-gap: var(--wrt-dash-block-gap);
+}
+
+@media (min-width: 768px) {
+    .wrt-dash-card-grid.row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* 全寬卡（只有 col-12）跨兩欄，避免被 2-col 切成半寬 */
+    .wrt-dash-card-grid > .col-12:not([class*="col-md-"]):not([class*="col-lg-"]):not([class*="col-xl-"]):not([class*="col-xxl-"]) {
+        grid-column: 1 / -1;
+    }
+}
+
+.wrt-dash-card-grid > [class*="col-"] {
+    width: auto;
+    max-width: none;
+    flex: none;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0 !important;
+}
+
+/* 篩選列：與 page-title／卡群同軸；組距 16、組內 8；勿 ms-*／mb-2 */
+.wrt-dash-filter-bar {
+    column-gap: var(--wrt-dash-block-gap);
+    row-gap: var(--wrt-dash-tight-gap);
+    margin-bottom: var(--wrt-dash-block-gap);
+    min-width: 0;
+}
+
+.wrt-dash-filter-bar__group {
+    gap: var(--wrt-dash-tight-gap);
+}
+
+.wrt-dash-filter-bar .form-control,
+.wrt-dash-filter-bar .form-select {
+    width: auto;
+    min-width: 10rem;
+}
+
+.hybrid-dashboard-content {
+    min-width: 0;
+    min-height: calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap));
+}
+
+/* 992px＝.col-lg-6 兩欄並排的斷點，跟這裡的高度鎖定/捲動門檻對齊，避免中間出現「並排但不捲動」的空窗 */
+@media (min-width: 992px) {
+    .hybrid-dashboard-content {
+        max-height: calc(100dvh - 104px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 0;
+        scrollbar-gutter: auto;
+        /* 讓右欄卡片區可縮到可視高度、自行內部捲動，避免把捲軸撐到 article.main-content */
+        min-height: 0;
+    }
+
+    /* networkmap 全展開：不鎖高度、不內部捲動（捲動交給右欄卡片區） */
+    .hybrid-networkmap-shell {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .hybrid-networkmap-scroll-body {
+        min-height: 0;
+        overflow: visible;
+    }
+
+    /* 兩欄並排時，固定的 --hybrid-networkmap-min-height(656px) 在矮螢幕會把版面撐得比可視高度還高，
+       導致捲軸長到 article.main-content。改成「封頂到視窗高度」：螢幕夠高維持 656 舒適底線，
+       螢幕不夠高就縮到視窗，超出的內容交給網路地圖 / 右欄卡片區各自內部捲動。 */
+    .hybrid-dashboard-layout {
+        min-height: min(var(--hybrid-networkmap-min-height), calc(100dvh - 104px));
+    }
+
+    .hybrid-dashboard-content {
+        min-height: min(
+            calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap)),
+            calc(100dvh - 104px)
+        );
+    }
+}
+
+/* System Overview 捲動軸要可見（全域 ::-webkit-scrollbar 把寬度歸零，此處覆寫回來，
+   同 article.main-content 的視覺語言，見 architecture.css §6 SCROLLBARS） */
+.hybrid-dashboard-content::-webkit-scrollbar,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar {
+    width: var(--wrt-scrollbar-width, 8px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-track,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb {
+    background: var(--wrt-scrollbar-thumb-color, rgba(0, 0, 0, 0.28));
+    border-radius: var(--wrt-scrollbar-radius, 4px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb:hover,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: var(--wrt-scrollbar-thumb-hover-color, rgba(0, 0, 0, 0.45));
+}
+
+/* ===== Dashboard 主網路 / 訪客網路 卡片（貼齊其他卡片房規：h5.card-header ＋ metric-row/divide-line） ===== */
+/* header 右側統計：小字、次要色，同其他卡片 header 附註的視覺份量 */
+.net-card .net-head-meta { font-size: var(--font-size-12, 12px); font-weight: 400; color: var(--text-secondary, #666); white-space: nowrap; }
+.net-card .net-head-meta > span[id] { font-weight: 700; color: var(--text-primary, #262626); }
+.net-card .net-stat-denom { font-size: 10px; font-weight: 600; color: var(--text-secondary, #666); }
+.net-card .net-head-meta-sep { display: inline-block; width: 1px; height: 10px; margin: 0 8px; background: var(--border-default, #d9d9d9); vertical-align: middle; }
+
+/* 列＝房規 metric-row（間距/分隔線交給 .metric-row 與 .divide-line），僅補雙行內容需要的部分 */
+.net-card .metric-row.net-row { align-items: flex-start; }
+/* 左欄：狀態 icon 底色（cdui.badges container・無邊框） */
+.net-card .net-row-lead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    margin-right: 8px;
+}
+.net-card .net-row-sig-shell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 0.3rem;
+    border: none;
+}
+.net-card .net-row-sig-shell.badge-on {
+    background-color: var(--wrt-badge-success-container-bg, var(--badge-success-container-bg));
+}
+.net-card .net-row-sig-shell.badge-off {
+    background-color: var(--wrt-badge-neutral-container-bg, var(--badge-neutral-container-bg));
+}
+/* net-list 列首圖示：沿用 nm 的 rowsig 訊號徽章（全域 --ic-wifi-band-sig-mask） */
+.net-card .net-row-sig {
+    flex: 0 0 auto;
+    width: 16px; height: 16px;
+    margin-top: 0;
+    pointer-events: none;
+    -webkit-mask-image: var(--ic-wifi-band-sig-mask);
+    mask-image: var(--ic-wifi-band-sig-mask);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+    background-color: var(--wrt-badge-neutral-container-color, var(--badge-neutral-container-text, #95969a));
+}
+.net-card .net-row-sig.badge-on,
+.net-card .net-row-sig-shell.badge-on .net-row-sig {
+    background-color: var(--wrt-badge-success-container-color, var(--badge-success-container-text, var(--brand-primary, #006ce1)));
+}
+.net-card .net-row-sig.badge-off,
+.net-card .net-row-sig-shell.badge-off .net-row-sig {
+    background-color: var(--wrt-badge-neutral-container-color, var(--badge-neutral-container-text, #95969a));
+}
+/* 訪客 profile 列首改用 nm 的 SDN 類型圖示（token 已提升到 :root，見 networkMapDashboard.css）；
+   顏色沿用上面的 badge-on/off 規則，與 nm 的 rowsig--sdn-profile 行為一致 */
+.net-card .net-row-sig--profile {
+    -webkit-mask-image: var(--svg);
+    mask-image: var(--svg);
+}
+.net-card .net-row-sig--portal { --svg: var(--nm-sdn-icon-portal); }
+.net-card .net-row-sig--guest { --svg: var(--nm-sdn-icon-guest); }
+.net-card .net-row-sig--employee { --svg: var(--nm-sdn-icon-employee); }
+.net-card .net-row-sig--kids { --svg: var(--nm-sdn-icon-kids); }
+.net-card .net-row-sig--sched { --svg: var(--nm-sdn-icon-sched); }
+.net-card .net-row-sig--iot { --svg: var(--nm-sdn-icon-iot); }
+.net-card .net-row-sig--vpn { --svg: var(--nm-sdn-icon-vpn); }
+.net-card .net-row-sig--mlo { --svg: var(--nm-sdn-icon-mlo); }
+.net-card .net-row-sig--gaming { --svg: var(--nm-sdn-icon-gaming); }
+.net-card .net-row-sig--legacy { --svg: var(--nm-sdn-icon-legacy); }
+.net-card .net-row-sig--customized { --svg: var(--nm-sdn-icon-customized); }
+.net-row-main { min-width: 0; }
+.net-row-ssid-line { display: block; min-width: 0; }
+.net-row-ssid { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* SSID 緊鄰下一列：band chips + devices（devices 置右填滿） */
+.net-row-band-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 2px;
+}
+.net-row-bands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0;
+    min-width: 0;
+}
+.net-row-band-line .net-row-devices {
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+.net-row-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.net-row-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.net-row-ssid { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 啟用中的網路（列首 signal 為 badge-on）SSID 用主要文字色；停用維持繼承的次要色 */
+.net-row-sig.badge-on ~ .net-row-main .net-row-ssid { color: var(--text-primary, #262626); }
+.net-row-bands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.net-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.net-row-status { font-size: var(--font-size-12, 12px); font-weight: 600; }
+.net-row-status.is-on { color: var(--status-msg-positive-strong, #10b880); }
+.net-row-status.is-off { color: var(--text-secondary, #999); }
+.net-row-devices { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-size-12, 12px); color: var(--text-secondary, #666); white-space: nowrap; }
+.net-row-devices b { color: var(--text-primary, #262626); }
+/* 裝置數改用 nm 的 client 圖示（--nm-sdn-client-icon token 已提升到 :root，見 networkMapDashboard.css） */
+.net-card .net-row-devices .icon_client {
+    width: 16px; height: 16px; display: inline-block; flex: 0 0 auto;
+    background-color: var(--text-secondary, #666);
+    -webkit-mask: var(--nm-sdn-client-icon); mask: var(--nm-sdn-client-icon);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+}
+.net-badge { font-weight: 600; }
+/* net-card badges：只引用 --badge-* token（色／混色在 color-table） */
+.net-card .badge.wrt-badge[data-variant="outline"] {
+    background-color: transparent;
+    font-size: var(--font-size-12, 0.75rem);
+    line-height: 1.2;
+    padding: 0.15rem 0.45rem;
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="primary"] {
+    color: var(--badge-primary-outline-text, var(--wrt-badge-primary-outline-color));
+    border-color: var(--badge-primary-outline-border, var(--wrt-badge-primary-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="neutral"],
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="secondary"] {
+    color: var(--badge-neutral-outline-text, var(--wrt-badge-neutral-outline-color));
+    border-color: var(--badge-neutral-outline-border, var(--wrt-badge-neutral-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="success"] {
+    color: var(--badge-success-outline-text, var(--wrt-badge-success-outline-color));
+    border-color: var(--badge-success-outline-border, var(--wrt-badge-success-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="warning"] {
+    color: var(--badge-warning-outline-text, var(--wrt-badge-warning-outline-color));
+    border-color: var(--badge-warning-outline-border, var(--wrt-badge-warning-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="error"],
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="danger"] {
+    color: var(--badge-error-outline-text, var(--wrt-badge-error-outline-color));
+    border-color: var(--badge-error-outline-border, var(--wrt-badge-error-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="info"] {
+    color: var(--badge-info-outline-text, var(--wrt-badge-info-outline-color));
+    border-color: var(--badge-info-outline-border, var(--wrt-badge-info-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="container"][data-tone="neutral"],
+.net-card .badge.wrt-badge[data-variant="container"][data-tone="secondary"] {
+    background-color: var(--badge-neutral-container-bg, var(--wrt-badge-neutral-container-bg));
+    color: var(--badge-neutral-container-text, var(--wrt-badge-neutral-container-color));
+    border-color: var(--badge-neutral-container-border, var(--wrt-badge-neutral-container-border, transparent));
+}
+.net-empty { padding: 16px 0; text-align: center; }
+
+/* 頻段標籤：結構／尺寸；色由 container＋neutral token */
+.net-card .net-row-bands .wrt-badge.net-band-badge,
+.net-card .net-row-bands .badge.wrt-badge[data-variant="container"][data-tone="neutral"] {
+    font-size: var(--font-size-12, 0.75rem);
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 0.12rem 0.45rem;
+}
+.net-band-chip {
+    display: inline-flex; align-items: center; padding: 1px 8px;
+    border-radius: var(--radius-pill, 999px);
+    font-size: var(--font-size-12, 12px); font-weight: 600; line-height: 1.5;
+    border: 1px solid transparent;
+}
+/* legacy 三色（已停用產出；保留以免舊快取／其他入口仍掛 class） */
+.net-band-chip.is-24 { color: var(--wrt-band-24-color, #10b880); background: var(--wrt-band-24-bg, rgba(16, 184, 128, 0.12)); }
+.net-band-chip.is-5 { color: var(--wrt-band-5-color, #2f7de1); background: var(--wrt-band-5-bg, rgba(47, 125, 225, 0.12)); }
+.net-band-chip.is-6 { color: var(--wrt-band-6-color, #8b5cf6); background: var(--wrt-band-6-bg, rgba(139, 92, 246, 0.14)); }
+
+@media (max-width: 767px) {
+    .hybrid-dashboard-content {
+        width: 100%;
+    }
+}
+
+/* ===== dashboard focus-card / scroll-top (moved from clients.css) ===== */
+/* Compact spacing：壓緊 System Overview 卡片高度（內距／表頭），內容全保留 */
+
+.dashboard-focus-card {
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+#dashboard_card_grid > .dashboard-focus-card > .card {
+    width: 100%;
+}
+
+.dashboard-focus-card.dashboard-card-hidden {
+    display: none !important;
+}
+
+/* 點網路地圖 ring 按鈕後，對應 System Overview 卡片的 active 紅框
+   （--nm-highlight 見 networkMapDashboard.css，= var(--brand-primary)，主題會自動換色） */
+.dashboard-focus-card--active > .card,
+.dashboard-focus-card--active .card {
+    border: 2px solid var(--nm-highlight, var(--brand-primary, #cf1f2e));
+    box-shadow: 0 0 0 1px var(--nm-highlight, var(--brand-primary, #cf1f2e)),
+                0 0 12px rgba(var(--brand-primary-rgb, 207, 31, 46), 0.35);
+}
+
+/* System Overview 捲動時右下角的「回到最上方」浮動按鈕 */
+.dashboard-scroll-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1100;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    /* 半透明品牌紅（--brand-primary-rgb 主題會換色），hover 時加深 */
+    background: rgba(var(--brand-primary-rgb, 255, 53, 53), 0.7);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background .2s ease;
+}
+.dashboard-scroll-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.dashboard-scroll-top:hover {
+    background: rgba(var(--brand-primary-rgb, 255, 53, 53), 0.92);
+}
+.dashboard-scroll-top [role="icon"],
+.dashboard-scroll-top .wrt-icon {
+    width: 24px;
+    height: 24px;
+    background-color: #fff;
+}
+
+.aura-rgb-card .aura-rgb-expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    margin-top: auto;
+    padding: 8px 12px;
+    border: 0;
+    border-top: 1px solid var(--wrt-divider-border, var(--wrt-divider-color, rgba(139, 142, 147, 0.35)));
+    background: var(--wrt-card-content-muted-bg, transparent);
+    color: var(--text-secondary, var(--text-regular-color, #8b8e93));
+    font-size: var(--font-size-13, 0.8125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.aura-rgb-card .aura-rgb-expand-btn:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+.aura-rgb-card .aura-rgb-expand-btn:hover:not(:disabled) {
+    color: var(--text-primary, #fff);
+    background: var(--wrt-card-content-emphasis-bg, rgba(255, 255, 255, 0.04));
+}
+.aura-rgb-card .aura-rgb-expand-btn [role="icon"],
+.aura-rgb-card .aura-rgb-expand-btn .wrt-icon {
+    background-color: currentColor;
+    transition: transform 0.28s ease;
+}
+.aura-rgb-card.aura-rgb-expanded .aura-rgb-expand-btn [role="icon"],
+.aura-rgb-card.aura-rgb-expanded .aura-rgb-expand-btn .wrt-icon {
+    transform: rotate(180deg);
+}
+.aura-rgb-card .aura-rgb-expand-label {
+    letter-spacing: 0.02em;
+}
+/* compact：欄位依內容高度，避免被鄰卡 .h-100 列拉伸回展開高度 */
+#aura_rgb_field.aura-rgb-field-compact {
+    align-self: flex-start;
+}
+#aura_rgb_field.aura-rgb-field-compact .aura-rgb-card {
+    height: auto !important;
+}
+#aura_rgb_field.aura-rgb-field-expanded {
+    align-self: stretch;
+}
+.aura-rgb-card .card-body > .pt-1,
+.aura-rgb-card .aura-rgb-iframe-wrap {
+    flex: 0 0 auto;
+}
+.aura-rgb-iframe-wrap {
+    min-height: 310px;
+    overflow: hidden;
+}
+/* 載入中：iframe 完全隱藏，只顯示骨架（對齊 showroom is-loading） */
+.aura-rgb-card:not(.is-aura-ready) .iframeInCard#light_effect_iframe {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+.aura-rgb-card .iframeInCard#light_effect_iframe {
+    display: block;
+    opacity: 0;
+    background-color: transparent;
+    color-scheme: inherit;
+    /* 僅淡入，不做位移，避免「載完又跳一下」 */
+    transition:
+        opacity 0.28s ease,
+        height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.aura-rgb-card.is-aura-ready .iframeInCard#light_effect_iframe {
+    visibility: visible;
+    opacity: 1;
+}
+.aura-rgb-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 16px 20px;
+    pointer-events: none;
+    /* 實底遮罩：載入過程 iframe 內部 reflow 不可透出 */
+    background: var(--bg-card-color, var(--wrt-card-bg, #121416));
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.aura-rgb-card.is-aura-ready .aura-rgb-skeleton {
+    opacity: 0;
+    visibility: hidden;
+}
+/* Show more 高度過渡期間強制保留捲軸槽（舊瀏覽器無 scrollbar-gutter 時） */
+.hybrid-dashboard-content.is-aura-height-animating,
+article.main-content.is-aura-height-animating {
+    overflow-y: scroll;
+}
+.aura-rgb-skeleton-block {
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(139, 142, 147, 0.12) 0%,
+        rgba(139, 142, 147, 0.28) 50%,
+        rgba(139, 142, 147, 0.12) 100%
+    );
+    background-size: 200% 100%;
+    animation: auraRgbSkeletonShimmer 1.2s ease-in-out infinite;
+}
+.aura-rgb-skeleton-hero {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    opacity: 0.7;
+}
+.aura-rgb-skeleton-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.aura-rgb-skeleton-line {
+    height: 14px;
+    flex: 1 1 auto;
+    max-width: 96px;
+}
+.aura-rgb-skeleton-switch {
+    width: 42px;
+    height: 22px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+}
+.aura-rgb-skeleton-modes {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.aura-rgb-skeleton-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+.aura-rgb-skeleton-hue {
+    height: 10px;
+    width: 100%;
+    border-radius: 999px;
+}
+.aura-rgb-skeleton-caption {
+    font-size: var(--font-size-12, 0.75rem);
+    color: var(--text-secondary, #8b8e93);
+    letter-spacing: 0.02em;
+}
+@keyframes auraRgbSkeletonShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aura-rgb-card .iframeInCard#light_effect_iframe,
+    .aura-rgb-skeleton,
+    .aura-rgb-skeleton-block,
+    .aura-rgb-card .aura-rgb-expand-btn [role="icon"],
+    .aura-rgb-card .aura-rgb-expand-btn .wrt-icon {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* WiFi Insight card — same shimmer-skeleton technique as Aura RGB above, but
+   the card itself (not just its content) doesn't exist until the chart's own
+   async init() resolves (see #WiFiInterferenceView in dashboard.html: the real
+   card is only appended in the .then()), so there is no single element to mask
+   with an overlay. Instead this is a standalone placeholder card that sits in
+   the DOM from page load and gets swapped out — never a fade-toggled overlay
+   on top of the real card. */
+.wifi-insight-skeleton-card .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-row {
+    display: flex;
+    gap: 8px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-block {
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(139, 142, 147, 0.12) 0%,
+        rgba(139, 142, 147, 0.28) 50%,
+        rgba(139, 142, 147, 0.12) 100%
+    );
+    background-size: 200% 100%;
+    animation: auraRgbSkeletonShimmer 1.2s ease-in-out infinite;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-entry {
+    width: 132px;
+    min-width: 132px;
+    height: 58px;
+    flex-shrink: 0;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-chart {
+    height: 200px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-caption {
+    font-size: var(--font-size-12, 0.75rem);
+    color: var(--text-secondary, #8b8e93);
+    letter-spacing: 0.02em;
+}
+/* Fades out once the real card is ready to be appended — see markAuraReady-
+   style handoff in dashboard.html's WiFi Insight mount script. */
+.wifi-insight-skeleton-card {
+    transition: opacity 0.28s ease;
+}
+#WiFiInterferenceView.is-wifi-insight-ready .wifi-insight-skeleton-card {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .wifi-insight-skeleton-card,
+    .wifi-insight-skeleton-card .wifi-insight-skeleton-block {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Dashboard card drag-to-reorder: header is an always-on drag handle */
+#dashboard_card_grid > .dashboard-focus-card[draggable="true"] .card-header {
+    cursor: grab;
+}
+
+#dashboard_card_grid > .dashboard-focus-card[draggable="true"] .card-header:active {
+    cursor: grabbing;
+}
+
+.dashboard-focus-card.dashboard-card-dragging {
+    opacity: .5;
+}
+
+#networkmap_content { visibility: hidden;
+}
+
+#dashboard_reload_btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    transition:
+        padding 0.18s ease,
+        gap 0.18s ease,
+        min-width 0.18s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+    vertical-align: middle;
+}
+
+/* idle 盒／色吃庫 .btn.btn-icon（2rem＋.wrt-btn__icon）；勿在此覆寫寬高或 icon 底色（會擋 hover） */
+#dashboard_reload_btn .dashboard-reload-spinner,
+#dashboard_reload_btn .dashboard-reload-label {
+    display: none;
+}
+
+#dashboard_reload_btn .dashboard-reload-icon-static {
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* busy：延展成 soft 容器鈕（對齊 CDUI loading · spinner + 文案） */
+#dashboard_reload_btn[aria-busy="true"] {
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    min-width: auto;
+    width: auto;
+    height: auto;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-icon-static {
+    display: none;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-spinner {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-label {
+    display: inline;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* 標題列：標題與操作組分開；icon 彼此仍吃 HTML gap-2 */
+.dashboard-page-toolbar {
+    column-gap: var(--wrt-gutter-xl, 1.5rem);
+    row-gap: var(--wrt-gutter-xs, 0.5rem);
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-page-toolbar .dashboard-title-actions {
+        flex: 1 1 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+}
+
+.dashboard-reload-cluster {
+    flex-wrap: wrap;
+}
+
+.dashboard-last-updated {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    line-height: 1.2;
+    /* 頁 chrome 疊在 wallpaper／body 上：T-meta 仍可讀。禁 muted、禁 dark 再 mix 透明。 */
+    color: var(--text-primary);
+}
+
+/* Dashboard 刷新：不做卡片級過渡（is-refreshing／strobe 已撤）。
+   曾用 .is-refreshing::after { content:none } 會拆掉 glass 漸層邊。
+   回饋只留工具列 busy + last-updated。 */
+/* Chart 後重觸發 evenodd 環（dashboard.html _healRogTechGlassRing） */
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card.wrt-tech-ring-heal::after,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card.wrt-tech-ring-heal::after {
+    clip-path: var(--rog-tech-card-clip-ring) !important;
+    -webkit-clip-path: var(--rog-tech-card-clip-ring) !important;
+    background: var(--glass-border, var(--rog-tech-card-glass-border)) !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}

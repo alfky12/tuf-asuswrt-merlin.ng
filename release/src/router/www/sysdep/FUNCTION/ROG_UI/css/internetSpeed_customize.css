@@ -32,6 +32,18 @@
 	background: #DB0730;
 }
 
+.quota_notice_text{
+	color: #FFFFFF;
+}
+
+.quota_notice_desc{
+	color: #999999;
+}
+
+.speedTest_quota_overlay{
+	background: rgba(26, 26, 32, 0.97);
+}
+
 .ookla_info{
 	color: #79031A;
 }
@@ -190,4 +202,27 @@
 		background: #232429;
 	}
 
+}
+
+:root{
+	--primary-60: #F02934;
+	--brand-primary: #F02934;
+	--badge-primary-outline-text: #F02934;
+	--badge-primary-outline-border: #F02934;
+	--link-hover-color: #F45C64;
+	--wrt-alert-radius: 0;
+	--radius-sm: 0;
+	--radius-xs: 0;
+	--global-radius: 0;
+	--badge-neutral-container-bg: #1A1A20;
+	--badge-neutral-outline-border: #5C0C0B;
+}
+.wrt-alert{
+	border-radius: 0;
+}
+.wrt-alert[data-variant=tonal][data-layout=stack] .wrt-alert__body > .btn{
+	border-radius: 0;
+}
+.wrt-alert[data-variant=tonal][data-layout=stack] .wrt-alert__body > .btn:hover{
+	background-color: rgba(240, 41, 52, 0.12);
 }

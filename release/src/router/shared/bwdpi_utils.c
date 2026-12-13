@@ -5,6 +5,9 @@
 #include <ctype.h>
 #include <bcmnvram.h>
 #include <time.h>
+#include <dirent.h>
+#include <signal.h>
+#include <unistd.h>
 
 #include "shutils.h"
 #include "shared.h"
@@ -194,15 +197,131 @@ struct TM_RECYCLE_PS_T s_tm_recycle_ps_tuple[] =
 	{0}
 };
 
+/* a bwdpi_sql command running longer than this is regarded as stuck. The callers stop their
+ * commands by themselves after BWDPI_SQL_EVAL_TIMEOUT (bwdpi_common.h) secs at most, so this leaves a wide margin.
+ * Killing a younger one could interrupt a database write. */
+#define TM_RECYCLE_MIN_AGE	180	/* second */
+#define TM_RECYCLE_PERIOD	900	/* second, how often to look for stuck processes */
+#define TM_RECYCLE_CALL_PERIOD	30	/* second, tm_recycle_stuck_process() is called by bwdpi_wred_alive at this interval */
+#define TM_COMM_LEN		15	/* the kernel keeps only 15 chars of the process name */
+
+/*
+ * Return the running time of a process in seconds, or -1 if it can't be told.
+ * field 22 of /proc/<pid>/stat is the start time in clock ticks since boot.
+ */
+static long tm_ps_age(int pid)
+{
+	char path[32], buf[512], *p;
+	unsigned long long start = 0;
+	long hz = sysconf(_SC_CLK_TCK);
+	int i;
+
+	if (hz <= 0)
+	{
+		return -1;
+	}
+
+	snprintf(path, sizeof(path), "/proc/%d/stat", pid);
+	if (f_read_string(path, buf, sizeof(buf)) <= 4)
+	{
+		return -1;
+	}
+
+	/* the name in field 2 may contain spaces, so count from the last ')' */
+	if ((p = strrchr(buf, ')')) == NULL)
+	{
+		return -1;
+	}
+	p++;
+
+	/* skip field 3 (state) to field 21, field 22 is the start time */
+	for (i = 0; i < 19; i++)
+	{
+		while (*p == ' ')
+		{
+			p++;
+		}
+		if (*p == '\0')
+		{
+			return -1;
+		}
+		while (*p != '\0' && *p != ' ')
+		{
+			p++;
+		}
+	}
+
+	if (sscanf(p, "%llu", &start) != 1)
+	{
+		return -1;
+	}
+
+	return uptime() - (long)(start / hz);
+}
+
+/*
+ * Kill the processes named "name" which have run longer than TM_RECYCLE_MIN_AGE.
+ * The name is compared the way BusyBox does, up to the first 15 chars, because
+ * pidof()/killall() never match a name longer than that (ex. AiProtectionMonitor).
+ * return the number of processes killed
+ */
+static int tm_recycle_ps(const char *name, int debug)
+{
+	DIR *dir;
+	struct dirent *de;
+	char comm[64], *e;
+	long age;
+	int pid, killed = 0;
+
+	if ((dir = opendir("/proc")) == NULL)
+	{
+		return 0;
+	}
+
+	while ((de = readdir(dir)) != NULL)
+	{
+		pid = strtol(de->d_name, &e, 10);
+		if (*e != '\0' || pid <= 1 || pid == getpid())
+		{
+			continue;
+		}
+
+		psname(pid, comm, sizeof(comm));
+		if (strncmp(comm, name, TM_COMM_LEN) != 0)
+		{
+			continue;
+		}
+
+		age = tm_ps_age(pid);
+		if (age < TM_RECYCLE_MIN_AGE) // too young, or the age is unknown
+		{
+			if (debug)
+			{
+				logmessage("tm_recycle", "[recycle_debug] %s(%d) age=%ld, skip", name, pid, age);
+			}
+			continue;
+		}
+
+		kill(pid, SIGKILL);
+		killed++;
+		if (debug)
+		{
+			logmessage("tm_recycle", "[recycle_debug] kill %s(%d) age=%ld", name, pid, age);
+		}
+	}
+	closedir(dir);
+
+	return killed;
+}
+
 /*
  * Usage : use this function to kill some process stuck due to system memory issue
  * */
 void tm_recycle_stuck_process()
 {
 	struct TM_RECYCLE_PS_T *t_recycle = s_tm_recycle_ps_tuple;
-	char buf[40] = {0};
 	static int period = 0;
-	int cycle = 40; // 40*30 = 1200 sec
+	int cycle = TM_RECYCLE_PERIOD / TM_RECYCLE_CALL_PERIOD;
 	int debug = nvram_get_int("tm_recycle_debug");
 
 	// step1. check ntp sync
@@ -213,11 +332,9 @@ void tm_recycle_stuck_process()
 
 	// step3. period
 	if (!period) {
-		for (;t_recycle->ps_name != 0; t_recycle++) {
-			if (pidof(t_recycle->ps_name) < 0) continue; // not found process
-			snprintf(buf, sizeof(buf), "kill -9 `pidof %s`", t_recycle->ps_name);
-			system(buf);
-			if (debug) logmessage("tm_recycle", "[recycle_debug] buf=%s", buf);
+		for (;t_recycle->ps_name != 0; t_recycle++)
+		{
+			tm_recycle_ps(t_recycle->ps_name, debug);
 		}
 	}
 }

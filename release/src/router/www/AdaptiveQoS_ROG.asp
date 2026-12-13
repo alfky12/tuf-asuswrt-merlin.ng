@@ -167,7 +167,7 @@ function drawClient(){
 		}
 		else if(clientObj.vendor != "") {
 			var clientListCSS = "";
-			var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+			var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 			if(venderIconClassName != "" && !downsize_4m_support) {
 				clientListCSS = "venderIcon " + venderIconClassName;
 			}

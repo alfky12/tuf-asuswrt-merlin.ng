@@ -1,0 +1,2278 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,  user-scalable=no"/>
+    <style>
+        /* ========================================
+         * CSS VARIABLES & THEMING
+         * ======================================== */
+        :root {
+            /* Art & Layout Variables */
+            --bleed-y: 90px;
+            --logo-adguard-home: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjkiIGhlaWdodD0iMjkiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxMjkgMjkiPjxwYXRoIGZpbGw9IiMyNDI0MjQiIGQ9Ik0zNC4xMzQgMjEuMDE5IDM5LjU0IDguMzloMi41NThsNS40MDUgMTIuNjI5aC0yLjlsLTEuMTU0LTIuODEzaC01LjMzMmwtMS4xNTMgMi44MTNoLTIuODI5Wm00Ljk3Mi01LjI0OWgzLjM1MWwtMS42NzUtNC4wNjYtMS42NzUgNC4wNjZabTkuODQ0IDUuMjQ5VjguNDhoNC45MThjMS45NyAwIDMuNTguNTk0IDQuODI4IDEuNzgyIDEuMjUgMS4xODggMS44NzQgMi42ODQgMS44NzQgNC40ODcgMCAxLjc5Mi0uNjI3IDMuMjg0LTEuODgzIDQuNDc4LTEuMjU1IDEuMTk1LTIuODYxIDEuNzkyLTQuODE5IDEuNzkySDQ4Ljk1Wm0yLjc3NC0yLjQ5aDIuMTQ0YzEuMTQxIDAgMi4wNi0uMzUgMi43NTctMS4wNDguNjk2LS42OTkgMS4wNDQtMS42MSAxLjA0NC0yLjczMiAwLTEuMTEtLjM1LTIuMDE4LTEuMDUzLTIuNzIyLS43MDMtLjcwNS0xLjYxOS0xLjA1Ny0yLjc0OC0xLjA1N2gtMi4xNDR2Ny41NTlabTE2Ljg4OCAyLjcwNWMtMS45NTggMC0zLjU1Mi0uNjEtNC43ODMtMS44MjctMS4yMzItMS4yMTgtMS44NDctMi43Ny0xLjg0Ny00LjY1OCAwLTEuODAzLjYzLTMuMzM0IDEuODkyLTQuNTk0IDEuMjYtMS4yNiAyLjgzNC0xLjg5IDQuNzItMS44OSAxLjA5MyAwIDIuMDE4LjE0IDIuNzc0LjQyMS43NTcuMjggMS40ODQuNzE0IDIuMTggMS4yOTlsLTEuNzQ3IDIuMDk1Yy0uNTI5LS40NDEtMS4wNC0uNzY0LTEuNTMyLS45NjctLjQ5Mi0uMjAzLTEuMDgtLjMwNC0xLjc2NS0uMzA0LTEuMDEgMC0xLjg2NS4zODUtMi41NjggMS4xNTUtLjcwMi43Ny0xLjA1NCAxLjY5OS0xLjA1NCAyLjc4NSAwIDEuMTQ3LjM1OCAyLjA5NiAxLjA3MiAyLjg0OC43MTUuNzUzIDEuNjMgMS4xMjkgMi43NDggMS4xMjkgMS4wMzMgMCAxLjkwNC0uMjUgMi42MTItLjc1MnYtMS43OTJoLTIuNzkyVjEzLjhoNS40Nzd2NS40NDVjLTEuNTc0IDEuMzI2LTMuMzcgMS45ODktNS4zODcgMS45ODlabTEzLjMxNC0uMDE4Yy0xLjcxOCAwLTMuMDU3LS40NzUtNC4wMTgtMS40MjQtLjk2LS45NS0xLjQ0MS0yLjMzMi0xLjQ0MS00LjE0N1Y4LjQ4aDIuNzc0djcuMDkzYzAgMS4wMDMuMjM3IDEuNzcuNzEyIDIuMzAyLjQ3NC41MzIgMS4xNDQuNzk3IDIuMDA5Ljc5Ny44NjQgMCAxLjUzNC0uMjU2IDIuMDA4LS43Ny40NzUtLjUxNC43MTItMS4yNi43MTItMi4yNFY4LjQ4aDIuNzc1djcuMDc1YzAgMS44NjMtLjQ5IDMuMjczLTEuNDY5IDQuMjI4LS45NzkuOTU1LTIuMzMzIDEuNDMzLTQuMDYyIDEuNDMzWm02LjI4Mi0uMTk3TDkzLjYxNCA4LjM5aDIuNTU4bDUuNDA1IDEyLjYyOWgtMi45bC0xLjE1My0yLjgxM0g5Mi4xOWwtMS4xNTMgMi44MTNoLTIuODI5Wm00Ljk3My01LjI0OWgzLjM1bC0xLjY3NS00LjA2Ni0xLjY3NSA0LjA2NlptOS44NDMgNS4yNDlWOC40OGg1Ljc2NWMxLjU5OCAwIDIuODIzLjQyNCAzLjY3NiAxLjI3Mi43Mi43MTYgMS4wODEgMS42ODQgMS4wODEgMi45MDIgMCAxLjkyMi0uOTAxIDMuMjE4LTIuNzAzIDMuODg3bDMuMDgxIDQuNDc4aC0zLjI0M2wtMi43MzgtNC4wMTNoLTIuMTQ0djQuMDEzaC0yLjc3NVptMi43NzUtNi40NDloMi44MWMuNjczIDAgMS4xOTUtLjE2NCAxLjU2OC0uNDkyLjM3Mi0uMzI5LjU1OC0uNzY4LjU1OC0xLjMxNyAwLS41ODUtLjE5Mi0xLjAzLS41NzYtMS4zMzQtLjM4NS0uMzA1LS45MTktLjQ1Ny0xLjYwNC0uNDU3aC0yLjc1NnYzLjZabTkuNzUzIDYuNDQ5VjguNDhoNC45MThjMS45NyAwIDMuNTc5LjU5NCA0LjgyOSAxLjc4MiAxLjI0OSAxLjE4OCAxLjg3MyAyLjY4NCAxLjg3MyA0LjQ4NyAwIDEuNzkyLS42MjcgMy4yODQtMS44ODIgNC40NzgtMS4yNTYgMS4xOTUtMi44NjIgMS43OTItNC44MiAxLjc5MmgtNC45MThabTIuNzc0LTIuNDloMi4xNDRjMS4xNDEgMCAyLjA2LS4zNSAyLjc1Ny0xLjA0OC42OTYtLjY5OSAxLjA0NS0xLjYxIDEuMDQ1LTIuNzMyIDAtMS4xMS0uMzUyLTIuMDE4LTEuMDU0LTIuNzIyLS43MDMtLjcwNS0xLjYxOS0xLjA1Ny0yLjc0OC0xLjA1N2gtMi4xNDR2Ny41NTlaIi8+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGZpbGw9IiM2OEJDNzEiIGQ9Ik0xNC40NTkuMjg0Yy00LjQzIDAtOS43NzUgMS4wMi0xNC4xNzUgMy4yNjQgMCA0Ljg0Ni0uMDYxIDE2LjkxOSAxNC4xNzUgMjUuMTY4IDE0LjIzNy04LjI1IDE0LjE3Ni0yMC4zMjIgMTQuMTc2LTI1LjE2OEMyNC4yMzUgMS4zMDQgMTguODkuMjg0IDE0LjQ2LjI4NFoiLz48cGF0aCBmaWxsPSIjNjdCMjc5IiBkPSJNMTQuNDYuMjg0djI4LjQzMUMuMjIyIDIwLjQ2OC4yODMgOC4zOTQuMjgzIDMuNTQ4IDQuNjg0IDEuMzA0IDEwLjAyOC4yODQgMTQuNDU5LjI4NFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJtMTQuMzM0IDE4LjU2MiA4LjIyNi0xMC45M2MtLjYwMy0uNDc2LTEuMTMyLS4xNC0xLjQyMy4xMmwtLjAxLjAwMS02Ljg1OSA3LjAzNC0yLjU4NC0zLjA2NmMtMS4yMzMtMS40MDQtMi45MDktLjMzMy0zLjMtLjA1bDUuOTUgNi44OVoiLz48L2c+PC9zdmc+");
+            --logo-adguard-dns: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMjkiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxNjAgMjkiPjxnIGNsaXAtcGF0aD0idXJsKCNhKSI+PG1hc2sgaWQ9ImIiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjkiIHg9IjAiIHk9IjAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHN0eWxlPSJtYXNrLXR5cGU6bHVtaW5hbmNlIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTYwIC4yNDhIMHYyOGgxNjB2LTI4WiIvPjwvbWFzaz48ZyBtYXNrPSJ1cmwoI2IpIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTcuMzU5IDIzLjkwN2M1LjMzNSAwIDkuNjYtNC4zMjUgOS42Ni05LjY2cy00LjMyNS05LjY2LTkuNjYtOS42Ni05LjY2IDQuMzI1LTkuNjYgOS42NmE5LjY2IDkuNjYgMCAwIDAgOS42NiA5LjY2WiIvPjxwYXRoIGZpbGw9IiMwMDZDRTEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTguMTIxIDguMjJjLjU4Ni00LjQ5NiA0LjUtNy45NzIgOS4yNC03Ljk3MnM4LjY1NCAzLjQ3NiA5LjI0IDcuOTczYzQuNTguNTc2IDguMTE5IDQuNDE3IDguMTE5IDkuMDY5IDAgNS4wNS00LjE3IDkuMTQzLTkuMzE2IDkuMTQzLS44NDYgMC0xLjY2Ni0uMTEtMi40NDUtLjMxOGE5LjM4NCA5LjM4NCAwIDAgMS01Ljk3OSAyLjEzMyA5LjM4NiA5LjM4NiAwIDAgMS01LjgxLTEuOTk2Yy0uNjEuMTItMS4yMzIuMTgtMS44NTQuMThDNC4xNzEgMjYuNDMzIDAgMjIuMzQgMCAxNy4yOWMwLTQuNjUzIDMuNTQtOC40OTMgOC4xMjEtOS4wN1oiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjxwYXRoIGZpbGw9IiNGOEY5RkEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTExLjIzNSAxMy4zMWExLjYzNiAxLjYzNiAwIDAgMSAyLjMxLS4wMmwzLjgxNSAzLjc0NSAzLjgxNC0zLjc0NGExLjYzNSAxLjYzNSAwIDAgMSAyLjMxLjAxOSAxLjYyNSAxLjYyNSAwIDAgMS0uMDE5IDIuMzA0bC00Ljk2IDQuODY5YTEuNjM2IDEuNjM2IDAgMCAxLTIuMjkxIDBsLTQuOTYtNC44N2ExLjYyNiAxLjYyNiAwIDAgMS0uMDItMi4zMDRoLjAwMVoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjxwYXRoIGZpbGw9IiMxMzEzMTMiIGQ9Ik0xMjcuMDUzIDE5LjcyN1Y4LjcwNGgzLjgxNGMxLjcxNyAwIDMuMTE5LjUyNSA0LjIwNyAxLjU3NSAxLjA4OSAxLjA0IDEuNjMzIDIuMzUyIDEuNjMzIDMuOTM3IDAgMS41NzUtLjU1IDIuODg4LTEuNjQ4IDMuOTM4LTEuMDg5IDEuMDUtMi40ODYgMS41NzUtNC4xOTIgMS41NzVsLTMuODE0LS4wMDJabTEuMjQtMS4xNDloMi41NzRjMS4zNzEgMCAyLjQ3LS40MSAzLjI5Ny0xLjIyOC44MzctLjgzIDEuMjU2LTEuODc1IDEuMjU2LTMuMTM1IDAtMS4yNS0uNDE5LTIuMjg5LTEuMjU2LTMuMTE4LS44MzctLjgyOS0xLjkzNi0xLjI0NC0zLjI5Ny0xLjI0NGgtMi41NzR2OC43MjVabTExLjAzOSAxLjE1VjguNzAzaDEuMTYxbDYuOTIzIDguODM2VjguNzAzaDEuMjA5djExLjAyNGgtLjk4OWwtNy4wOTUtOS4wNHY5LjA0aC0xLjIwOVptMTYuMTY5LjE1N2MtMS42ODUgMC0zLjE4MS0uNTg4LTQuNDktMS43NjRsLjc3LS45MTNjLjU4Ni41MzUgMS4xNzIuOTMgMS43NTggMS4xODEuNTk2LjI1MiAxLjI2Ni4zNzggMi4wMDkuMzc4LjczMyAwIDEuMzI0LS4xNzMgMS43NzQtLjUyLjQ1LS4zNTcuNjc1LS44MTkuNjc1LTEuMzg2IDAtLjUzNS0uMTk5LS45Ni0uNTk3LTEuMjc1LS4zOTctLjMxNS0xLjE1MS0uNTg4LTIuMjYtLjgyLTEuMzA4LS4yODMtMi4yNS0uNjY2LTIuODI2LTEuMTUtLjU3NS0uNDgyLS44NjMtMS4xNy0uODYzLTIuMDYyIDAtLjg3Mi4zNC0xLjU5IDEuMDItMi4xNTguNjgxLS41NjcgMS41NDQtLjg1IDIuNTktLjg1IDEuNDU1IDAgMi43NDIuNDUgMy44NjIgMS4zNTRsLS43MjIuOTZjLS45NzMtLjc5Ny0yLjAzLTEuMTk2LTMuMTcxLTEuMTk2LS43MDEgMC0xLjI2Ni4xNzMtMS42OTUuNTItLjQyOS4zMzUtLjY0NC43NjYtLjY0NCAxLjI5IDAgLjU0Ny4yMDQuOTc3LjYxMiAxLjI5Mi40MTkuMzE1IDEuMjA5LjYgMi4zNzEuODUgMS4yNDUuMjc0IDIuMTUuNjU3IDIuNzE1IDEuMTUuNTc2LjQ4NC44NjQgMS4xNS44NjQgMiAwIC45MzUtLjM1MSAxLjY5MS0xLjA1MiAyLjI3LS43MDEuNTY2LTEuNjAxLjg1LTIuNy44NVoiLz48cGF0aCBmaWxsPSIjMTMxMzEzIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Im00Mi43IDE5Ljc2IDQuNjMzLTExLjEwNGgyLjE5M0w1NC4xNiAxOS43NmgtMi40ODdsLS45ODktMi40NzNoLTQuNTcxbC0uOTg5IDIuNDczSDQyLjdabTQuMjYyLTQuNjE1aDIuODczbC0xLjQzNi0zLjU3NS0xLjQzNyAzLjU3NVptOC40NCA0LjYxNVY4LjczNGg0LjIxNmMxLjY4OCAwIDMuMDY4LjUyMyA0LjE0IDEuNTY3IDEuMDcgMS4wNDUgMS42MDUgMi4zNiAxLjYwNSAzLjk0NiAwIDEuNTc1LS41MzggMi44ODgtMS42MTQgMy45MzgtMS4wNzYgMS4wNS0yLjQ1MyAxLjU3NS00LjEzMSAxLjU3NWgtNC4yMTZabTIuMzc4LTIuMTloMS44MzhjLjk3OCAwIDEuNzY2LS4zMDcgMi4zNjMtLjkycy44OTYtMS40MTYuODk2LTIuNDAzYzAtLjk3Ny0uMzAyLTEuNzc1LS45MDQtMi4zOTQtLjYwMi0uNjItMS4zODctLjkzLTIuMzU1LS45M0g1Ny43OHY2LjY0N1ptMTQuNDc4IDIuMzhjLTEuNjc5IDAtMy4wNDUtLjUzNy00LjEwMS0xLjYwOC0xLjA1NS0xLjA3LTEuNTgzLTIuNDM2LTEuNTgzLTQuMDk1IDAtMS41ODYuNTQtMi45MzIgMS42MjItNC4wNCAxLjA4LTEuMTA4IDIuNDMtMS42NjIgNC4wNDYtMS42NjIuOTM3IDAgMS43My4xMjQgMi4zNzkuMzdzMS4yNzIuNjI4IDEuODY5IDEuMTQyTDc0Ljk5MiAxMS45Yy0uNDUzLS4zODgtLjg5MS0uNjcyLTEuMzEzLS44NS0uNDIyLS4xNzgtLjkyNy0uMjY4LTEuNTE0LS4yNjgtLjg2NSAwLTEuNTk4LjM0LTIuMiAxLjAxNi0uNjAzLjY3Ny0uOTA0IDEuNDkzLS45MDQgMi40NSAwIDEuMDA3LjMwNiAxLjg0Mi45MTkgMi41MDMuNjEyLjY2MiAxLjM5Ny45OTMgMi4zNTUuOTkzLjg4NiAwIDEuNjMyLS4yMiAyLjI0LS42NjJ2LTEuNTc1SDcyLjE4di0yLjA5NWg0LjY5NVYxOC4yYy0xLjM0OSAxLjE2Ni0yLjg4NyAxLjc1LTQuNjE3IDEuNzVabTExLjQxNC0uMDE3Yy0xLjQ3MiAwLTIuNjItLjQxNy0zLjQ0NC0xLjI1Mi0uODI0LS44MzUtMS4yMzYtMi4wNS0xLjIzNi0zLjY0NnYtNi4zaDIuMzc5djYuMjM3YzAgLjg4Mi4yMDMgMS41NTYuNjEgMi4wMjQuNDA3LjQ2Ny45OC43IDEuNzIyLjcuNzQxIDAgMS4zMTUtLjIyNSAxLjcyMi0uNjc3LjQwNy0uNDUyLjYxLTEuMTA4LjYxLTEuOTY5VjguNzM0aDIuMzc5djYuMjIyYzAgMS42MzgtLjQyIDIuODc3LTEuMjU5IDMuNzE3LS44NC44NC0yIDEuMjYtMy40ODMgMS4yNlptNS4zODYtLjE3MyA0LjYzNC0xMS4xMDRoMi4xOTNsNC42MzQgMTEuMTA0aC0yLjQ4N2wtLjk4OC0yLjQ3M2gtNC41NzJsLS45ODkgMi40NzNoLTIuNDI1Wm00LjI2My00LjYxNWgyLjg3M2wtMS40MzYtMy41NzUtMS40MzcgMy41NzVabTguNDM5IDQuNjE1VjguNzM0aDQuOTQzYzEuMzY5IDAgMi40Mi4zNzMgMy4xNTEgMS4xMi42MTguNjMuOTI2IDEuNDguOTI2IDIuNTUgMCAxLjY5LS43NzIgMi44My0yLjMxNiAzLjQxOGwyLjY0MSAzLjkzOGgtMi43OGwtMi4zNDgtMy41MjhoLTEuODM4djMuNTI4aC0yLjM3OVptMi4zNzktNS42N2gyLjQwOWMuNTc3IDAgMS4wMjUtLjE0NSAxLjM0NC0uNDM0LjMxOS0uMjg4LjQ3OS0uNjc0LjQ3OS0xLjE1NyAwLS41MTUtLjE2NS0uOTA2LS40OTQtMS4xNzQtLjMzLS4yNjctLjc4OC0uNC0xLjM3NS0uNGgtMi4zNjN2My4xNjVabTguMzYyIDUuNjdWOC43MzRoNC4yMTZjMS42ODkgMCAzLjA2OS41MjMgNC4xNCAxLjU2NyAxLjA3MSAxLjA0NSAxLjYwNiAyLjM2IDEuNjA2IDMuOTQ2IDAgMS41NzUtLjUzOCAyLjg4OC0xLjYxNCAzLjkzOC0xLjA3NiAxLjA1LTIuNDUzIDEuNTc1LTQuMTMyIDEuNTc1aC00LjIxNlptMi4zNzgtMi4xOWgxLjgzOGMuOTc4IDAgMS43NjYtLjMwNyAyLjM2My0uOTIuNTk4LS42MTUuODk2LTEuNDE2Ljg5Ni0yLjQwMyAwLS45NzctLjMwMS0xLjc3NS0uOTAzLTIuMzk0LS42MDMtLjYyLTEuMzg4LS45My0yLjM1Ni0uOTNoLTEuODM4djYuNjQ3WiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9nPjwvZz48ZGVmcz48Y2xpcFBhdGggaWQ9ImEiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBoMTYwdjI5SDB6Ii8+PC9jbGlwUGF0aD48L2RlZnM+PC9zdmc+");
+            --logo-frigate: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjkiIGhlaWdodD0iNDgiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxNjkgNDgiPjxnIGNsaXAtcGF0aD0idXJsKCNhKSI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTM5LjU2Ny4wNzNjLS4xMzUuMTU1LTguMzQ0IDIuNzEyLTEwLjcyMSAzLjM1Ni0yLjE5OC42LTguNDc4IDIuOTgtOS4zNzUgMy41NTctLjI5Mi4yLS41MTYuNTM0LS41MTYuNzU2IDAgLjIyMi41NiAxLjI0NSAxLjIzNCAyLjI2NyAxLjUyNSAyLjMxMiAxLjU3IDIuODY4LjQyNiA1LjUzNS0xLjEyMiAyLjU4LTEuODE3IDMuNDAyLTMuNjM0IDQuMjQ2LS44My4zNzgtMS43NDkuOTM0LTIuMDYzIDEuMi0uMzE0LjI2OC0xLjEyMS43MTItMS43OTQuOTU3LS42NzMuMjQ0LTEuMjU2LjYtMS4zMDEuNzc4LS4wNjcuMjg5LjA0NS4yODkuODA3LjA0NCAxLjIxMS0uNDIyIDEuODQtLjIyMiAxLjg0LjU3OCAwIC43MTEtLjg5OCAxLjMzNC0zLjI3NSAyLjMxMi01LjY5NyAyLjI5LTcuMzU2IDMuMDIzLTguMTE5IDMuNjQ2LTEuMTY2Ljg4OS0xLjMyMyAxLjcxMi0uNzE4IDMuNTc5LjI0Ny43NTYuNDQ5IDEuNjIzLjQ0OSAxLjg5IDAgLjQ2NiAxLjE4OSAzLjg0NSAzLjAyOCA4LjY0N0M2LjU3NSA0NS4zMzIgOC4xIDQ3Ljk3OCA4LjQ4IDQ4Yy4xMTIgMCAuMTM1LS41MTEuMDQ1LTEuMTM0LS4xMzUtMS0uMzM2LTYuNDktLjM4MS0xMS4yMDMtLjA0NS0yLjQwMS40NDgtMy41MzUgMi4yNDMtNS4yNjkgMS43MDQtMS42NjcgNC4yODMtMy40MjMgNi41NzEtNC41MTMgMS41MjUtLjcxMSAxLjY4Mi0uNzU1IDMuNDMxLS42MjIgMS44ODQuMTMzIDUuMDAyLS4yODkgNi43MDctLjg5LjYwNS0uMjIxIDEuMTY2LS4yNDQgMS43OTQtLjEzMyAxLjIxLjIyMyA4LjkwNC4yNDUgOC45MDQuMDIzIDAtLjA5LS43MTgtLjI5LTEuNTkzLS40MjMtMi4zNTUtLjM1NS0yLjQtLjY2Ny0uMTEyLS44NDUgMy43MjMtLjMxIDEuNjgyLS43NzctMy40MDktLjc3Ny0zLjM0MiAwLTMuOTkyLS4xNzgtNS4xOC0xLjQwMS0xLjE2Ny0xLjIyMy0xLjcyOC00LjQyNC0xLjEyMi02LjM4LjEzNC0uNDIyLjMxNC0yLjIyMy40MjYtNC4wMDEuMDktMS43NzkuMjQ3LTMuNDAxLjMzNi0zLjYyNC4yMDItLjUxMSAyLjcxNC0xLjk1NiA1LjA3LTIuOTEyYTMwNi4zMjMgMzA2LjMyMyAwIDAgMCAzLjY3Ny0xLjUzNEEzNDYuNSAzNDYuNSAwIDAgMSA0MS4wNDYuMjA2Yy4zMzYtLjE1Ni4yNDctLjItLjQ3MS0uMi0uNDkzLS4wMjItLjk2NS4wMjItMS4wMS4wNjdaTTU4LjY1MyAzNi40NGgyLjY2OWMyLjIyIDAgMi42OTEtLjA2NiAyLjgwMy0uMzU1LjA2OC0uMi4xMzUtMy4xNzkuMTM1LTYuNjd2LTYuMjlsNi42MTYtLjEzNHYtNS4zMzVsLTYuNjE2LS4xMzN2LTUuMDlsMy45OTItLjA0NSAzLjk3LS4wNjcuMTM1LTUuNDQ2SDU4LjY1M1YzNi40NFptMTUuNjEtMjkuMjMyYy0uMDY3LjItLjEzNSA2Ljc1OC0uMTM1IDE0LjU2IDAgMTEuODUuMDQ1IDE0LjIwNi4zMTQgMTQuNDI4LjIwMi4xNzggMS4xNDQuMjQ1IDIuNzM3LjJsMi40NDQtLjA2Ny4wNjgtNC45NTcuMDQ1LTQuOTM1aDEuNDU3bDEuOTA3IDQuOTU3IDEuOTI5IDQuOTM1aDIuNzhjMi42NyAwIDIuODA0LS4wMjIgMi44NzEtLjQ2Ni4wNDUtLjI0NS0uODUyLTIuNzgtMS45NzMtNS42MjUtMS4xLTIuODQ1LTIuMDE5LTUuMjY4LTIuMDE5LTUuNDAxIDAtLjExMi4zMTQtLjYuNjczLTEuMDY3LjM4MS0uNDY3Ljk2NS0xLjQ0NSAxLjMwMS0yLjE1Ny41ODMtMS4yNDUuNjA1LTEuNDIyLjYwNS00Ljk1NyAwLTMuNjQ2IDAtMy42NjgtLjcxNy01LjE1Ny0uODMtMS43MzQtMi4wNjQtMy4wNDYtMy43LTMuODktMS4xNjctLjYyMy0xLjI1Ny0uNjIzLTUuODEtLjY5LTQuMTI3LS4wNjYtNC42NDItLjA0NC00Ljc3Ny4yOVptOC4yMDkgNS40NjljLjgzLjQ0NCAxLjMgMS45MTIgMS4zIDQuMDQ2IDAgMy4wNjctLjY1IDQuMDQ2LTIuODkzIDQuMzEybC0xLjE0My4xMzR2LTguNzM3aDEuMTQzYy42MjggMCAxLjMyNC4xMTEgMS41OTMuMjQ1Wm0xMC4yNzIgMjMuNzg2IDUuNDk1LS4xMzRWNi45ODZsLTUuNDk1LS4xMzN2MjkuNjFabTEwLjk5LTI4Ljg3N2MtLjkyLjQ2Ny0xLjcwNSAxLjA2Ny0yLjE3NiAxLjY5LTEuMzY4IDEuNzc4LTEuNDEzIDIuMjIzLTEuNDEzIDEyLjUxNSAwIDguNzE0LjAyMyA5LjM4MS40NDkgMTAuNDcuNTgzIDEuNTU2IDEuNDggMi42MDEgMi45MzggMy40MDEgMS4xODkuNjQ1IDEuMjc4LjY2NyA0LjM1MS42NjcgMi45ODMgMCAzLjIwNy0uMDIyIDQuMjg0LS42LjY1LS4zMzMgMS41MjUtMS4wMjIgMS45NTEtMS41MzQgMS4zOTEtMS42IDEuNTAzLTIuMjQ1IDEuNTAzLTguNjkydi01LjczNWwtNC4xOTQuMDQ1LTQuMjE3LjA2Ni0uMTM0IDUuNDQ3aDIuOTM4djIuNTEyYzAgMS42NjctLjA5IDIuNi0uMjcgMi43NzgtLjMzNi4zMzQtMi45Ni4zNTYtMy41NjYuMDQ1LS40MDMtLjIyMy0uNDI2LS41NTYtLjQyNi04Ljk1OSAwLTYuNDkuMDY4LTguODAzLjI2OS05LjAwMy4zNTktLjM1NSAzLjM2NS0uMzU1IDMuNzIzIDAgLjE1Ny4xNTYuMjcuODkuMjcgMS43Nzh2MS41MTJoNS42MDd2LTEuOTU2YzAtMS4yLS4xMzUtMi4zNTYtLjM1OS0yLjk3OS0uNDI2LTEuMjktMS42MzctMi42NjctMi45NjEtMy40NjgtLjk4Ny0uNTU1LTEuMjU2LS42LTQuMDgyLS42NjdsLTMuMDI3LS4wODktMS40NTguNzU2Wm0xOS4xNzYtLjQ0NGMtLjE4LjQ4OS01LjI3MSAyNy44MzEtNS4yNzEgMjguMjk4IDAgLjI2Ny4xMTIuNTc4LjI2OS43MzQuMzgyLjM3OCA0Ljc1NS4zNTUgNS4wNjktLjAyMy4xMTItLjEzMy41MzgtMS45MTEuOTItMy45MzQuMzgxLTIuMDIzLjc2Mi0zLjk1Ny44My00LjI5bC4xMzQtLjYyMyA0Ljc1NS4xMzQuODA3IDQuMjIzYy40MjYgMi4zMTIuODc1IDQuMzU3Ljk2NSA0LjQ5LjIwMi4zMTIgNC4yNjEuNDIzIDQuOTU2LjE1Ni4yMjUtLjA4OS4zNTktLjQuMzU5LS44NjcgMC0uOC01LjA2OS0yOC4wMS01LjI3LTI4LjM2NS0uMjI1LS4zMzMtOC40MTEtLjI2Ny04LjUyMy4wNjdabTQuOTEyIDEwLjkzN2MuMzE0IDEuNzExLjU4MyAzLjIyMy41ODMgMy40IDAgLjIwMS0uMzU5LjI5LTEuMjU2LjI5aC0xLjI1NmwuMTM0LS42OWMuMDY4LS4zNzcuMzU5LTEuOTExLjYyOC0zLjQ0NS4yNjktMS41MTIuNTE2LTIuNzM0LjUzOS0yLjY5LjAyMi4wMjMuMzE0IDEuNDQ1LjYyOCAzLjEzNVptOC44MTQtMTEuMDQ5Yy0uMjkyLjI2Ny0uMTggNC44NDcuMTEyIDUuMTM2LjE3OS4xNzggMS4xMjEuMjY2IDIuODA0LjI2NmgyLjUzNFYyNC4xN2MwIDguODI1LjA2NyAxMS44MDQuMjY5IDEyLjAwNC4zODEuMzc4IDUuMDI0LjM3OCA1LjI0OCAwIC4xMTItLjE1Ni4xNTctNS42MDIuMTEyLTEyLjExNmwtLjA2Ny0xMS44NDhoNS42NTJWNi44NzVoLTguMjU0Yy00LjU1MiAwLTguMzQzLjA2Ny04LjQxLjE1NlptMTguNjgzIDI5LjQxSDE2OXYtNS41NTdoLTguMDc0di03Ljc1OGw2LjYxNi0uMTM0di01LjMzNWwtNi42MTYtLjEzM3YtNS4wOUgxNjlWNi44NzRoLTEzLjY4MVYzNi40NFoiLz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJhIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE2OXY0OEgweiIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg==");
+        }
+        [data-asuswrt-color="dark"]{
+            --logo-adguard-home: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjkiIGhlaWdodD0iMjkiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxMjkgMjkiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zNC4xMzQgMjEuMDE5IDM5LjU0IDguMzloMi41NThsNS40MDUgMTIuNjI5aC0yLjlsLTEuMTU0LTIuODEzaC01LjMzMmwtMS4xNTMgMi44MTNoLTIuODI5Wm00Ljk3Mi01LjI0OWgzLjM1MWwtMS42NzUtNC4wNjYtMS42NzUgNC4wNjZabTkuODQ0IDUuMjQ5VjguNDhoNC45MThjMS45NyAwIDMuNTguNTk0IDQuODI4IDEuNzgyIDEuMjUgMS4xODggMS44NzQgMi42ODQgMS44NzQgNC40ODcgMCAxLjc5Mi0uNjI3IDMuMjg0LTEuODgzIDQuNDc4LTEuMjU1IDEuMTk1LTIuODYxIDEuNzkyLTQuODE5IDEuNzkySDQ4Ljk1Wm0yLjc3NC0yLjQ5aDIuMTQ0YzEuMTQxIDAgMi4wNi0uMzUgMi43NTctMS4wNDguNjk2LS42OTkgMS4wNDQtMS42MSAxLjA0NC0yLjczMiAwLTEuMTEtLjM1LTIuMDE4LTEuMDUzLTIuNzIyLS43MDMtLjcwNS0xLjYxOS0xLjA1Ny0yLjc0OC0xLjA1N2gtMi4xNDR2Ny41NTlabTE2Ljg4OCAyLjcwNWMtMS45NTggMC0zLjU1Mi0uNjEtNC43ODMtMS44MjctMS4yMzItMS4yMTgtMS44NDctMi43Ny0xLjg0Ny00LjY1OCAwLTEuODAzLjYzLTMuMzM0IDEuODkyLTQuNTk0IDEuMjYtMS4yNiAyLjgzNC0xLjg5IDQuNzItMS44OSAxLjA5MyAwIDIuMDE4LjE0IDIuNzc0LjQyMS43NTcuMjggMS40ODQuNzE0IDIuMTggMS4yOTlsLTEuNzQ3IDIuMDk1Yy0uNTI5LS40NDEtMS4wNC0uNzY0LTEuNTMyLS45NjctLjQ5Mi0uMjAzLTEuMDgtLjMwNC0xLjc2NS0uMzA0LTEuMDEgMC0xLjg2NS4zODUtMi41NjggMS4xNTUtLjcwMi43Ny0xLjA1NCAxLjY5OS0xLjA1NCAyLjc4NSAwIDEuMTQ3LjM1OCAyLjA5NiAxLjA3MiAyLjg0OC43MTUuNzUzIDEuNjMgMS4xMjkgMi43NDggMS4xMjkgMS4wMzMgMCAxLjkwNC0uMjUgMi42MTItLjc1MnYtMS43OTJoLTIuNzkyVjEzLjhoNS40Nzd2NS40NDVjLTEuNTc0IDEuMzI2LTMuMzcgMS45ODktNS4zODcgMS45ODlabTEzLjMxNC0uMDE4Yy0xLjcxOCAwLTMuMDU3LS40NzUtNC4wMTgtMS40MjQtLjk2LS45NS0xLjQ0MS0yLjMzMi0xLjQ0MS00LjE0N1Y4LjQ4aDIuNzc0djcuMDkzYzAgMS4wMDMuMjM3IDEuNzcuNzEyIDIuMzAyLjQ3NC41MzIgMS4xNDQuNzk3IDIuMDA5Ljc5Ny44NjQgMCAxLjUzNC0uMjU2IDIuMDA4LS43Ny40NzUtLjUxNC43MTItMS4yNi43MTItMi4yNFY4LjQ4aDIuNzc1djcuMDc1YzAgMS44NjMtLjQ5IDMuMjczLTEuNDY5IDQuMjI4LS45NzkuOTU1LTIuMzMzIDEuNDMzLTQuMDYyIDEuNDMzWm02LjI4Mi0uMTk3TDkzLjYxNCA4LjM5aDIuNTU4bDUuNDA1IDEyLjYyOWgtMi45bC0xLjE1My0yLjgxM0g5Mi4xOWwtMS4xNTMgMi44MTNoLTIuODI5Wm00Ljk3My01LjI0OWgzLjM1bC0xLjY3NS00LjA2Ni0xLjY3NSA0LjA2NlptOS44NDMgNS4yNDlWOC40OGg1Ljc2NWMxLjU5OCAwIDIuODIzLjQyNCAzLjY3NiAxLjI3Mi43Mi43MTYgMS4wODEgMS42ODQgMS4wODEgMi45MDIgMCAxLjkyMi0uOTAxIDMuMjE4LTIuNzAzIDMuODg3bDMuMDgxIDQuNDc4aC0zLjI0M2wtMi43MzgtNC4wMTNoLTIuMTQ0djQuMDEzaC0yLjc3NVptMi43NzUtNi40NDloMi44MWMuNjczIDAgMS4xOTUtLjE2NCAxLjU2OC0uNDkyLjM3Mi0uMzI5LjU1OC0uNzY4LjU1OC0xLjMxNyAwLS41ODUtLjE5Mi0xLjAzLS41NzYtMS4zMzQtLjM4NS0uMzA1LS45MTktLjQ1Ny0xLjYwNC0uNDU3aC0yLjc1NnYzLjZabTkuNzUzIDYuNDQ5VjguNDhoNC45MThjMS45NyAwIDMuNTc5LjU5NCA0LjgyOSAxLjc4MiAxLjI0OSAxLjE4OCAxLjg3MyAyLjY4NCAxLjg3MyA0LjQ4NyAwIDEuNzkyLS42MjcgMy4yODQtMS44ODIgNC40NzgtMS4yNTYgMS4xOTUtMi44NjIgMS43OTItNC44MiAxLjc5MmgtNC45MThabTIuNzc0LTIuNDloMi4xNDRjMS4xNDEgMCAyLjA2LS4zNSAyLjc1Ny0xLjA0OC42OTYtLjY5OSAxLjA0NS0xLjYxIDEuMDQ1LTIuNzMyIDAtMS4xMS0uMzUyLTIuMDE4LTEuMDU0LTIuNzIyLS43MDMtLjcwNS0xLjYxOS0xLjA1Ny0yLjc0OC0xLjA1N2gtMi4xNDR2Ny41NTlaIi8+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGZpbGw9IiM2OEJDNzEiIGQ9Ik0xNC40NTkuMjg0Yy00LjQzIDAtOS43NzUgMS4wMi0xNC4xNzUgMy4yNjQgMCA0Ljg0Ni0uMDYxIDE2LjkxOSAxNC4xNzUgMjUuMTY4IDE0LjIzNy04LjI1IDE0LjE3Ni0yMC4zMjIgMTQuMTc2LTI1LjE2OEMyNC4yMzUgMS4zMDQgMTguODkuMjg0IDE0LjQ2LjI4NFoiLz48cGF0aCBmaWxsPSIjNjdCMjc5IiBkPSJNMTQuNDYuMjg0djI4LjQzMUMuMjIyIDIwLjQ2OC4yODMgOC4zOTQuMjgzIDMuNTQ4IDQuNjg0IDEuMzA0IDEwLjAyOC4yODQgMTQuNDU5LjI4NFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJtMTQuMzM0IDE4LjU2MiA4LjIyNi0xMC45M2MtLjYwMy0uNDc2LTEuMTMyLS4xNC0xLjQyMy4xMmwtLjAxLjAwMS02Ljg1OSA3LjAzNC0yLjU4NC0zLjA2NmMtMS4yMzMtMS40MDQtMi45MDktLjMzMy0zLjMtLjA1bDUuOTUgNi44OVoiLz48L2c+PC9zdmc+");
+            --logo-adguard-dns: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMjkiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxNjAgMjkiPjxnIGNsaXAtcGF0aD0idXJsKCNhKSI+PG1hc2sgaWQ9ImIiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjkiIHg9IjAiIHk9IjAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHN0eWxlPSJtYXNrLXR5cGU6bHVtaW5hbmNlIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTYwIDBIMHYyOWgxNjBWMFoiLz48L21hc2s+PGcgbWFzaz0idXJsKCNiKSI+PG1hc2sgaWQ9ImMiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjkiIHg9IjAiIHk9IjAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHN0eWxlPSJtYXNrLXR5cGU6bHVtaW5hbmNlIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTYwIC4yNDhIMHYyOGgxNjB2LTI4WiIvPjwvbWFzaz48ZyBtYXNrPSJ1cmwoI2MpIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTcuMzU5IDIzLjkwN2M1LjMzNSAwIDkuNjYtNC4zMjUgOS42Ni05LjY2cy00LjMyNS05LjY2LTkuNjYtOS42Ni05LjY2IDQuMzI1LTkuNjYgOS42NmE5LjY2IDkuNjYgMCAwIDAgOS42NiA5LjY2WiIvPjxwYXRoIGZpbGw9IiMwMDZDRTEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTguMTIxIDguMjJjLjU4Ni00LjQ5NiA0LjUtNy45NzIgOS4yNC03Ljk3MnM4LjY1NCAzLjQ3NiA5LjI0IDcuOTczYzQuNTguNTc2IDguMTE5IDQuNDE3IDguMTE5IDkuMDY5IDAgNS4wNS00LjE3IDkuMTQzLTkuMzE2IDkuMTQzLS44NDYgMC0xLjY2Ni0uMTEtMi40NDUtLjMxOGE5LjM4NCA5LjM4NCAwIDAgMS01Ljk3OSAyLjEzMyA5LjM4NiA5LjM4NiAwIDAgMS01LjgxLTEuOTk2Yy0uNjEuMTItMS4yMzIuMTgtMS44NTQuMThDNC4xNzEgMjYuNDMzIDAgMjIuMzQgMCAxNy4yOWMwLTQuNjUzIDMuNTQtOC40OTMgOC4xMjEtOS4wN1oiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjxwYXRoIGZpbGw9IiNGOEY5RkEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTExLjIzNSAxMy4zMWExLjYzNiAxLjYzNiAwIDAgMSAyLjMxLS4wMmwzLjgxNSAzLjc0NSAzLjgxNC0zLjc0NGExLjYzNSAxLjYzNSAwIDAgMSAyLjMxLjAxOSAxLjYyNSAxLjYyNSAwIDAgMS0uMDE5IDIuMzA0bC00Ljk2IDQuODY5YTEuNjM2IDEuNjM2IDAgMCAxLTIuMjkxIDBsLTQuOTYtNC44N2ExLjYyNiAxLjYyNiAwIDAgMS0uMDItMi4zMDRoLjAwMVoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMjcuMDUzIDE5LjcyN1Y4LjcwNGgzLjgxNGMxLjcxNyAwIDMuMTE5LjUyNSA0LjIwNyAxLjU3NSAxLjA4OSAxLjA0IDEuNjMzIDIuMzUyIDEuNjMzIDMuOTM3IDAgMS41NzUtLjU1IDIuODg4LTEuNjQ4IDMuOTM4LTEuMDg5IDEuMDUtMi40ODYgMS41NzUtNC4xOTIgMS41NzVsLTMuODE0LS4wMDJabTEuMjQtMS4xNDloMi41NzRjMS4zNzEgMCAyLjQ3LS40MSAzLjI5Ny0xLjIyOC44MzctLjgzIDEuMjU2LTEuODc1IDEuMjU2LTMuMTM1IDAtMS4yNS0uNDE5LTIuMjg5LTEuMjU2LTMuMTE4LS44MzctLjgyOS0xLjkzNi0xLjI0NC0zLjI5Ny0xLjI0NGgtMi41NzR2OC43MjVabTExLjAzOSAxLjE1VjguNzAzaDEuMTYxbDYuOTIzIDguODM2VjguNzAzaDEuMjA5djExLjAyNGgtLjk4OWwtNy4wOTUtOS4wNHY5LjA0aC0xLjIwOVptMTYuMTY5LjE1N2MtMS42ODUgMC0zLjE4MS0uNTg4LTQuNDktMS43NjRsLjc3LS45MTNjLjU4Ni41MzUgMS4xNzIuOTMgMS43NTggMS4xODEuNTk2LjI1MiAxLjI2Ni4zNzggMi4wMDkuMzc4LjczMyAwIDEuMzI0LS4xNzMgMS43NzQtLjUyLjQ1LS4zNTcuNjc1LS44MTkuNjc1LTEuMzg2IDAtLjUzNS0uMTk5LS45Ni0uNTk3LTEuMjc1LS4zOTctLjMxNS0xLjE1MS0uNTg4LTIuMjYtLjgyLTEuMzA4LS4yODMtMi4yNS0uNjY2LTIuODI2LTEuMTUtLjU3NS0uNDgyLS44NjMtMS4xNy0uODYzLTIuMDYyIDAtLjg3Mi4zNC0xLjU5IDEuMDItMi4xNTguNjgxLS41NjcgMS41NDQtLjg1IDIuNTktLjg1IDEuNDU1IDAgMi43NDIuNDUgMy44NjIgMS4zNTRsLS43MjIuOTZjLS45NzMtLjc5Ny0yLjAzLTEuMTk2LTMuMTcxLTEuMTk2LS43MDEgMC0xLjI2Ni4xNzMtMS42OTUuNTItLjQyOS4zMzUtLjY0NC43NjYtLjY0NCAxLjI5IDAgLjU0Ny4yMDQuOTc3LjYxMiAxLjI5Mi40MTkuMzE1IDEuMjA5LjYgMi4zNzEuODUgMS4yNDUuMjc0IDIuMTUuNjU3IDIuNzE1IDEuMTUuNTc2LjQ4NC44NjQgMS4xNS44NjQgMiAwIC45MzUtLjM1MSAxLjY5MS0xLjA1MiAyLjI3LS43MDEuNTY2LTEuNjAxLjg1LTIuNy44NVoiLz48cGF0aCBmaWxsPSIjZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Im00Mi43IDE5Ljc2IDQuNjMzLTExLjEwNGgyLjE5M0w1NC4xNiAxOS43NmgtMi40ODdsLS45ODktMi40NzNoLTQuNTcxbC0uOTg5IDIuNDczSDQyLjdabTQuMjYyLTQuNjE1aDIuODczbC0xLjQzNi0zLjU3NS0xLjQzNyAzLjU3NVptOC40NCA0LjYxNVY4LjczNGg0LjIxNmMxLjY4OCAwIDMuMDY4LjUyMyA0LjE0IDEuNTY3IDEuMDcgMS4wNDUgMS42MDUgMi4zNiAxLjYwNSAzLjk0NiAwIDEuNTc1LS41MzggMi44ODgtMS42MTQgMy45MzgtMS4wNzYgMS4wNS0yLjQ1MyAxLjU3NS00LjEzMSAxLjU3NWgtNC4yMTZabTIuMzc4LTIuMTloMS44MzhjLjk3OCAwIDEuNzY2LS4zMDcgMi4zNjMtLjkycy44OTYtMS40MTYuODk2LTIuNDAzYzAtLjk3Ny0uMzAyLTEuNzc1LS45MDQtMi4zOTQtLjYwMi0uNjItMS4zODctLjkzLTIuMzU1LS45M0g1Ny43OHY2LjY0N1ptMTQuNDc4IDIuMzhjLTEuNjc5IDAtMy4wNDUtLjUzNy00LjEwMS0xLjYwOC0xLjA1NS0xLjA3LTEuNTgzLTIuNDM2LTEuNTgzLTQuMDk1IDAtMS41ODYuNTQtMi45MzIgMS42MjItNC4wNCAxLjA4LTEuMTA4IDIuNDMtMS42NjIgNC4wNDYtMS42NjIuOTM3IDAgMS43My4xMjQgMi4zNzkuMzdzMS4yNzIuNjI4IDEuODY5IDEuMTQyTDc0Ljk5MiAxMS45Yy0uNDUzLS4zODgtLjg5MS0uNjcyLTEuMzEzLS44NS0uNDIyLS4xNzgtLjkyNy0uMjY4LTEuNTE0LS4yNjgtLjg2NSAwLTEuNTk4LjM0LTIuMiAxLjAxNi0uNjAzLjY3Ny0uOTA0IDEuNDkzLS45MDQgMi40NSAwIDEuMDA3LjMwNiAxLjg0Mi45MTkgMi41MDMuNjEyLjY2MiAxLjM5Ny45OTMgMi4zNTUuOTkzLjg4NiAwIDEuNjMyLS4yMiAyLjI0LS42NjJ2LTEuNTc1SDcyLjE4di0yLjA5NWg0LjY5NVYxOC4yYy0xLjM0OSAxLjE2Ni0yLjg4NyAxLjc1LTQuNjE3IDEuNzVabTExLjQxNC0uMDE3Yy0xLjQ3MiAwLTIuNjItLjQxNy0zLjQ0NC0xLjI1Mi0uODI0LS44MzUtMS4yMzYtMi4wNS0xLjIzNi0zLjY0NnYtNi4zaDIuMzc5djYuMjM3YzAgLjg4Mi4yMDMgMS41NTYuNjEgMi4wMjQuNDA3LjQ2Ny45OC43IDEuNzIyLjcuNzQxIDAgMS4zMTUtLjIyNSAxLjcyMi0uNjc3LjQwNy0uNDUyLjYxLTEuMTA4LjYxLTEuOTY5VjguNzM0aDIuMzc5djYuMjIyYzAgMS42MzgtLjQyIDIuODc3LTEuMjU5IDMuNzE3LS44NC44NC0yIDEuMjYtMy40ODMgMS4yNlptNS4zODYtLjE3MyA0LjYzNC0xMS4xMDRoMi4xOTNsNC42MzQgMTEuMTA0aC0yLjQ4N2wtLjk4OC0yLjQ3M2gtNC41NzJsLS45ODkgMi40NzNoLTIuNDI1Wm00LjI2My00LjYxNWgyLjg3M2wtMS40MzYtMy41NzUtMS40MzcgMy41NzVabTguNDM5IDQuNjE1VjguNzM0aDQuOTQzYzEuMzY5IDAgMi40Mi4zNzMgMy4xNTEgMS4xMi42MTguNjMuOTI2IDEuNDguOTI2IDIuNTUgMCAxLjY5LS43NzIgMi44My0yLjMxNiAzLjQxOGwyLjY0MSAzLjkzOGgtMi43OGwtMi4zNDgtMy41MjhoLTEuODM4djMuNTI4aC0yLjM3OVptMi4zNzktNS42N2gyLjQwOWMuNTc3IDAgMS4wMjUtLjE0NSAxLjM0NC0uNDM0LjMxOS0uMjg4LjQ3OS0uNjc0LjQ3OS0xLjE1NyAwLS41MTUtLjE2NS0uOTA2LS40OTQtMS4xNzQtLjMzLS4yNjctLjc4OC0uNC0xLjM3NS0uNGgtMi4zNjN2My4xNjVabTguMzYyIDUuNjdWOC43MzRoNC4yMTZjMS42ODkgMCAzLjA2OS41MjMgNC4xNCAxLjU2NyAxLjA3MSAxLjA0NSAxLjYwNiAyLjM2IDEuNjA2IDMuOTQ2IDAgMS41NzUtLjUzOCAyLjg4OC0xLjYxNCAzLjkzOC0xLjA3NiAxLjA1LTIuNDUzIDEuNTc1LTQuMTMyIDEuNTc1aC00LjIxNlptMi4zNzgtMi4xOWgxLjgzOGMuOTc4IDAgMS43NjYtLjMwNyAyLjM2My0uOTIuNTk4LS42MTUuODk2LTEuNDE2Ljg5Ni0yLjQwMyAwLS45NzctLjMwMS0xLjc3NS0uOTAzLTIuMzk0LS42MDMtLjYyLTEuMzg4LS45My0yLjM1Ni0uOTNoLTEuODM4djYuNjQ3WiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9nPjwvZz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJhIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE2MHYyOUgweiIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg==");
+            --logo-frigate: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjkiIGhlaWdodD0iNDgiIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAxNjkgNDgiPjxnIGNsaXAtcGF0aD0idXJsKCNhKSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTM5LjU2Ny4wNzNjLS4xMzUuMTU1LTguMzQ0IDIuNzEyLTEwLjcyMSAzLjM1Ni0yLjE5OC42LTguNDc4IDIuOTgtOS4zNzUgMy41NTctLjI5Mi4yLS41MTYuNTM0LS41MTYuNzU2IDAgLjIyMi41NiAxLjI0NSAxLjIzNCAyLjI2NyAxLjUyNSAyLjMxMiAxLjU3IDIuODY4LjQyNiA1LjUzNS0xLjEyMiAyLjU4LTEuODE3IDMuNDAyLTMuNjM0IDQuMjQ2LS44My4zNzgtMS43NDkuOTM0LTIuMDYzIDEuMi0uMzE0LjI2OC0xLjEyMS43MTItMS43OTQuOTU3LS42NzMuMjQ0LTEuMjU2LjYtMS4zMDEuNzc4LS4wNjcuMjg5LjA0NS4yODkuODA3LjA0NCAxLjIxMS0uNDIyIDEuODQtLjIyMiAxLjg0LjU3OCAwIC43MTEtLjg5OCAxLjMzNC0zLjI3NSAyLjMxMi01LjY5NyAyLjI5LTcuMzU2IDMuMDIzLTguMTE5IDMuNjQ2LTEuMTY2Ljg4OS0xLjMyMyAxLjcxMi0uNzE4IDMuNTc5LjI0Ny43NTYuNDQ5IDEuNjIzLjQ0OSAxLjg5IDAgLjQ2NiAxLjE4OSAzLjg0NSAzLjAyOCA4LjY0N0M2LjU3NSA0NS4zMzIgOC4xIDQ3Ljk3OCA4LjQ4IDQ4Yy4xMTIgMCAuMTM1LS41MTEuMDQ1LTEuMTM0LS4xMzUtMS0uMzM2LTYuNDktLjM4MS0xMS4yMDMtLjA0NS0yLjQwMS40NDgtMy41MzUgMi4yNDMtNS4yNjkgMS43MDQtMS42NjcgNC4yODMtMy40MjMgNi41NzEtNC41MTMgMS41MjUtLjcxMSAxLjY4Mi0uNzU1IDMuNDMxLS42MjIgMS44ODQuMTMzIDUuMDAyLS4yODkgNi43MDctLjg5LjYwNS0uMjIxIDEuMTY2LS4yNDQgMS43OTQtLjEzMyAxLjIxLjIyMyA4LjkwNC4yNDUgOC45MDQuMDIzIDAtLjA5LS43MTgtLjI5LTEuNTkzLS40MjMtMi4zNTUtLjM1NS0yLjQtLjY2Ny0uMTEyLS44NDUgMy43MjMtLjMxIDEuNjgyLS43NzctMy40MDktLjc3Ny0zLjM0MiAwLTMuOTkyLS4xNzgtNS4xOC0xLjQwMS0xLjE2Ny0xLjIyMy0xLjcyOC00LjQyNC0xLjEyMi02LjM4LjEzNC0uNDIyLjMxNC0yLjIyMy40MjYtNC4wMDEuMDktMS43NzkuMjQ3LTMuNDAxLjMzNi0zLjYyNC4yMDItLjUxMSAyLjcxNC0xLjk1NiA1LjA3LTIuOTEyYTMwNi4zMjMgMzA2LjMyMyAwIDAgMCAzLjY3Ny0xLjUzNEEzNDYuNSAzNDYuNSAwIDAgMSA0MS4wNDYuMjA2Yy4zMzYtLjE1Ni4yNDctLjItLjQ3MS0uMi0uNDkzLS4wMjItLjk2NS4wMjItMS4wMS4wNjdaTTU4LjY1MyAzNi40NGgyLjY2OWMyLjIyIDAgMi42OTEtLjA2NiAyLjgwMy0uMzU1LjA2OC0uMi4xMzUtMy4xNzkuMTM1LTYuNjd2LTYuMjlsNi42MTYtLjEzNHYtNS4zMzVsLTYuNjE2LS4xMzN2LTUuMDlsMy45OTItLjA0NSAzLjk3LS4wNjcuMTM1LTUuNDQ2SDU4LjY1M1YzNi40NFptMTUuNjEtMjkuMjMyYy0uMDY3LjItLjEzNSA2Ljc1OC0uMTM1IDE0LjU2IDAgMTEuODUuMDQ1IDE0LjIwNi4zMTQgMTQuNDI4LjIwMi4xNzggMS4xNDQuMjQ1IDIuNzM3LjJsMi40NDQtLjA2Ny4wNjgtNC45NTcuMDQ1LTQuOTM1aDEuNDU3bDEuOTA3IDQuOTU3IDEuOTI5IDQuOTM1aDIuNzhjMi42NyAwIDIuODA0LS4wMjIgMi44NzEtLjQ2Ni4wNDUtLjI0NS0uODUyLTIuNzgtMS45NzMtNS42MjUtMS4xLTIuODQ1LTIuMDE5LTUuMjY4LTIuMDE5LTUuNDAxIDAtLjExMi4zMTQtLjYuNjczLTEuMDY3LjM4MS0uNDY3Ljk2NS0xLjQ0NSAxLjMwMS0yLjE1Ny41ODMtMS4yNDUuNjA1LTEuNDIyLjYwNS00Ljk1NyAwLTMuNjQ2IDAtMy42NjgtLjcxNy01LjE1Ny0uODMtMS43MzQtMi4wNjQtMy4wNDYtMy43LTMuODktMS4xNjctLjYyMy0xLjI1Ny0uNjIzLTUuODEtLjY5LTQuMTI3LS4wNjYtNC42NDItLjA0NC00Ljc3Ny4yOVptOC4yMDkgNS40NjljLjgzLjQ0NCAxLjMgMS45MTIgMS4zIDQuMDQ2IDAgMy4wNjctLjY1IDQuMDQ2LTIuODkzIDQuMzEybC0xLjE0My4xMzR2LTguNzM3aDEuMTQzYy42MjggMCAxLjMyNC4xMTEgMS41OTMuMjQ1Wm0xMC4yNzIgMjMuNzg2IDUuNDk1LS4xMzRWNi45ODZsLTUuNDk1LS4xMzN2MjkuNjFabTEwLjk5LTI4Ljg3N2MtLjkyLjQ2Ny0xLjcwNSAxLjA2Ny0yLjE3NiAxLjY5LTEuMzY4IDEuNzc4LTEuNDEzIDIuMjIzLTEuNDEzIDEyLjUxNSAwIDguNzE0LjAyMyA5LjM4MS40NDkgMTAuNDcuNTgzIDEuNTU2IDEuNDggMi42MDEgMi45MzggMy40MDEgMS4xODkuNjQ1IDEuMjc4LjY2NyA0LjM1MS42NjcgMi45ODMgMCAzLjIwNy0uMDIyIDQuMjg0LS42LjY1LS4zMzMgMS41MjUtMS4wMjIgMS45NTEtMS41MzQgMS4zOTEtMS42IDEuNTAzLTIuMjQ1IDEuNTAzLTguNjkydi01LjczNWwtNC4xOTQuMDQ1LTQuMjE3LjA2Ni0uMTM0IDUuNDQ3aDIuOTM4djIuNTEyYzAgMS42NjctLjA5IDIuNi0uMjcgMi43NzgtLjMzNi4zMzQtMi45Ni4zNTYtMy41NjYuMDQ1LS40MDMtLjIyMy0uNDI2LS41NTYtLjQyNi04Ljk1OSAwLTYuNDkuMDY4LTguODAzLjI2OS05LjAwMy4zNTktLjM1NSAzLjM2NS0uMzU1IDMuNzIzIDAgLjE1Ny4xNTYuMjcuODkuMjcgMS43Nzh2MS41MTJoNS42MDd2LTEuOTU2YzAtMS4yLS4xMzUtMi4zNTYtLjM1OS0yLjk3OS0uNDI2LTEuMjktMS42MzctMi42NjctMi45NjEtMy40NjgtLjk4Ny0uNTU1LTEuMjU2LS42LTQuMDgyLS42NjdsLTMuMDI3LS4wODktMS40NTguNzU2Wm0xOS4xNzYtLjQ0NGMtLjE4LjQ4OS01LjI3MSAyNy44MzEtNS4yNzEgMjguMjk4IDAgLjI2Ny4xMTIuNTc4LjI2OS43MzQuMzgyLjM3OCA0Ljc1NS4zNTUgNS4wNjktLjAyMy4xMTItLjEzMy41MzgtMS45MTEuOTItMy45MzQuMzgxLTIuMDIzLjc2Mi0zLjk1Ny44My00LjI5bC4xMzQtLjYyMyA0Ljc1NS4xMzQuODA3IDQuMjIzYy40MjYgMi4zMTIuODc1IDQuMzU3Ljk2NSA0LjQ5LjIwMi4zMTIgNC4yNjEuNDIzIDQuOTU2LjE1Ni4yMjUtLjA4OS4zNTktLjQuMzU5LS44NjcgMC0uOC01LjA2OS0yOC4wMS01LjI3LTI4LjM2NS0uMjI1LS4zMzMtOC40MTEtLjI2Ny04LjUyMy4wNjdabTQuOTEyIDEwLjkzN2MuMzE0IDEuNzExLjU4MyAzLjIyMy41ODMgMy40IDAgLjIwMS0uMzU5LjI5LTEuMjU2LjI5aC0xLjI1NmwuMTM0LS42OWMuMDY4LS4zNzcuMzU5LTEuOTExLjYyOC0zLjQ0NS4yNjktMS41MTIuNTE2LTIuNzM0LjUzOS0yLjY5LjAyMi4wMjMuMzE0IDEuNDQ1LjYyOCAzLjEzNVptOC44MTQtMTEuMDQ5Yy0uMjkyLjI2Ny0uMTggNC44NDcuMTEyIDUuMTM2LjE3OS4xNzggMS4xMjEuMjY2IDIuODA0LjI2NmgyLjUzNFYyNC4xN2MwIDguODI1LjA2NyAxMS44MDQuMjY5IDEyLjAwNC4zODEuMzc4IDUuMDI0LjM3OCA1LjI0OCAwIC4xMTItLjE1Ni4xNTctNS42MDIuMTEyLTEyLjExNmwtLjA2Ny0xMS44NDhoNS42NTJWNi44NzVoLTguMjU0Yy00LjU1MiAwLTguMzQzLjA2Ny04LjQxLjE1NlptMTguNjgzIDI5LjQxSDE2OXYtNS41NTdoLTguMDc0di03Ljc1OGw2LjYxNi0uMTM0di01LjMzNWwtNi42MTYtLjEzM3YtNS4wOUgxNjlWNi44NzRoLTEzLjY4MVYzNi40NFoiLz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJhIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE2OXY0OEgweiIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg==");
+        }
+
+        /* ========================================
+         * BASE ELEMENTS
+         * ======================================== */
+        label {
+            font-weight: bold;
+        }
+
+        h2, h3, h4, h5, h6 {
+            color: var(--text-subtitle-color);
+        }
+
+        /* ========================================
+         * SETTINGS COMPONENTS
+         * ======================================== */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            padding: 1em 0;
+            gap: 2em;
+            border-bottom: 1px solid var(--border-default);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            flex: 0 0 35%;
+            min-width: 120px;
+            padding-left: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .setting-side {
+            display: flex;
+            align-items: center;
+            gap: 1em;
+        }
+
+        .setting-side-col {
+            display: block;
+            flex-direction: column;
+            align-items: left;
+        }
+
+        .setting-info {
+            padding: 0.375rem 0;
+            font-size: .825rem;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        /* ========================================
+         * CONTENT LAYOUT
+         * ======================================== */
+
+        .safe-item .safe-item-background-image {
+            z-index: -1;
+        }
+
+        .safe-item .safe-item-background-image img {
+            width: 100px;
+            height: auto;
+        }
+
+        .safe-item .safe-item-background-image .logo-adguard-home {
+            display: block;
+            width: 100px;
+            height: 24px;
+            background-image: var(--logo-adguard-home);
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        .safe-item .safe-item-background-image .logo-adguard-dns {
+            display: block;
+            width: 124px;
+            height: 24px;
+            background-image: var(--logo-adguard-dns);
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        .brand-icon .logo-frigate {
+            display: inline-block;
+            width: 169px;
+            height: 48px;
+            vertical-align: middle;
+            background-image: var(--logo-frigate);
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        /* ========================================
+         * APP COMPONENTS
+         * ======================================== */
+        .app-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            gap: 16px;
+            padding: 8px;
+            width: 100%;
+            border-radius: 2px;
+            background: var(--nm-inset-bg);
+            border: 1px solid var(--nm-inset-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 3;
+        }
+
+        .app-card .app-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .card-inner-content {
+            z-index: 2;
+            height: 100%;
+            padding: 16px 0px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: .5rem;
+        }
+
+        .card-title-section h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--nm-title-fg);
+            text-shadow: var(--nm-title-glow);
+            margin-bottom: 8px;
+        }
+
+        .safe-item {
+            flex: 1 0 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 4px;
+            border: 1px solid var(--nm-shell-border);
+            background: var(--nm-shell-bg);
+            box-shadow: var(--nm-shell-shadow);
+            backdrop-filter: blur(17px);
+            height: 100%;
+        }
+
+        .safe-item .safe-description {
+            font-style: italic;
+            color: var(--text-subtitle-color);
+            width: 100%;
+            margin-top: .5rem;
+            margin-bottom: 0;
+            font-size: 0.875rem;
+        }
+
+        .safe-item .safe-button {
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+        }
+
+        .card-description {
+            margin-top: .5rem;
+            margin-bottom: 0;
+            font-size: 0.875rem;
+            color: var(--nm-meta-fg);
+        }
+
+        .card-footer {
+            height: 56px;
+        }
+
+        .block-title {
+            font-size: 1.25rem;
+            font-style: italic;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin-top: .5rem;
+            margin-bottom: .5rem;
+            color: var(--text-primary);
+        }
+
+        .safe-title, .app-title {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 1.25rem;
+            font-style: italic;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin-top: .3rem;
+            color: var(--text-primary);
+        }
+
+        .safe-content, .app-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 90%;
+        }
+
+        .safe-label {
+            color: var(--brand-primary);
+            font-size: 12px;
+            font-style: italic;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 0.4px;
+        }
+
+        .ai-tips {
+            display: flex;
+            gap: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .ai-tips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ai-tip {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            backdrop-filter: blur(17px);
+            border: 1px solid var(--nm-tip-border);
+            background: var(--nm-tip-bg);
+            padding: 10px 16px;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--nm-tip-fg);
+            cursor: pointer;
+            width: fit-content;
+            flex-shrink: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ai-tip:hover::before {
+            opacity: 1;
+        }
+
+        .ai-tip .icon-container {
+            display: none;
+        }
+
+        .ai-tip:hover {
+            background: var(--nm-tip-hover-bg);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: var(--nm-tip-hover-shadow);
+        }
+
+        .ai-tip:hover .icon-container {
+            display: flex;
+            width: 80px;
+            border-radius: 16px;
+            justify-content: flex-start;
+            padding: 8px 16px;
+            background-color: var(--nm-tip-pill-bg);
+            align-items: center;
+        }
+
+        .more-action .dropdown-toggle::after {
+            display: none;
+        }
+
+        .more-action .btn.dropdown-toggle {
+            border-color: var(--nm-inset-border);
+            background: var(--nm-inset-bg);
+            color: var(--nm-meta-fg);
+            box-shadow: var(--nm-btn-shadow, none);
+        }
+
+        .more-action .btn.dropdown-toggle:hover {
+            border-color: var(--nm-btn-hover-border);
+            background: var(--nm-btn-hover-bg);
+            color: var(--nm-tip-fg);
+            box-shadow: var(--nm-btn-hover-shadow);
+        }
+
+        .more-action .btn.dropdown-toggle:focus-visible {
+            outline: none;
+            border-color: var(--nm-btn-hover-border);
+            box-shadow:
+                0 0 0 2px var(--nm-btn-focus-ring),
+                var(--nm-btn-hover-shadow);
+        }
+
+        .docker-container-div {
+            height: 400px;
+        }
+
+        .ai-example-input {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .ai-example-input .icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .ai-example-input input {
+            padding-left: 40px;
+        }
+
+        .ai-example-result {
+            margin-top: -8px;
+            display: flex;
+            padding: 16px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+            border-top: 3px solid var(--brand-primary);
+            background: var(--surface-card);
+            box-shadow: var(--nm-result-shadow);
+        }
+
+        .ai-example-question-box {
+            background-color: var(--nm-callout-bg);
+            color: var(--nm-callout-fg);
+            font-size: 0.9em;
+            border-left: 5px solid var(--nm-callout-border);
+        }
+
+        .ai-note-hint {
+            color: var(--nm-note-fg);
+            font-size: 14px;
+            display: block;
+            margin-top: 8px;
+            margin-left: 10px;
+        }
+
+        .ai-faq-btn {
+            cursor: pointer;
+        }
+
+        .ai-assistant-body {
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        #first-block-cn {
+            min-height: 300px;
+        }
+
+        #first-block-cn .card {
+            background: url("/images/aiboard/img-bg-ai-assistant.png");
+            background-size: auto 100%;
+            background-repeat: no-repeat;
+            background-position: 30% center;
+        }
+
+        #first-block-cn .ai-tips {
+            flex-direction: column;
+        }
+
+        /* ========================================
+         * RESPONSIVE DESIGN
+         * ======================================== */
+
+
+        @media (max-width: 1200px) {
+            .safe-item .safe-description {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .app-card {
+                box-shadow: none;
+                background: transparent;
+                backdrop-filter: none;
+                border: none;
+            }
+
+            .app-card .app-info {
+                display: none;
+            }
+
+            .safe-item .safe-description {
+                width: 100%;
+            }
+
+            .ai-tips {
+                flex-direction: row;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .setting-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5em;
+                padding: 1em 0;
+            }
+
+            .setting-label,
+            .setting-side {
+                min-width: 0;
+                text-align: left;
+            }
+
+            .setting-label {
+                flex: 0 0 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-inner-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .safe-content, .app-content {
+                height: auto;
+            }
+
+            .safe-item-background-image, .brand-icon {
+                position: absolute;
+                right: .5rem;
+                top: .5rem;
+            }
+
+            .brand-icon object,
+            .brand-icon .logo-frigate {
+                height: 30px !important;
+                width: auto !important;
+                aspect-ratio: 169 / 48;
+            }
+
+            .docker-container-div {
+                height: auto;
+            }
+        }
+
+        #AIrestore_FAQ {
+            cursor: pointer;
+            text-decoration: underline;
+            font-style: normal;
+        }
+    </style>
+</head>
+
+<body>
+<div class="d-flex align-items-center mb-3">
+    <div class="page-title">AI Board<i data-faq="AI_FAQ_AIBoard" role="icon"
+                                       class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i></div>
+</div>
+<div class="row d-none" id="first-block-cn">
+    <div class="col-12 mb-3">
+        <div class="card card-bar-2 h-100">
+            <div class="card-body ai-assistant-body">
+                <div class="row">
+                    <div class="col-12 col-lg-4">
+                        <div class="ai-assistant-first-section">
+                            <div class="safe-title mb-3">
+                                <#Setting_ai_router_assist#>
+                            </div>
+                            <div class="d-flex flex-column gap-2">
+                                <div class="card-description">
+                                    <#Setting_ai_router_assist_desc#>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <div id="ai-tips" class="ai-tips ai-assistant-second-section">
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <div class="d-flex flex-column gap-2">
+                            <div class="ai-example-input">
+                                <i role="icon" class="icon icon-AiBoard icon-size-20"></i>
+                                <input class="form-control">
+                            </div>
+                            <div class="ai-example-result" style="display: none;">
+                                <div class="text-break mb-2 p-2 ai-example-question-box">
+                                    <strong id="ai-example-question"></strong>
+                                </div>
+                                <div class="text-break mb-3" id="ai-example-answer"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-center border-0">
+                <div class="setting-side">
+                    <button class="btn btn-outline-primary app-install-btn disabled"
+                            data-app="slm-cn-asus">
+                        Upgrade
+                    </button>
+                    <div class="d-flex align-items-center gap-1 message d-none" data-app="slm-cn-asus">
+                        <span class="setting-info"></span>
+                        <img src="images/InternetScan.gif"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row d-none" id="first-block">
+    <div class="col-12 col-xl-5 mb-3">
+        <div class="card card-bar-2 h-100">
+            <div class="card-body ai-assistant-body">
+                <div class="ai-assistant-first-section">
+                    <div class="safe-title mb-3">
+                        <#Setting_ai_router_assist#>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="card-description">
+                            <#Setting_ai_router_assist_desc#>
+                        </div>
+                    </div>
+                </div>
+                <div id="ai-tips" class="ai-tips ai-assistant-second-section">
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="ai-example-input">
+                        <i role="icon" class="icon icon-AiBoard icon-size-20"></i>
+                        <input class="form-control">
+                    </div>
+                    <div class="ai-example-result" style="display: none;">
+                        <div class="text-break mb-2 p-2 ai-example-question-box">
+                            <strong id="ai-example-question"></strong>
+                        </div>
+                        <div class="text-break mb-3" id="ai-example-answer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-7 mb-3">
+        <div class="card card-bar-2 h-100">
+            <div class="card-body p-4">
+                <div class="safe-title"><#AiProtection_AdvertisementBlocking#></div>
+                <div class="d-flex flex-column">
+                    <div class="card-description"><#AiProtection_AdvertisementBlocking_filter#></div>
+                    <div class="card-inner-content">
+
+                        <div class="safe-item">
+                            <div class="card-body">
+                                <div class="safe-label">Edge AI</div>
+                                <div class="safe-title">AiProtection</div>
+                                <div class="safe-content">
+                                    <p class="safe-description">
+                                        <#AiProtection_AdvertisementBlocking_trigger#>
+                                    </p>
+                                    <div class="safe-item-background-image"><img
+                                            src="../images/aiboard/aiboard-aiprotection.png"
+                                            style="width: 100px;height: 90px;">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <div id="ark_adblock_switch" class="toggle-button with-text">
+                                    <div class="toggle-button-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="safe-item">
+                            <div class="card-body">
+                                <div class="safe-label"><#AiProtection_AdvertisementBlocking_edserv#></div>
+                                <h3 class="safe-title">AdGuard Home<i data-faq="AI_FAQ_AdguardHome" role="icon"
+                                                                      class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                </h3>
+                                <div class="safe-content">
+                                    <p class="safe-description">
+                                        <#AiProtection_AdvertisementBlocking_edserv_desc#>
+                                    </p>
+                                    <div class="safe-item-background-image">
+                                        <span class="logo-adguard-home" aria-hidden="true"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <div class="setting-side">
+                                    <button class="btn btn-outline-primary app-install-btn d-none disabled"
+                                            data-app="adguard">
+                                        <#Excute#>
+                                    </button>
+                                    <div class="d-flex align-items-center gap-1 message" data-app="adguard">
+                                        <span class="setting-info"></span>
+                                        <img src="images/InternetScan.gif"/>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-primary app-open-btn disabled" data-app="adguard">
+                                    <#CTL_open#>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="safe-item">
+                            <div class="card-body">
+                                <div class="safe-label"><#AiProtection_AdvertisementBlocking_cloudserv#></div>
+                                <h3 class="safe-title">AdGuard DNS<i data-faq="AI_FAQ_AdguardDNS" role="icon"
+                                                                     class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                </h3>
+                                <div class="safe-content">
+                                    <p class="safe-description">
+                                        <#AiProtection_AdvertisementBlocking_cloudserv_desc#>
+                                    </p>
+                                    <div class="safe-item-background-image">
+                                        <span class="logo-adguard-dns" aria-hidden="true"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex align-items-center justify-content-end">
+                                <button class="btn btn-outline-primary"
+                                        onclick="pageRedirect('parentalcontrol', 'adGuard_DNS')"><#CTL_open#>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12 col-xl-8 h-100 mb-3">
+        <div class="row">
+            <div class="col-12">
+                <div class="block-title"><#Setting_ai_dk_Management#></div>
+            </div>
+            <div class="col-12">
+                <div class="row h-100 gap-3 gap-lg-0">
+                    <div class="col-12 col-lg-6">
+                        <!-- dPanel -->
+                        <div id="card_dpanel" class="card card-bar pt-2" style="height:450px;">
+                            <div class="card-body p-4">
+                                <div class="app-title">DPanel <i data-faq="AI_FAQ_dpanel" role="icon"
+                                                                 class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                </div>
+                                <div class="app-content">
+                                    <p class="card-description">
+                                        <#Setting_ai_dpanel_desc#>
+                                    </p>
+                                    <div class="brand-icon">
+                                        <div class="d-flex gap-1 align-items-center">
+                                            <img src="../images/aiboard/logo-dpanel-light.png" role="img"
+                                                 style="width:auto; height:48px; vertical-align:middle;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <div class="setting-side">
+                                    <div id="enable_dpanel_btn" class="toggle-button with-text">
+                                        <div class="toggle-button-handle"></div>
+                                    </div>
+                                    <button class="btn btn-outline-primary app-install-btn d-none disabled"
+                                            data-app="dpanel">
+                                        <#Excute#>
+                                    </button>
+                                    <div class="d-flex align-items-center gap-1 message" data-app="dpanel">
+                                        <span class="setting-info"></span>
+                                        <img src="images/InternetScan.gif"/>
+                                    </div>
+                                    <div>Powered by DPanel</div>
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-outline-primary app-open-btn disabled" data-app="dpanel">
+                                        <#CTL_open#>
+                                    </button>
+                                    <div class="more-action btn-group dropup">
+                                        <button type="button" class="btn btn-light dropdown-toggle"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false">
+                                            <i role="icon" class="d-block icon-size-18 icon-more-horiz"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a id="reset_dpanel_btn" class="dropdown-item"
+                                                   href="#"><#CTL_restore#></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <!-- Portainer -->
+                        <div id="card_portainer" class="card card-bar pt-2" style="height:450px;">
+                            <div class="card-body p-4">
+                                <div class="app-title"><#Setting_ai_dk_Ctrl_Deploy#> <i data-faq="AI_FAQ_portainer"
+                                                                                        role="icon"
+                                                                                        class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                </div>
+                                <div class="app-content">
+                                    <p class="card-description"><#Setting_ai_desc_Ctrl_Deploy#></p>
+                                    <div class="brand-icon">
+                                        <div class="d-flex gap-1 align-items-center">
+                                            <object type="image/svg+xml" data="../images/aiboard/logo-docker.svg"
+                                                    role="img"
+                                                    style="width:auto; height:48px; vertical-align:middle;"></object>
+                                            &
+                                            <object type="image/svg+xml" data="../images/aiboard/logo-portainer.svg"
+                                                    role="img"
+                                                    style="width:auto; height:48px; vertical-align:middle;"></object>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <div class="setting-side">
+                                    <div id="enable_portainer_btn" class="toggle-button with-text">
+                                        <div class="toggle-button-handle"></div>
+                                    </div>
+                                    <button class="btn btn-outline-primary app-install-btn d-none disabled"
+                                            data-app="portainer">
+                                        <#Excute#>
+                                    </button>
+                                    <div class="d-flex align-items-center gap-1 message" data-app="portainer">
+                                        <span class="setting-info"></span>
+                                        <img src="images/InternetScan.gif"/>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-outline-primary app-open-btn disabled" data-app="portainer">
+                                        <#CTL_open#>
+                                    </button>
+                                    <div class="more-action btn-group dropup">
+                                        <button type="button" class="btn dropdown-toggle"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false">
+                                            <i role="icon" class="d-block icon-size-18 icon-more-horiz"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a id="reset_portainer_btn" class="dropdown-item"
+                                                   href="#"><#CTL_restore#></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 h-100 mb-3">
+                <div class="block-title"><#Setting_ai_dk_Apps#></div>
+                <div class="card card-bar p-2 d-flex justify-content-center docker-container-div">
+                    <div class="row gap-2 gap-sm-0">
+                        <!-- HA -->
+                        <div class="col-12 col-sm-6">
+                            <div class="safe-item">
+                                <div class="card-body">
+                                    <div class="app-title"><#Setting_ai_dk_HA#> <i data-faq="AI_FAQ_HA" role="icon"
+                                                                                   class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                    </div>
+                                    <div class="app-content">
+                                        <p class="card-description">
+                                            <#Setting_ai_desc_HA#>
+                                        </p>
+                                        <div class="brand-icon">
+                                            <object type="image/svg+xml"
+                                                    data="../images/aiboard/logo-home-assistant.svg"
+                                                    role="img"
+                                                    style="width:auto; height:48px; vertical-align:middle;"></object>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <div class="setting-side">
+                                        <button class="btn btn-outline-primary app-install-btn d-none disabled"
+                                                data-app="homeassistant">
+                                            <#Excute#>
+                                        </button>
+                                        <div class="d-flex align-items-center gap-1 message" data-app="homeassistant">
+                                            <span class="setting-info"></span>
+                                            <img src="images/InternetScan.gif"/>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline-primary app-open-btn disabled"
+                                            data-app="homeassistant">
+                                        <#CTL_open#>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- FRIGATE -->
+                        <div class="col-12 col-sm-6">
+                            <div class="safe-item">
+                                <div class="card-body">
+                                    <div class="app-title">FRIGATE <i data-faq="AI_FAQ_Frigate" role="icon"
+                                                                      class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
+                                    </div>
+                                    <div class="app-content">
+                                        <p class="card-description">
+                                            <#Setting_ai_desc_frigate#>
+                                            <#Setting_ai_note_frigate#>
+                                            <span>
+                                    <br><#Setting_ai_faq_frigate#>
+                                    </span>
+                                        </p>
+                                        <div class="brand-icon">
+                                            <span class="logo-frigate" aria-hidden="true"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <div class="setting-side">
+                                        <button class="btn btn-outline-primary app-install-btn d-none disabled"
+                                                data-app="frigate"><#Excute#>
+                                        </button>
+                                        <div class="d-flex align-items-center gap-1 message" data-app="frigate">
+                                            <span class="setting-info"></span>
+                                            <img src="images/InternetScan.gif"/>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline-primary app-open-btn disabled" data-app="frigate">
+                                        <#CTL_open#>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="block-title"><#Setting_ai_board#></div>
+        <div class="card card-bar">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="border pt-2 mb-3">
+                            <h5 class="card-header d-flex align-items-center justify-content-between">
+                                <!-- Change the AI Board login password, host name, and IP address settings.-->
+                                <#diskUtility_information#>
+                            </h5>
+                            <div class="card-body">
+                                <!-- Hostname -->
+                                <section class="mb-3">
+                                    <div class="setting-row">
+                                        <label class="setting-label"
+                                               for="ai_hostname"><#LANHostConfig_x_DDNSHostNames_itemname#></label>
+                                        <div class="setting-side">
+                                            <input id="ai_hostname" class="input form-control" disabled
+                                                   type="text"
+                                                   value=""
+                                                   maxlength="32"
+                                                   onKeyPress="return validator.isString(this, event);"
+                                                   style="width:100%;max-width:320px;"
+                                                   autocorrect="off" autocapitalize="off">
+                                            <div id="ai_hostname_postfix" class="setting-info">.local</div>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="card-footer text-end d-none">
+                                <button type="button" id="applyBtn" class="btn btn-primary"><#CTL_apply#>
+                                </button>
+                            </div>
+                        </div>
+                        <section class="border pt-2 mb-3">
+                            <h5 class="card-header d-flex align-items-center justify-content-between">
+                                <#menu5_6_3#>
+                            </h5>
+                            <div class="card-body">
+                                <div class="setting-row">
+                                    <label class="setting-label" for="currentFwVer"><#Setting_ai_board_fw_ver#></label>
+                                    <div class="setting-side">
+                                        <div id="currentFwVer" class="setting-info"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-row">
+                                    <label class="setting-label"
+                                           for="checkBtn"><#AiMesh_Check_Update#></label>
+                                    <div class="setting-side">
+                                        <button id="checkBtn" class="btn btn-outline-primary btn-main">
+                                            <#AiMesh_Check_Update#>
+                                        </button>
+                                        <button id="upgradeBtn" class="btn btn-outline-primary btn-main"
+                                                style="display:none;">
+                                            <#CTL_upgrade#>
+                                        </button>
+                                        <div id="check_states">
+                                            <span id="update_states"></span>
+                                            <img id="update_scan" style="display:none;"
+                                                 src="images/InternetScan.gif"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <section id="card_rescuesetting" class="border pt-2">
+                            <h5 class="card-header"><#Setting_upload_itemname#></h5>
+                            <div class="card-body">
+                                <div class="row px-2">
+                                    <div id="tab-section-aiboard"
+                                         class="qoe-container container tab-content">
+                                        <div class="row justify-content-center">
+                                            <div class="col-12">
+                                                <!-- Restore setting -->
+                                                <section class="mb-3">
+                                                    <div class="setting-row setting-rescue">
+                                                        <label class="setting-label" for="rescueBtn"><#Setting_factorydefault_itemname#></label>
+                                                        <div class="setting-side setting-side-col">
+                                                            <button id="rescueBtn"
+                                                                    class="btn btn-outline-primary btn-main"
+                                                                    style="display:block;">
+                                                                <#CTL_restore#>
+                                                            </button>
+                                                            <span class="ai-note-hint"><#Setting_ai_rescue_note#></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="setting-row">
+                                                        <label class="setting-label"
+                                                               for="rebootBtn"><#BTN_REBOOT#></label>
+                                                        <div class="setting-side">
+                                                            <button id="rebootBtn"
+                                                                    class="btn btn-outline-primary btn-main">
+                                                                <#BTN_REBOOT#>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </section>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/validator.js"></script>
+<script type="module">
+    let get_slm_status = null;
+    try {
+        const slmModule = await import('/js/indexing.js');
+        get_slm_status = slmModule.get_slm_status;
+    } catch (error) {
+        console.warn('Failed to import SLM status module:', error);
+    }
+
+    const urlParameters = new URLSearchParams(window.location.search);
+    const aiboard_action = urlParameters.get("aiboard_action");
+
+    const lang = system.language.currentLang;
+    const is_BE96_AI = (httpApi.nvramGet(["productid"]).productid == "GT-BE96_AI");
+    const _init_nvram = await httpApi.nvramGet(["ai_fw_path", "territory_code"], true);
+    const ai_fw_path_str = _init_nvram.ai_fw_path;
+    const territory_code = _init_nvram.territory_code;
+    const isCnSku = territory_code.search("CN") !== -1
+    const hasInterruptedAiRescue = `<% is_ai_rescue(); %>` === "1";
+    const shouldShowInterruptedAiRescueDialog = hasInterruptedAiRescue && !checkAiBoardInOtaOrRescue() && aiboard_action !== "rescue";
+    const faqBtns = document.querySelectorAll('i.ai-faq-btn');
+    faqBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const faqKey = btn.getAttribute('data-faq');
+            if (faqKey) {
+                if (is_BE96_AI && faqKey == "AI_FAQ_AIBoard") {
+                    openFaq("AI_FAQ_BE96AI_HA");
+                } else if (is_BE96_AI && faqKey == "AI_FAQ_portainer") {
+                    openFaq("AI_FAQ_DICP");
+                } else
+                    openFaq(faqKey);
+            }
+        });
+    })
+    const faqLinks = document.querySelectorAll('a.ai-faq-btn');
+    faqLinks.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const faqKey = btn.getAttribute('data-faq');
+            if (faqKey) {
+                openFaq(faqKey);
+            }
+        });
+    })
+    const openFaq = (faqKey) => {
+        const faqUrl = `https://nw-dlcdnet.asus.com/support/forward.html?model=&type=${faqKey}&lang=${lang}&kw=&num=`;
+        window.open(faqUrl, '_blank');
+    };
+
+
+    class AppContainer {
+        constructor(prop) {
+            const {
+                name,
+                displayName,
+                appName,
+                status = 'not_installed',
+                installed = false,
+                openBtn,
+                installBtn,
+                enableBtn = null,
+                messageDiv = null
+            } = prop;
+            this.name = name;
+            this.displayName = displayName;
+            this.appName = appName;
+            this.status = status;//not_installed, installing, running, stopped
+            this.installed = installed; // 0: not installed, 1: installed
+            this.openBtn = openBtn;
+            this.installBtn = installBtn;
+            this.enableBtn = enableBtn;
+            this.messageDiv = messageDiv;
+        }
+
+        open() {
+            const ai_hostname_str = httpApi.nvramGet(["ai_hostname"]).ai_hostname;
+            const urlMap = {
+                'formal-dpanel-asus': `http://${ai_hostname_str}.local:8807`,
+                'formal-portainer-asus': `https://${ai_hostname_str}.local:9443`,
+                'homeassistant-asus': `http://${ai_hostname_str}.local:8123`,
+                'adguard-asus': `http://${ai_hostname_str}.local:3000`,
+                'formal-frigate-asus': `https://${ai_hostname_str}.local:8971`
+            };
+            const url = urlMap[this.name];
+            if (url) {
+                if (url == `http://${ai_hostname_str}.local:3000`) {
+                    var get_adguard_home_port = httpApi.hookGet("ai_adguard_home_port", true);	// 3000:80
+                    window.open((get_adguard_home_port == 3000) ? url : url.replace("3000", get_adguard_home_port), '_blank');
+                } else {
+                    window.open(url, '_blank');
+                }
+            } else {
+                console.error(`No URL mapped for ${this.name}`);
+            }
+        }
+
+        applyInstall() {
+            const self = this;
+            self.installBtn?.classList.add('d-none');
+            self.messageDiv?.classList.remove('d-none');
+            const messageSpan = self.messageDiv?.querySelector('span');
+            messageSpan.innerHTML = `<#Excute_processing#>`;
+
+            let postObject = {};
+            switch (this.appName) {
+                case "dpanel":
+                    postObject.ai_app_name = "start_dpanel";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                    break;
+
+                case "portainer":
+                    postObject.ai_app_name = "start_portainer";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                    break;
+
+                case "homeassistant":
+                    postObject.ai_app_name = "start_homeassistant";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                    break;
+
+                case "adguard":
+                    const _nvram = httpApi.nvramGet([
+                        "wan0_dnsenable_x",
+                        "wan0_dns",
+                        "ai_sys_ip_address"
+                    ], true);
+                    const {wan0_dnsenable_x, wan0_dns, ai_sys_ip_address} = _nvram;
+                    postObject.ai_app_name = "start_adguard";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "restart_wan_dns 0;start_ai_request app";
+                    postObject.wan0_dnsenable_x = "0";
+                    postObject.wan0_dns1_x = ai_sys_ip_address;
+                    if (wan0_dns.split(" ")[0] != ai_sys_ip_address) {
+                        postObject.wan0_dns2_x = (typeof wan0_dns === "string" && wan0_dns.trim() !== "") ? wan0_dns.split(" ")[0] : "";
+                    }
+                    break;
+
+                case "frigate":
+                    postObject.ai_app_name = "start_frigate";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                    break;
+
+                case "slm-cn-asus":
+                    postObject.ai_app_name = "start_slm";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                    break;
+
+                default:
+                    console.warn("Unknown item.", this.name);
+                    break;
+            }
+            httpApi.nvramSet(postObject);
+
+            setTimeout(function () {
+                self.detect_install("install");
+            }, 8000);
+        }
+
+        install() {
+            PolicyStatus()
+                .then(data => {
+                    httpApi.log('aiboard_eula_status', JSON.stringify(data));
+                    if (data.AIBOARD_EULA < 1 || data.AIBOARD_EULA_read == 0) {
+                        const policyModal = new PolicyModalComponent({
+                            policy: "AIBOARD_EULA",
+                            modalSize: "modal-lg",
+                            agreeBtnText: "<#I_Understand_And_Continue#>",
+                            disagreeBtnText: "<#Dismiss#>",
+                            agreeCallback: () => {
+                                if (this.installed) {
+                                    console.warn(`${this.appName} is already installed.`);
+                                    return;
+                                }
+                                console.log(`Installing ${this.displayName}...`);
+                                this.applyInstall();
+                                this.status = 'installing';
+                                document.querySelectorAll('.app-install-btn').forEach(btn => {
+                                    btn.classList.add('disabled');
+                                })
+                                document.querySelectorAll('.btn-main').forEach(btn => {
+                                    btn.classList.add('disabled');
+                                })
+                            }
+                        });
+
+                        policyModal.show();
+                    } else {
+                        console.log(`Installing ${this.displayName}...`);
+                        this.applyInstall();
+                        this.status = 'installing';
+                        document.querySelectorAll('.app-install-btn').forEach(btn => {
+                            btn.classList.add('disabled');
+                        })
+                        document.querySelectorAll('.btn-main').forEach(btn => {
+                            btn.classList.add('disabled');
+                        })
+                    }
+                });
+
+        }
+
+        toggleEnable() {
+            if (!this.enableBtn) return;
+
+            // Special handling for DPanel
+            if (this.name === 'formal-dpanel-asus') {
+                let postObject = {};
+                let hasActive = this.enableBtn.classList.contains("active");
+                if (hasActive) {
+                    this.enableBtn.classList.remove("active");
+                    postObject.ai_app_name = "stop_dpanel";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                } else {
+                    this.enableBtn.classList.add("active");
+                    postObject.ai_app_name = "start_dpanel";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                }
+
+                let applyTime = (postObject.ai_app_name == "stop_dpanel") ? 30 : 40;
+                httpApi.nvramSet(postObject, function () {
+                    showLoading(applyTime);
+
+                    setTimeout(function () {
+                        let queryPost = {};
+                        queryPost.action_mode = "apply";
+                        queryPost.rc_service = "start_ai_request query";
+                        httpApi.nvramSet(queryPost);
+                    }, (applyTime - 5) * 1000);
+
+                    setTimeout(function () {
+                        location.reload();
+                    }, applyTime * 1000);
+                });
+                return;
+            }
+
+            // Special handling for Portainer
+            if (this.name === 'formal-portainer-asus') {
+                let postObject = {};
+                let hasActive = this.enableBtn.classList.contains("active");
+                if (hasActive) {
+                    this.enableBtn.classList.remove("active");
+                    postObject.ai_app_name = "stop_portainer";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                } else {
+                    this.enableBtn.classList.add("active");
+                    postObject.ai_app_name = "start_portainer";
+                    postObject.action_mode = "apply";
+                    postObject.rc_service = "start_ai_request app";
+                }
+
+                let applyTime = (postObject.ai_app_name == "stop_portainer") ? 30 : 40;
+                httpApi.nvramSet(postObject, function () {
+                    showLoading(applyTime);
+
+                    setTimeout(function () {
+                        let queryPost = {};
+                        queryPost.action_mode = "apply";
+                        queryPost.rc_service = "start_ai_request query";
+                        httpApi.nvramSet(queryPost);
+                    }, (applyTime - 5) * 1000);
+
+                    setTimeout(function () {
+                        location.reload();
+                    }, applyTime * 1000);
+                });
+                return;
+            }
+
+            // Default toggle behavior
+            const isEnabled = this.enableBtn.classList.contains('active');
+            if (isEnabled) {
+                this.enableBtn.classList.remove('active');
+                this.status = 'stopped';
+            } else {
+                this.enableBtn.classList.add('active');
+                this.status = 'running';
+            }
+        }
+
+        updateStatus() {
+            if (this.appName === 'slm-cn-asus') {
+                // The SLM app uses a different installation mechanism
+                if (this.status === 'running') {
+                    this.installBtn.classList.add('d-none');
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                } else if (this.status === 'not_installed') {
+                    this.installBtn.classList.remove('d-none');
+                    this.installBtn.classList.remove('disabled');
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                } else if (this.status === 'installing') {
+                    this.installBtn.classList.add('d-none');
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.remove('d-none');
+                    }
+                } else if (this.status === 'stopped') {
+                    this.installBtn.classList.remove('d-none');
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                }
+            } else {
+                if (this.status === 'running') {
+                    this.openBtn.classList.remove('disabled');
+                    this.openBtn?.classList.remove('d-none');
+                    this.installBtn.classList.add('disabled');
+                    this.installBtn.classList.add('d-none');
+                    if (this.enableBtn) {
+                        this.enableBtn.classList.add('active');
+                    }
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                } else if (this.status === 'not_installed') {
+                    this.openBtn?.classList.add('disabled');
+                    this.openBtn?.classList.add('d-none');
+                    this.installBtn?.classList.remove('disabled');
+                    this.installBtn?.classList.remove('d-none');
+                    if (this.enableBtn) {
+                        this.enableBtn.classList.add('d-none');
+                    }
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                } else if (this.status === 'installing') {
+                    this.openBtn.classList.add('disabled');
+                    this.installBtn.classList.add('d-none');
+                    if (this.enableBtn) {
+                        this.enableBtn.classList.add('d-none');
+                    }
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.remove('d-none');
+                    }
+                } else if (this.status === 'stopped') {
+                    if (this.appName === 'portainer') {
+                        this.installBtn.classList.add('disabled');
+                        this.installBtn.classList.add('d-none');
+                    } else {
+                        this.installBtn.classList.remove('disabled');
+                        this.installBtn.classList.remove('d-none');
+                    }
+                    this.openBtn.classList.add('disabled');
+                    if (this.enableBtn) {
+                        this.enableBtn.classList.remove('active');
+                    }
+                    if (this.messageDiv) {
+                        this.messageDiv.classList.add('d-none');
+                    }
+                } else {
+                    console.warn(`Unknown status: ${this.status}`);
+                }
+            }
+
+            if (this.appName === "slm-asus" || this.appName === "slm-cn-asus") {
+                if (typeof get_slm_status === 'function') {
+                    get_slm_status(true);
+                }
+            }
+        }
+
+        init() {
+            this.updateStatus();
+
+            if (this.installBtn) {
+                this.installBtn.addEventListener('click', () => {
+                    if (this.status === 'not_installed') {
+                        this.install();
+                    } else {
+                        console.warn(`${this.displayName} is already installed.`);
+                    }
+                });
+            }
+
+            if (this.openBtn) {
+                this.openBtn.addEventListener('click', () => {
+                    if (this.status === 'running') {
+                        this.open();
+                    } else {
+                        console.warn(`${this.displayName} is not running.`);
+                    }
+                });
+            }
+
+            if (this.enableBtn) {
+                this.enableBtn.addEventListener('click', () => {
+                    this.toggleEnable();
+                });
+            }
+        }
+
+        detect_install(flag) {
+            const self = this;
+
+            try {
+                const _nvram = httpApi.nvramGet(["ai_app_prog_status", "ai_app_prog_error_code", "ai_app_prog_reason", "ai_app_prog_total_steps", "ai_app_prog_current_step", "ai_app_prog_current_percent", "ai_app_prog_current_image", "ai_app_name"], true);
+                const app_prog_status = _nvram.ai_app_prog_status || "";
+                const app_prog_error_code = _nvram.ai_app_prog_error_code || "0";
+                const app_prog_reason = _nvram.ai_app_prog_reason || "";
+                const app_prog_total_steps = parseInt(_nvram.ai_app_prog_total_steps) || 0;
+                const app_prog_current_step = parseInt(_nvram.ai_app_prog_current_step) || 0;
+                const app_prog_current_percent = parseInt(_nvram.ai_app_prog_current_percent) || 0;
+                const app_prog_current_image = _nvram.ai_app_prog_current_image || "";
+                const ai_app_name = _nvram.ai_app_name || "";
+
+                httpApi.log("check_update", `ai_app_prog_status: ${app_prog_status}, ai_app_prog_error_code: ${app_prog_error_code}, ai_app_prog_reason: ${app_prog_reason}, ai_app_prog_total_steps: ${app_prog_total_steps}, ai_app_prog_current_step: ${app_prog_current_step}, ai_app_prog_current_percent: ${app_prog_current_percent}, ai_app_prog_current_image: ${app_prog_current_image}, ai_app_name: ${ai_app_name}`);
+                let install_hint = `${app_prog_status} (${app_prog_current_step}/${app_prog_total_steps})`;
+
+                if (app_prog_status !== "DONE" && app_prog_status !== "failed" && app_prog_status !== "") {
+                    if (`start_${this.appName}`.includes(ai_app_name)) {
+                        document.querySelectorAll('.app-install-btn').forEach(btn => {
+                            btn.classList.add('disabled');
+                        })
+                        document.querySelectorAll('.btn-main').forEach(btn => {
+                            btn.classList.add('disabled');
+                        })
+                        this.status = 'installing';
+                        this.messageDiv.querySelector('span').innerHTML = install_hint;
+                        this.updateStatus();
+                    }
+                    setTimeout(function () {
+                        self.detect_install("install");
+                    }, 1000);
+                } else if (app_prog_status == "failed" && flag != "init") {
+                    if (`start_${this.appName}`.includes(ai_app_name)) {
+                        this.messageDiv.querySelector('span').innerHTML = `<#Setting_live_ai_failed#>`;
+                        this.messageDiv.querySelector('img').classList.add('d-none');
+                        this.status = 'failed';
+                        this.updateStatus();
+                        this.installBtn.classList.remove('d-none');
+                        document.querySelectorAll('.app-install-btn').forEach(btn => {
+                            btn.classList.remove('disabled');
+                        })
+                        document.querySelectorAll('.btn-main').forEach(btn => {
+                            btn.classList.remove('disabled');
+                        })
+                    }
+                } else if (app_prog_status == "") {
+                    if (`start_${this.appName}`.includes(ai_app_name)) {
+                        this.messageDiv.querySelector('span').innerHTML = "";
+                        this.status = 'not_installed';
+                        this.updateStatus();
+                        document.querySelectorAll('.app-install-btn').forEach(btn => {
+                            btn.classList.remove('disabled');
+                        })
+                        document.querySelectorAll('.btn-main').forEach(btn => {
+                            btn.classList.remove('disabled');
+                        })
+                    }
+                } else if (app_prog_status == "DONE") {
+                    if (flag != "init") {
+                        if (`start_${this.appName}`.includes(ai_app_name)) {
+                            document.querySelectorAll('.app-install-btn').forEach(btn => {
+                                btn.classList.remove('disabled');
+                            })
+                            document.querySelectorAll('.btn-main').forEach(btn => {
+                                btn.classList.remove('disabled');
+                            })
+                            this.messageDiv.querySelector('span').innerHTML = `<#Main_alert_processing#>`;
+                            this.status = "running";
+                            this.updateStatus();
+                        }
+
+                        setTimeout(function () {
+                            let queryPost = {};
+                            queryPost.action_mode = "apply";
+                            queryPost.rc_service = "start_ai_request query";
+                            httpApi.nvramSet(queryPost);
+                        }, 3000);
+                    }
+                }
+            } catch (e) {
+                install_dead++;
+                if (install_dead < 30)
+                    setTimeout(function () {
+                        self.detect_install(flag);
+                    }, 1000);
+                else {
+                    this.messageDiv.querySelector('span').innerHTML = `<#Setting_live_ai_failed#>`;
+                    this.status = "not_installed";
+                    this.updateStatus();
+                }
+            }
+        }
+    }
+
+    const container_list = {
+        dpanel: {
+            name: 'formal-dpanel-asus',
+            displayName: 'DPanel',
+        },
+        portainer: {
+            name: 'formal-portainer-asus',
+            displayName: 'Portainer',
+        },
+        adguard: {
+            name: 'adguard-asus',
+            displayName: 'AdGuard Home',
+        },
+        homeassistant: {
+            name: 'homeassistant-asus',
+            displayName: 'Home Assistant',
+        },
+        frigate: {
+            name: 'formal-frigate-asus',
+            displayName: 'FRIGATE',
+        },
+        'slm-cn-asus': {
+            name: 'slm-cn-asus',
+            displayName: 'slm'
+        }
+    };
+
+    if (!isCnSku) {
+        delete container_list['dpanel'];
+        delete container_list['slm-cn-asus'];
+    }
+
+    window.container_list = container_list;
+
+    const get_ai_docker_date = async () => {
+        return await httpApi.get_ai_docker_container();
+    }
+
+    get_ai_docker_date().then(async data => {
+        const promises = Object.entries(container_list).map(async ([key, config]) => {
+            const container_status = data.find(container => {
+                return container.name === config.name
+            });
+
+            let installed = false;
+            let status = 'not_installed';
+
+            if (container_status) {
+                const statusText = container_status.status.toLowerCase();
+                if (key !== 'portainer') {
+                    status = statusText.startsWith('up') ? 'running' : 'not_installed';
+                } else {
+                    status = statusText.startsWith('up') ? 'running' : 'stopped';
+                }
+                if (status === 'running') {
+                    installed = true;
+                }
+            }
+
+            let enableBtn = undefined;
+            if (key === 'dpanel' || key === 'portainer') {
+                enableBtn = document.getElementById(key === 'dpanel' ? "enable_dpanel_btn" : "enable_portainer_btn");
+            }
+
+            config.container = new AppContainer({
+                name: config.name,
+                appName: key,
+                displayName: config.displayName,
+                status: status,
+                installed: installed,
+                openBtn: document.querySelector(`.app-open-btn[data-app='${key}']`),
+                installBtn: document.querySelector(`.app-install-btn[data-app='${key}']`),
+                enableBtn: enableBtn,
+                messageDiv: document.querySelector(`.message[data-app='${key}']`)
+            });
+
+            config.container.init();
+            if (!installed) {
+                await config.container.detect_install("init");
+            }
+        });
+
+        await Promise.all(promises);
+
+        // Check if any container has installed
+        const hasInstalledContainer = Object.values(container_list).some(config =>
+            config.container && config.container.status !== 'not_installed'
+        );
+
+        if (hasInstalledContainer) {
+            PolicyStatus()
+                .then(data => {
+                    httpApi.log('aiboard_eula_status', JSON.stringify(data));
+                    if (data.AIBOARD_EULA < 1 || data.AIBOARD_EULA_read == 0) {
+                        const policyModal = new PolicyModalComponent({
+                            policy: "AIBOARD_EULA",
+                            modalSize: "modal-lg",
+                            agreeBtnText: "<#I_Understand_And_Continue#>",
+                            disagreeBtnText: "<#Dismiss#>",
+                            showDisagreeBtn: false,
+                            agreeCallback: () => {
+                                let applyObj = {
+                                    AIBOARD_EULA: "1",
+                                };
+                                httpApi.nvramSet(applyObj, function () {
+                                    hideLoading();
+                                });
+                            },
+                            disagreeCallback: () => {
+
+                            }
+                        });
+                        policyModal.show();
+                    }
+                });
+        }
+    });
+
+    // Global variables
+    let dead = 0;
+    let install_dead = 0;
+
+    // Global functions that need to be called from setTimeout strings
+    function detect_firmware(flag) {
+        try {
+            const _nvram = httpApi.nvramGet([
+                "webs_state_ai_update",
+                "webs_state_ai_error",
+                "webs_state_ai_info",
+                "webs_state_ai_REQinfo",
+                "webs_state_ai_flag",
+                "webs_state_ai_upgrade"], true);
+            const {
+                webs_state_ai_update,
+                webs_state_ai_error,
+                webs_state_ai_info,
+                webs_state_ai_REQinfo,
+                webs_state_ai_flag,
+                webs_state_ai_upgrade,
+            } = _nvram;
+
+            httpApi.log("check_update", `webs_state_ai_update: ${webs_state_ai_update}, webs_state_ai_error: ${webs_state_ai_error}, webs_state_ai_info: ${webs_state_ai_info}, webs_state_ai_REQinfo: ${webs_state_ai_REQinfo}, webs_state_ai_flag: ${webs_state_ai_flag}`);
+
+            if (webs_state_ai_update === "0") {
+                setTimeout(() => {
+                    detect_firmware()
+                }, 1000);
+            } else {   // got fw info
+                if (webs_state_ai_error === "1") {    //1:wget fail
+                    document.getElementById('update_scan').style.display = "none";
+                    document.getElementById('update_states').innerHTML = `<#Setting_live_ai_fwchk_failed#>`;
+                } else {
+                    document.getElementById('update_scan').style.display = "none";
+                    document.getElementById('update_states').classList.add("new_fw_info");
+
+                    if (webs_state_ai_flag === "2" || webs_state_ai_flag === "1") {
+                        document.getElementById('update_states').innerHTML = `<#ADSL_FW_item3#> : ` + webs_state_ai_info;
+                        document.getElementById("upgradeBtn").style.display = "";
+                    } else {
+                        document.getElementById('update_states').innerHTML = `<#is_ai_latest#>`;
+                    }
+                }
+            }
+        } catch (e) {
+            dead++;
+            if (dead < 30)
+                setTimeout("detect_firmware();", 1000);
+            else {
+                document.getElementById('update_scan').style.display = "none";
+                document.getElementById('update_states').innerHTML = "<#info_failed#>&nbsp;<#FW_n4#>";
+            }
+        }
+    }
+
+    let initPost = {};
+    initPost.action_mode = "apply";
+    initPost.rc_service = "start_ai_request query";
+    await httpApi.nvramSet(initPost);
+
+
+    // AiBoard Setting Block
+    let rescueReturn_init = httpApi.get_aiboard_upgrade_status();
+    let rescue_status_init = rescueReturn_init.retStatus;     //DOWNLOAD, PROGRESS|RUN, SUCCESS, DONE ; DOWNLOAD, LOAD, VERIFY, SUCCESS, DOCKER_DONE; failed
+    let rescue_err_code_init = rescueReturn_init.retErrCode;
+    if (isCnSku) {
+        document.getElementById("first-block").remove();
+        document.getElementById("first-block-cn").classList.remove('d-none');
+    } else {
+        document.getElementById("first-block-cn").remove();
+        document.getElementById("first-block").classList.remove('d-none');
+        document.getElementById("card_dpanel").parentElement.remove();
+        document.getElementById("card_portainer").parentElement.classList.remove('col-lg-6');
+    }
+
+    const getAiboardInfoData = async () => {
+        const data = await httpApi.nvramGet([
+            "ai_hostname", "webs_state_ai_flag", "webs_state_ai_info",
+        ], true);
+        return {
+            ai_hostname: data.ai_hostname || "",
+            ai_webs_state_flag: data.webs_state_ai_flag || "0",
+            webs_state_ai_info: data.webs_state_ai_info || "",
+        }
+    }
+    getAiboardInfoData().then(nvramData => {    //Update setting info
+        const {
+            ai_hostname,
+            ai_webs_state_flag,
+            webs_state_ai_info,
+        } = nvramData;
+
+        if (ai_hostname !== "") {
+            document.getElementById("ai_hostname").value = ai_hostname;
+        }
+
+        setTimeout(function () {
+            const ai_fw_version_array = httpApi.nvramGet(["ai_sys_fw_version", "ai_buildno", "ai_sys_fw_commit_number", "ai_sys_fw_commit_hash", "ai_sys_sdk_commit_number", "ai_sys_sdk_commit_hash"], true);
+            let ai_fw_version_str = ai_fw_version_array.ai_sys_fw_version + `.` + ai_fw_version_array.ai_buildno + `_` + ai_fw_version_array.ai_sys_fw_commit_number + `-g` + ai_fw_version_array.ai_sys_fw_commit_hash + `_` + ai_fw_version_array.ai_sys_sdk_commit_number + `-g` + ai_fw_version_array.ai_sys_sdk_commit_hash;
+            document.getElementById("currentFwVer").innerText = ai_fw_version_str;
+        }, 500);
+
+        if (ai_webs_state_flag == "2" || ai_webs_state_flag == "1") {
+            document.getElementById("upgradeBtn").style.display = "";
+            document.getElementById("update_states").classList.add("new_fw_info");
+            document.getElementById("update_states").innerText = `<#ADSL_FW_item3#> : ` + webs_state_ai_info;
+        }
+
+        // applyBtn click event
+        const ApplyBtn = document.getElementById("applyBtn");
+        ApplyBtn.addEventListener("click", () => {
+            //valid hostname
+            let alert_str = "";
+            const aiHostname = document.getElementById("ai_hostname");
+            const aiHostname_postfix = document.getElementById("ai_hostname_postfix");
+
+            if (!aiHostname.disabled) {
+                alert_str = validator.ai_host_name(aiHostname);
+                if (alert_str !== "") {
+                    const oldHint = document.getElementById("hint_ai_hostname");
+                    if (oldHint) oldHint.remove();
+
+                    const span = document.createElement("span");
+                    span.id = "hint_ai_hostname";
+                    span.className = "ai-note-hint";
+                    span.textContent = alert_str;
+
+                    aiHostname_postfix.insertAdjacentElement("afterend", span);
+                    aiHostname.focus();
+                }
+            }
+            if (alert_str !== "") {
+                return;
+            }
+
+            let postObject = {};
+            postObject.action_mode = "apply";
+            postObject.rc_service = "start_ai_request apply";
+
+            postObject.ai_portainer_enable = document.getElementById("enable_portainer_btn").classList.contains("active") ? "1" : "0";
+            postObject.ai_hostname = document.getElementById("ai_hostname").value;
+
+            let applyTime = 20;
+            httpApi.nvramSet(postObject, function () {
+                showLoading(applyTime);
+                setTimeout(function () {
+                    location.reload();
+                }, applyTime * 1000);
+            });
+        });
+    });
+
+    //Ajax ai_prog_status to determine whether to display show_progress()
+    //execute it while laoding this page
+    if (ai_fw_path_str.includes("aisom_reset.swu")) { //rescue
+        if (rescue_status_init != "" && rescue_status_init != "failed" && rescue_status_init != "DOCKER_DONE") {
+            setTimeout(function () {
+                let detailRescueLoader = null;
+                detailRescueLoader = new AsusLoaderComponent({
+                    id: 'loader',
+                    type: 'rescueDetail',
+                    seconds: null
+                });
+                top.loader = detailRescueLoader;
+
+                detailRescueLoader.show_progress("rescue");
+            }, 500);
+        }
+    } else if (ai_fw_path_str.includes("aisom.swu")) { //OTA
+        if (rescue_status_init != "" && rescue_status_init != "failed" && rescue_status_init != "DONE") {
+            setTimeout(function () {
+                let detailLoader = null;
+                detailLoader = new AsusLoaderComponent({
+                    id: 'loader',
+                    type: 'detail',
+                    seconds: null
+                });
+                top.loader = detailLoader;
+
+                detailLoader.show_progress("liveupdate");
+            }, 500);
+        }
+    }
+
+    if (aiboard_action === "rescue") {
+        //`aiboard_action` from URL parameter to act something
+        //console.log(`2:`+aiboard_action);
+        applyRescue();
+    } else if (shouldShowInterruptedAiRescueDialog) {
+        setTimeout(() => {
+            showAiRescueInterruptedDialog();
+        }, 500);
+    }
+
+    function reset_portainer() {
+        let postObject = {};
+        postObject.ai_app_name = "reset_portainer";
+        postObject.action_mode = "apply";
+        postObject.rc_service = "start_ai_request app";
+
+        let resetTime = 40;
+        httpApi.nvramSet(postObject, function () {
+            showLoading(resetTime);
+
+            setTimeout(function () {
+                let queryPost = {};
+                queryPost.action_mode = "apply";
+                queryPost.rc_service = "start_ai_request query";
+                httpApi.nvramSet(queryPost);
+            }, (resetTime - 5) * 1000);
+
+            setTimeout(function () {
+                location.reload();
+            }, resetTime * 1000);
+        });
+    }
+
+    function reset_dpanel() {
+        let postObject = {};
+        postObject.ai_app_name = "reset_dpanel";
+        postObject.action_mode = "apply";
+        postObject.rc_service = "start_ai_request app";
+
+        let resetTime = 40;
+        httpApi.nvramSet(postObject, function () {
+            showLoading(resetTime);
+
+            setTimeout(function () {
+                let queryPost = {};
+                queryPost.action_mode = "apply";
+                queryPost.rc_service = "start_ai_request query";
+                httpApi.nvramSet(queryPost);
+            }, (resetTime - 5) * 1000);
+
+            setTimeout(function () {
+                location.reload();
+            }, resetTime * 1000);
+        });
+    }
+
+    // reset_portainer_btn click event
+    document.getElementById("reset_portainer_btn").addEventListener('click', () => reset_portainer());
+    if (isCnSku) {
+        document.getElementById("reset_dpanel_btn").addEventListener('click', () => reset_dpanel());
+    }
+
+
+    // checkBtn click event
+    const checkBtn = document.getElementById("checkBtn");
+    checkBtn.addEventListener("click", applyUpdate);
+
+    function applyUpdate() {
+        document.getElementById("checkBtn").classList.add('d-none');
+        let postObject = {};
+        postObject.action_mode = "apply";
+        postObject.webs_update_trigger = "FWUG";
+        postObject.rc_service = "start_webs_update";
+
+        httpApi.nvramSet(postObject);
+        document.getElementById('upgradeBtn').style.display = "none";
+        document.getElementById('update_states').style.display = "";
+        document.getElementById("update_states").classList.remove('new_fw_info');
+        document.getElementById('update_states').innerHTML = "<#check_proceeding#>";
+        document.getElementById('update_scan').style.display = "";
+
+        setTimeout(() => detect_firmware(), 3000);
+    }
+
+    // upgradeBtn click event
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    upgradeBtn.addEventListener("click", function () {
+        applyDownloadUpgrade();
+    });
+
+    function applyDownloadUpgrade() {
+        let detailLoader = null;
+        detailLoader = new AsusLoaderComponent({
+            id: 'loader',
+            type: 'detail',
+            seconds: null
+        });
+        top.loader = detailLoader;
+
+        const now = new Date();
+        const unixUTC = Math.floor(now.getTime() / 1000);
+        let postObject = {};
+        postObject.ai_rescue_ts = unixUTC;
+        postObject.action_mode = "apply";
+        postObject.rc_service = "start_webs_ai_upgrade";
+        httpApi.nvramSet(postObject, function () {
+            detailLoader.show_progress('liveupdate');
+        });
+    }
+
+    // rescueBtn click event
+    const rescueBtn = document.getElementById("rescueBtn");
+    rescueBtn.addEventListener("click", function () {
+        if (confirm(
+            `<#Setting_rescue_ai_Note0#>
+
+<#Setting_rescue_ai_Note1#>
+    • <#Setting_rescue_ai_Note1_1#>
+    • <#Setting_rescue_ai_Note1_2#>
+    • <#Setting_rescue_ai_Note1_3#>
+
+<#Setting_rescue_ai_Note2#>
+
+<#Setting_rescue_ai_confirm#>
+`
+        )) {
+            applyRescue();
+        }
+    });
+
+    function applyRescue() {
+        let detailRescueLoader = null;
+        detailRescueLoader = new AsusLoaderComponent({
+            id: 'loader',
+            type: 'rescueDetail',
+            seconds: null
+        });
+        top.loader = detailRescueLoader;
+
+        const now = new Date();
+        const unixUTC = Math.floor(now.getTime() / 1000);
+        let postObject = {};
+        postObject.ai_rescue_ts = unixUTC;
+        postObject.action_mode = "apply";
+        postObject.rc_service = "start_webs_ai_rescue";
+        httpApi.nvramSet(postObject, function () {
+            detailRescueLoader.show_progress('rescue');
+        });
+    }
+
+    function showAiRescueInterruptedDialog() {
+        const oldDialog = document.getElementById('aiRescueInterruptedDialog');
+        if (oldDialog) {
+            oldDialog.remove();
+        }
+
+        const element = document.createElement("div");
+        element.id = 'aiRescueInterruptedDialog';
+        element.className = "shadow-bg modal-backdrop";
+        element.setAttribute('role', 'dialog');
+        element.setAttribute('aria-modal', 'true');
+        element.setAttribute('aria-describedby', 'aiRescueInterruptedMessage');
+        element.innerHTML = `
+            <div class="card-float" style="position:absolute;left:50%;top:10%;transform:translateX(-50%);max-width:540px;width:90vw;">
+                <div class="card-body-float">
+                    <div class="d-flex align-items-start gap-2 mb-3">
+                        <div class="fs-4" aria-hidden="true">⚠️</div>
+                        <div class="fw-bold fs-5"><#Setting_rescue_ai_Interrupted#></div>
+                    </div>
+                    <div id="aiRescueInterruptedMessage" class="fs-6 mb-4">
+                        <#Setting_rescue_ai_Interrupted_desc1#>
+                        <#Setting_rescue_ai_Interrupted_desc2#>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="aiRescueInterruptedLater"><#CTL_later#></button>
+                        <button type="button" class="btn btn-primary btn-sm" id="aiRescueInterruptedRetry"><#CTL_restore_again#></button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(element);
+
+        const previousActiveElement = document.activeElement;
+        const laterButton = document.getElementById('aiRescueInterruptedLater');
+        const retryButton = document.getElementById('aiRescueInterruptedRetry');
+        const closeDialog = () => {
+            if (element.parentNode) {
+                element.parentNode.removeChild(element);
+            }
+            if (previousActiveElement) {
+                previousActiveElement.focus();
+            }
+        };
+
+        element.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                if (e.shiftKey) {
+                    if (document.activeElement === retryButton) {
+                        laterButton.focus();
+                    } else {
+                        retryButton.focus();
+                    }
+                } else {
+                    if (document.activeElement === laterButton) {
+                        retryButton.focus();
+                    } else {
+                        laterButton.focus();
+                    }
+                }
+            } else if (e.key === 'Escape') {
+                closeDialog();
+            }
+        });
+
+        laterButton.onclick = () => {
+            closeDialog();
+        };
+
+        retryButton.onclick = () => {
+            closeDialog();
+            applyRescue();
+        };
+
+        retryButton.focus();
+    }
+
+    // rebootBtn click event
+    const rebootBtn = document.getElementById("rebootBtn");
+    rebootBtn.addEventListener("click", function () {
+        if (confirm(`<#Main_content_ai_reboot#>`)) {
+            applyReboot();
+        }
+    });
+    let rebootTime = 60;
+
+    function applyReboot() {
+        let postObject = {};
+        postObject.action_mode = "apply";
+        postObject.rc_service = "start_ai_reboot";
+        httpApi.nvramSet(postObject, function () {
+            showLoading(rebootTime);
+            setTimeout(function () {
+                location.reload();
+            }, rebootTime * 1000);
+        });
+    }
+
+    // Router assistant input
+    const assistantInput = document.getElementById('router-assistant-input');
+
+    // AI tip hover typing animation
+    const exampleInput = document.querySelector('.ai-example-input input');
+    const exampleResult = document.querySelector('.ai-example-result');
+    const exampleQuestion = document.getElementById('ai-example-question');
+    const exampleAnswer = document.getElementById('ai-example-answer');
+    let typingInterval = null;
+    let currentTipText = '';
+
+    const qaDatas = [];
+    if (isCnSku) {
+        const qaDatasTemp = [
+            {
+                question: `ROG 八爪鱼 7 AI (GT-BE96 AI) 路由器华硕旗舰 WiFi 7 AI 游戏路由器的主要硬件和软件特性有哪些？`,
+                answer: `ROG 八爪鱼 7 AI (GT-BE96 AI) 配备四核 2.6GHz CPU，四核 Synaptics SL1680 CPU，7.9 TOPs NPU，4GB DDR4 内存，32GB eMMC 闪存；支持三频 WiFi 7，最高速率 19Gbps，支持多 VLAN，内嵌 Docker，AI 加速，适合高性能、智能家居和游戏场景。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `ROG 八爪鱼 7 AI (GT-BE96 AI) 路由器的内存和存储规格是什么？`,
+                answer: `ROG 八爪鱼 7 AI (GT-BE96 AI) 配备四核 2.6GHz CPU，四核 Synaptics SL1680 CPU，7.9 TOPs NPU，4GB DDR4 内存，32GB eMMC 闪存；支持三频 WiFi 7，最高速率 19Gbps，支持多 VLAN，内嵌 Docker，AI 加速，适合高性能、智能家居和游戏场景。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `路由器助手可以做什么？`,
+                answer: `我可以提供路由器系统状态简报，快速回答一些技术问题，并帮助执行部分操作。`
+            },
+            {
+                question: `什么是 Adaptive QoE？AI 流量分析和动态带宽分配如何提升网络性能？`,
+                answer: `Adaptive QoE 通过 AI 流量分析识别和分类游戏、视频、远程办公流量，动态分配带宽，优先关键任务，降低延迟和丢包，自动调整优化策略，适合高流量家庭、游戏玩家和远程办公场景。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `路由器中的 WiFi Insight 智能信道切换功能有什么好处？`,
+                answer: `WiFi Insight 智能信道切换会持续监控并记录所有频段的信道变化，分析干扰源、设备连接和网络质量，主动推荐最佳信道设置，避免拥堵和干扰，提升多设备、智能家居和高流量场景下的 WiFi 稳定性和速度。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `ROG 八爪鱼 7 AI (GT-BE96 AI) 路由器有哪些节能硬件和软件特性？`,
+                answer: `ROG 八爪鱼 7 AI (GT-BE96 AI) 采用高效电源管理芯片、低功耗元件和智能散热，支持智能无线功率调节、定时 WiFi、LED(灯)、USB 操作，AI 驱动动态节能，适合长期智能家居和多设备场景。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `AiMesh 是什么？`,
+                answer: `AiMesh 是 ASUS 路由器的 Mesh 组网功能，可用多台 ASUS 路由器扩展 WiFi 覆盖。至少需两台兼容路由器，主路由器先联网，副路由器放在需要扩展的位置，按 AiMesh 按钮自动搜索主路由，按提示完成设置。AiMesh 支持无缝漫游和更优性能。`
+            },
+            {
+                question: `ROG 八爪鱼 7 AI (GT-BE96 AI) 路由器的以太网端口和配置是什么？`,
+                answer: `ROG 八爪鱼 路由器配备 1 个 10G WAN/LAN 口，1 个 10G 游戏 LAN 口，1 个 2.5G WAN/LAN 口，3 个 2.5G LAN 口，1 个 1G LAN 口。详情请参考：[ROG 八爪鱼 7 AI (GT-BE96 AI) 官方介绍](https://rog.asus.com/networking/rog-rapture-ROG 八爪鱼 7 AI (GT-BE96 AI)/)。`
+            },
+            {
+                question: `如何通过 Web GUI 设置 IoT 网络？`,
+                answer: `进入路由器 Web 界面或 ASUS Router App，进入 [Network]，点击 IoT 网络，填写相关设置，点击应用完成。`
+            },
+            {
+                question: `如何提升华硕路由器连接，减少玩网络游戏时的延迟？`,
+                answer: `请开启Adaptive QoE（游戏模式）以优先处理游戏流量，建议设备使用有线连接而非WiFi。如果仍需使用WiFi，建议选择5GHz或6G(注意：中国大陆尚未开放 WiFi 6GHz），并将路由器放在开阔位置以减少干扰。`
+            },
+        ]
+        qaDatas.push(...qaDatasTemp);
+    } else {
+        const qaDatasTemp = [
+            {
+                question: `What can 'Router assistant' do?`,
+                answer: `I can provide a brief router system status report, quick answers for some technical questions and helps to do some actions.`
+            },
+            {
+                question: `How do you set the ASUS router to wireless access point mode using the ASUS router app?`,
+                answer: `Log in to the ASUS router app, go to Settings > System Settings > Operation Mode, select Access Point(AP) Mode, tap Apply, and follow the app instructions to complete the setup.`
+            },
+            {
+                question: `How can I optimize my ASUS router connection to reduce lag when playing online games?`,
+                answer: `Enable Adaptive QoE [game mode] to prioritize gaming traffic, connect your device via wired Ethernet instead of WiFi, if you still want to use WiFi, try to use 5GHz or 6GHz, and place router closer to your devices.`
+            },
+            {
+                question: `Can I assign a preferred Uplink AP in an AiMesh system?`,
+                answer: `Connect to the router via wired or WiFi and access the Web GUI using the router LAN IP or [ASUSWRT](http://www.asusrouter.com), log in with your credentials, go to AiMesh > Topology > Management > Uplink AP.`
+            },
+            {
+                question: `What is the function and benefit of WiFi Insight smart channel switching in routers?`,
+                answer: `WiFi Insight smart channel switching continuously monitors and records channel changes across all router bands, analyzes interference sources, device connections, and network quality...`
+            },
+            {
+                question: `How to setup AiMesh system (Web GUI)?`,
+                answer: `In app, Click Add button on the top-right corner and follow the instructions in app. On web GUI, navigate to AiMesh and click add AiMesh node.`
+            },
+            {
+                question: `How many devices are currently connected to my network?`,
+                answer: `Current number of connected devices: 10 (example)`
+            },
+            {
+                question: `What steps can I take to improve slow WiFi speed on my ASUS router?`,
+                answer: `Restart your router, ensure the router is placed in an open area, reduce interference from other electronic devices, disconnect unused devices, switch to a less congested WiFi channel.`
+            },
+            {
+                question: `Can I use VPN on my router to access streaming services?`,
+                answer: `You can set up a VPN client (VPN Fusion) on your ASUS router to route all devices or selected devices through the VPN and potentially access region-restricted streaming services.`
+            },
+            {
+                question: `Will router assistants record my personal data?`,
+                answer: `No, it does not record personal data.`
+            }
+        ]
+        qaDatas.push(...qaDatasTemp);
+    }
+
+    const aiTipsContainer = document.getElementById('ai-tips');
+
+    // Randomly select 3 questions
+    const shuffled = [...qaDatas].sort(() => Math.random() - 0.5);
+    const selectedQuestions = shuffled.slice(0, 3);
+
+    selectedQuestions.forEach(qa => {
+        const tip = document.createElement('div');
+        tip.className = 'ai-tip';
+        tip.textContent = qa.question;
+        aiTipsContainer.appendChild(tip);
+    });
+
+    function typeText(text, callback) {
+        let index = 0;
+        exampleInput.value = '';
+
+        clearInterval(typingInterval);
+
+        typingInterval = setInterval(() => {
+            if (index < text.length) {
+                exampleInput.value += text[index];
+                index++;
+            } else {
+                clearInterval(typingInterval);
+                if (callback) callback();
+            }
+        }, 20);
+    }
+
+    function showAnswer(question) {
+        const qaItem = qaDatas.find(qa => qa.question === question);
+        const answer = qaItem ? qaItem.answer : "No answer available for this question.";
+        exampleQuestion.textContent = question;
+        exampleAnswer.textContent = answer;
+        exampleResult.style.display = 'flex';
+    }
+
+    function hideAnswer() {
+        exampleResult.style.display = 'none';
+        exampleQuestion.textContent = '';
+        exampleAnswer.textContent = '';
+    }
+
+    // Get all dynamically created tips
+    const aiTips = document.querySelectorAll('.ai-tip');
+    aiTips.forEach(tip => {
+        tip.addEventListener('mouseenter', () => {
+            const tipText = tip.textContent.trim();
+            if (currentTipText !== tipText) {
+                hideAnswer(); // Hide previous answer first
+                clearInterval(typingInterval); // Stop any ongoing typing
+                exampleInput.value = ''; // Clear text immediately
+                currentTipText = tipText;
+                typeText(tipText, () => {
+                    // Show answer after typing is complete
+                    setTimeout(() => {
+                        showAnswer(tipText);
+                    }, 500);
+                });
+            }
+        });
+
+        // Click event to submit question to router assistant
+        tip.addEventListener('click', () => {
+            const question = tip.textContent.trim();
+            if (assistantInput) {
+                assistantInput.value = question;
+                assistantInput.focus();
+                assistantInput.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+            }
+        });
+    });
+
+    // Clear on mouse leave from all tips
+    if (aiTipsContainer) {
+        aiTipsContainer.addEventListener('mouseleave', () => {
+            clearInterval(typingInterval);
+            exampleInput.value = '';
+            currentTipText = '';
+            hideAnswer();
+        });
+    }
+
+    // Mouse drag scroll functionality
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    aiTipsContainer.addEventListener('mousedown', (e) => {
+        isDown = true;
+        aiTipsContainer.style.cursor = 'grabbing';
+        startX = e.pageX - aiTipsContainer.offsetLeft;
+        scrollLeft = aiTipsContainer.scrollLeft;
+    });
+
+    aiTipsContainer.addEventListener('mouseleave', () => {
+        isDown = false;
+        aiTipsContainer.style.cursor = 'grab';
+    });
+
+    aiTipsContainer.addEventListener('mouseup', () => {
+        isDown = false;
+        aiTipsContainer.style.cursor = 'grab';
+    });
+
+    aiTipsContainer.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - aiTipsContainer.offsetLeft;
+        const walk = (x - startX) * 2;
+        aiTipsContainer.scrollLeft = scrollLeft - walk;
+    });
+
+    // Mouse wheel horizontal scroll
+    aiTipsContainer.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        aiTipsContainer.scrollLeft += e.deltaY;
+    });
+
+
+    // aiProtection
+    const ark_adblock_init = await httpApi.nvramGet(["ark_adblock_enable"], true).ark_adblock_enable;
+    const ark_adblock_switch = document.querySelector('#ark_adblock_switch');
+    if (typeof ark_adblock_switch !== 'undefined' && ark_adblock_switch !== null) {
+
+        if (ark_adblock_init == "1") {
+            ark_adblock_switch.classList.add("active");
+        } else {
+            ark_adblock_switch.classList.remove("active");
+        }
+        ark_adblock_switch.addEventListener('click', () => {
+            ark_adblock_switch.classList.toggle("active");
+            const active = ark_adblock_switch.classList.contains("active");
+            const value = active ? "1" : "0";
+            showLoading();
+            httpApi.nvramSet({
+                "ark_adblock_enable": value,
+                "wrs_protect_enable": "1",
+                "action_mode": "apply",
+                "rc_service": "restart_ark",
+            }, () => {
+                hideLoading();
+            })
+        });
+    }
+
+</script>
+</body>
+</html>

@@ -112,7 +112,7 @@
 <script language="JavaScript" type="text/javascript" src="/switcherplugin/jquery.iphone-switch.js"></script>
 <script language="JavaScript" type="text/javascript" src="/form.js"></script>
 <script language="JavaScript" type="text/javascript" src="/js/httpApi.js"></script>
-<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js?v=5"></script>
 <!-- script language="JavaScript" type="text/javascript" src="/ajax/get_rbk_info.asp"></script -->
 <script>
 $(function () {
@@ -143,7 +143,34 @@ var faq_href2 = "https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Fa
 var dpi_engine_status = <%bwdpi_engine_status();%>;
 var sig_ver = '<% nvram_get("bwdpi_sig_ver"); %>';
 var sig_ver_ori = '<% nvram_get("bwdpi_sig_ver"); %>';
+var sig_ver_str = "";
+if(sig_ver_ori == ""){
+	sig_ver_str = "1.008";
+}
+else{
+	sig_ver_str = sig_ver_ori;
+}
+if(isSupport("gtbooster")){
+	var check_ark_setting = '<%check_ark_setting();%>';
+	var ark_state_update = '<% nvram_get("ark_state_update"); %>';
+	var ark_state_upgrade = '<% nvram_get("ark_state_upgrade"); %>';
+	var ark_state_flag = '<% nvram_get("ark_state_flag"); %>';
+	var ark_sig_state = '<% nvram_get("ark_sig_state"); %>';
+	var ark_sig_unzip = '<% nvram_get("ark_sig_unzip"); %>';
+	var ark_sig_ver_tmp = '<% nvram_get("ark_sig_ver"); %>';
+	var ark_sig_ver = ark_sig_ver_tmp.split("_").slice(0, 2).join("_");
+	var ark_sig_ver_tmp_ori = '<% nvram_get("ark_sig_ver"); %>';
+	var ark_sig_ver_ori = ark_sig_ver_tmp_ori.split("_").slice(0, 2).join("_");
+	var ark_sig_ver_str="";
+	if(ark_sig_ver_ori == ""){
+		ark_sig_ver_str = "GS_42512010L";
+	}
+	else{
+		ark_sig_ver_str = ark_sig_ver_ori;
+	}
+}
 var sig_update_t = '<% nvram_get("sig_update_t"); %>';
+var sig_type = '<% nvram_get("sig_type"); %>';
 if(cfg_sync_support){
 	var cfg_check = '<% nvram_get("cfg_check"); %>';
 	var cfg_upgrade = '<% nvram_get("cfg_upgrade"); %>';
@@ -367,7 +394,7 @@ function initial(){
 	if(amesh_support && (isSwMode("rt") || isSwMode("ap")) && ameshRouter_support) {
 		
 		var have_node = false;
-		var get_cfg_clientlist = httpApi.hookGet("get_cfg_clientlist", true);		
+		var get_cfg_clientlist = httpApi.hookGet("get_cfg_clientlist", true);
 		$("#fw_version_tr").empty();
 		var html = "";
 		html += "<tr id='update_div' style='display:none;'>";
@@ -536,21 +563,41 @@ function initial(){
 
 	}
 
+	//display signature info
+	var sigver_display_bwdpi_flag = false;
+	var sigver_display_ark_flag = false;
+	var sigver_display_str = "";
 	if(bwdpi_support){
-		if(dpi_engine_status.DpiEngine == 1)
-			document.getElementById("sig_ver_field").style.display="";
-		else
-			document.getElementById("sig_ver_field").style.display="none";
-			
-		if(dpi_engine_status.bwdpi_sig_ver == "")
-			document.getElementById("sig_ver_word").innerHTML = "1.008";
-		else
-			document.getElementById("sig_ver_word").innerHTML = dpi_engine_status.bwdpi_sig_ver;
+		sigver_display_bwdpi_flag = (dpi_engine_status.DpiEngine == 1)? true:false;
+	}
+	if(isSupport("gtbooster")){
+		if(check_ark_setting == '1' && ark_sig_ver_str.length > 0){
+			sigver_display_ark_flag = true;
+		}
+	}
 
-		if(dpi_engine_status.sig_update_t == "" || dpi_engine_status.sig_update_t == "0")
+	if(sigver_display_bwdpi_flag && sigver_display_ark_flag){
+		sigver_display_str = sig_ver_str+" / "+ark_sig_ver_str;
+	}
+	else if(sigver_display_bwdpi_flag){
+		sigver_display_str = sig_ver_str;
+	}
+	else if(sigver_display_ark_flag){
+		sigver_display_str = ark_sig_ver_str;
+	}
+
+	if((bwdpi_support && dpi_engine_status.DpiEngine == 1) || (isSupport("gtbooster") && check_ark_setting == '1')){
+		document.getElementById("sig_ver_word").innerHTML = sigver_display_str;
+		document.getElementById("sig_ver_field").style.display="";
+
+		if(sig_update_t == "" || sig_update_t == "0" || (sigver_display_ark_flag && ark_sig_ver_str == "GS_42512010L"))
 			document.getElementById("sig_update_date").innerHTML = "";
 		else
-			document.getElementById("sig_update_date").innerHTML = "&nbsp;&nbsp;"+transferTimeFormat(dpi_engine_status.sig_update_t*1000);
+			document.getElementById("sig_update_date").innerHTML = "&nbsp;&nbsp;"+transferTimeFormat(sig_update_t*1000);
+
+	}
+	else{
+		document.getElementById("sig_ver_field").style.display="none";
 	}
 
 	if(cfg_sync_support){
@@ -825,7 +872,7 @@ function cfgsync_firmware_upgrade(){
 function detect_update(){
 	var download_info = 0;
 	if(sw_mode != "1" || (link_status == "2" && link_auxstatus == "0") || (link_status == "2" && link_auxstatus == "2")){
-		
+
 		download_info++;
 	}
 	else if(dualwan_enabled &&
@@ -833,7 +880,7 @@ function detect_update(){
 				((secondary_link_status == "2" && secondary_link_auxstatus == "0") || (secondary_link_status == "2" && secondary_link_auxstatus == "2"))){
 
 		download_info++;
-	}		
+	}
 	else{
 		document.getElementById('update_scan').style.display="none";
 		document.getElementById('update_states').style.display="";
@@ -903,7 +950,7 @@ function isDownloading(){
 
     		},
     		success: function(){
-				 
+
 				if(cfg_sync_support){
 
 					if(cfg_check == "7") {
@@ -1084,6 +1131,12 @@ function submitForm(){
 function sig_version_check(){
 	document.getElementById("sig_check").disabled = true;
 	$("#sig_status").show();
+	if(dpi_engine_status.DpiEngine == 1 && isSupport("gtbooster") && check_ark_setting == '1'){
+		document.sig_update.action_script.value = "start_sig_check;start_ark_sig_check";
+	}
+	else if(isSupport("gtbooster") && check_ark_setting == '1'){
+		document.sig_update.action_script.value = "start_ark_sig_check";
+	}
 	document.sig_update.submit();
 	$("#sig_status").html("<#sig_checking#>");
 	document.getElementById("sig_update_scan").style.display = "";
@@ -1091,7 +1144,46 @@ function sig_version_check(){
 }
 
 var sdead=0;
-var sig_chk_count=60;
+var sig_chk_count=(sig_type=="HNS")? 150:60;
+var skip_sig_no_need_upgrade=3;
+
+function getArkSigStateValue(){
+	var state = parseInt(ark_sig_state, 10);
+	return isNaN(state) ? 0 : state;
+}
+
+function arkSigUpdateFailed(){
+	return (parseInt(sig_state_error, 10) !== 0 || getArkSigStateValue() === 6);
+}
+
+function arkSigUpdateCompleted(){
+	var state = getArkSigStateValue();
+	return (state === 5 || (state === 0 && ark_sig_ver !== ark_sig_ver_ori));
+}
+
+function arkSigUpToDate(){
+	return (getArkSigStateValue() === 0 && ark_sig_ver === ark_sig_ver_ori && parseInt(ark_state_update, 10) === 1 && parseInt(ark_state_flag, 10) === 0);
+}
+
+function updateSigVersionWord(){
+	if(sig_ver == ""){
+		sig_ver = sig_ver_str;
+	}
+
+	if(isSupport("gtbooster") && check_ark_setting == '1'){
+		if(bwdpi_support && dpi_engine_status.DpiEngine == 1){
+			$("#sig_ver_word").html(sig_ver+" / "+ark_sig_ver);
+		}
+		else{
+			$("#sig_ver_word").html(ark_sig_ver);
+		}
+	}
+	else{
+		$("#sig_ver_word").html(sig_ver);
+	}
+	$("#sig_update_date").hide();
+}
+
 function sig_check_status(){
 	$.ajax({
     	url: '/detect_firmware.asp',
@@ -1109,32 +1201,97 @@ function sig_check_status(){
     	success: function(){
 			--sig_chk_count;
 			$("#sig_status").show();
-			if(sig_state_flag == 0 && sig_state_error == 0 && sig_state_update == 1){		// no need upgrade
-				$("#sig_status").html("<#sig_up2date#>");
-				document.getElementById("sig_update_scan").style.display = "none";
-				document.getElementById("sig_check").disabled = false;
+			if((sig_state_flag == 0 || sig_state_flag == "") && (sig_state_update == 1 || sig_state_update == "") && skip_sig_no_need_upgrade > 0 ){ // dpi sig no need upgrade
+				if(isSupport("gtbooster") && check_ark_setting == '1'){
+					if(arkSigUpdateFailed()){		// update error
+						$("#sig_status").html("<#sig_failed#>");
+						document.getElementById("sig_update_scan").style.display = "none";
+						document.getElementById("sig_check").disabled = false;
+					}
+					else if(arkSigUpToDate()){		// ark no need upgrade
+						$("#sig_status").html("<#sig_up2date#>");
+						document.getElementById("sig_update_scan").style.display = "none";
+						document.getElementById("sig_check").disabled = false;
+					}
+					else if(arkSigUpdateCompleted()){
+						document.getElementById("sig_update_scan").style.display = "none";
+						document.getElementById("sig_check").disabled = false;
+						$("#sig_status").html("<#sig_completed#>");
+						updateSigVersionWord();
+					}
+					else{
+						--skip_sig_no_need_upgrade;
+						$("#sig_status").html("<#sig_updating#>");
+						setTimeout("sig_check_status();", 1000);
+					}
+				}
+				else{
+					if(sig_state_error != 0){		// update error
+						$("#sig_status").html("<#sig_failed#>");
+						document.getElementById("sig_update_scan").style.display = "none";
+						document.getElementById("sig_check").disabled = false;
+					}
+					else{
+						$("#sig_status").html("<#sig_up2date#>");
+						document.getElementById("sig_update_scan").style.display = "none";
+						document.getElementById("sig_check").disabled = false;
+					}
+				}
 			}
-			else{
+			else{// dpi sig need upgrade
+
 				if(sig_state_error != 0){		// update error
 					$("#sig_status").html("<#sig_failed#>");
 					document.getElementById("sig_update_scan").style.display = "none";
 					document.getElementById("sig_check").disabled = false;
 				}
 				else{
-					if(sig_state_flag == 1 && sig_state_update == 0 && sig_state_upgrade == 1){		//update complete
-						update_sig_ver();
-					}
-					else{		//updating
+					//updating
 						if(sig_chk_count < 1){
 							$("#sig_status").hide();
 							document.getElementById("sig_update_scan").style.display = "none";
 							document.getElementById("sig_check").disabled = false;
 						}
 						else{
-							$("#sig_status").html("<#sig_updating#>");
-							setTimeout("sig_check_status();", 1000);
+
+							if(isSupport("gtbooster") && check_ark_setting == '1'){
+								if(arkSigUpdateFailed()){		// update error
+									$("#sig_status").html("<#sig_failed#>");
+									document.getElementById("sig_update_scan").style.display = "none";
+									document.getElementById("sig_check").disabled = false;
+								}
+								else if(arkSigUpdateCompleted() || arkSigUpToDate()){
+									//if(sigver_display_bwdpi_flag && (sig_ver != sig_ver_ori) && sig_state_upgrade == 1){}
+									document.getElementById("sig_update_scan").style.display = "none";
+									document.getElementById("sig_check").disabled = false;
+									$("#sig_status").html("<#sig_completed#>");
+									updateSigVersionWord();
+								}
+								else{
+									$("#sig_status").html("<#sig_updating#>");
+									setTimeout("sig_check_status();", 1000);
+								}
+							}
+							else{
+								if(sig_state_error != 0){		// update error
+									$("#sig_status").html("<#sig_failed#>");
+									document.getElementById("sig_update_scan").style.display = "none";
+									document.getElementById("sig_check").disabled = false;
+								}
+								else if((sig_ver != sig_ver_ori) && sig_state_upgrade == 1){
+									document.getElementById("sig_update_scan").style.display = "none";
+									document.getElementById("sig_check").disabled = false;
+									$("#sig_status").html("<#sig_completed#>");
+									updateSigVersionWord();
+								}
+								else{
+									--skip_sig_no_need_upgrade;
+									$("#sig_status").html("<#sig_updating#>");
+									setTimeout("sig_check_status();", 1000);
+								}
+							}
 						}
-					}
+
 				}
 			}
   		}
@@ -1951,36 +2108,36 @@ function toggle_fw_check(state) {
 				<td>
 					<div align="center" class="left" style="width:75px; float:left; cursor:pointer;" id="switch_webs_update_enable"></div>
 					<script type="text/javascript">
-					$('#switch_webs_update_enable').iphoneSwitch('<% nvram_get("webs_update_enable"); %>',
-                            function () {
-								const policyStatus = PolicyStatus()
-										.then(data => {
-											if (data.PP == 0 || data.PP_time == "") {
-												const policyModal = new PolicyModalComponent({
-													policy: "PP",
-													policyStatus: data,
-													agreeCallback: () => {
-														hide_upgrade_opt(1);
-														save_update_enable('on');
-													},
-													knowRiskCallback: () => {
-														alert(`<#ASUS_POLICY_Function_Confirm#>`);
-														location.reload();
-													}
-												});
-												policyModal.show();
-												return false;
-											} else {
-												hide_upgrade_opt(1);
-												save_update_enable('on');
-											}
-										});
-							},
-							function () {
-								hide_upgrade_opt(0);
-                                save_update_enable('off');
-                            }
-                    );
+						$('#switch_webs_update_enable').iphoneSwitch('<% nvram_get("webs_update_enable"); %>',
+								function () {
+									PolicyStatus()
+                                        .then(data => {
+                                            if (data.PP < 1) {
+                                                const policyModal = new PolicyModalComponent({
+                                                    policy: "PP",
+                                                    policyStatus: data,
+                                                    agreeCallback: () => {
+                                                        hide_upgrade_opt(1);
+                                                        save_update_enable('on');
+                                                    },
+                                                    knowRiskCallback: () => {
+                                                        alert(`<#ASUS_POLICY_Function_Confirm#>`);
+                                                        location.reload();
+                                                    }
+                                                });
+                                                policyModal.show();
+                                                return false;
+                                            } else {
+                                                hide_upgrade_opt(1);
+                                                save_update_enable('on');
+                                            }
+                                        });
+								},
+								function () {
+									hide_upgrade_opt(0);
+									save_update_enable('off');
+								}
+						);
 					</script>
 				</td>	
 			</tr>
@@ -2012,35 +2169,35 @@ function toggle_fw_check(state) {
 				<td>
 					<div align="center" class="left" style="width:75px; float:left; cursor:pointer;" id="switch_security_update_enable"></div>
 					<script type="text/javascript">
-					$('#switch_security_update_enable').iphoneSwitch(httpApi.securityUpdate.get(),
-						function(){
-                            //on
-							const policyStatus = PolicyStatus()
-									.then(data => {
-										if (data.PP == 0 || data.PP_time == "") {
-											const policyModal = new PolicyModalComponent({
-												policy: "PP",
-												policyStatus: data,
-												agreeCallback: () => {
-													httpApi.securityUpdate.set(1);
-												},
-												knowRiskCallback: () => {
-													alert(`<#ASUS_POLICY_Function_Confirm#>`);
-													location.reload();
-												}
-											});
-											policyModal.show();
-											return false;
-										} else {
-											httpApi.securityUpdate.set(1);
-										}
-									});
-						},
-						function(){
-							//off
-							httpApi.securityUpdate.set(0);
-						}
-					);
+						$('#switch_security_update_enable').iphoneSwitch(httpApi.securityUpdate.get(),
+								function () {
+									//on
+									PolicyStatus()
+                                        .then(data => {
+                                            if (data.PP < 1) {
+                                                const policyModal = new PolicyModalComponent({
+                                                    policy: "PP",
+                                                    policyStatus: data,
+                                                    agreeCallback: () => {
+                                                        httpApi.securityUpdate.set(1);
+                                                    },
+                                                    knowRiskCallback: () => {
+                                                        alert(`<#ASUS_POLICY_Function_Confirm#>`);
+                                                        location.reload();
+                                                    }
+                                                });
+                                                policyModal.show();
+                                                return false;
+                                            } else {
+                                                httpApi.securityUpdate.set(1);
+                                            }
+                                        });
+								},
+								function () {
+									//off
+									httpApi.securityUpdate.set(0);
+								}
+						);
 					</script>
 				</td>	
 			</tr>
@@ -2127,9 +2284,9 @@ function toggle_fw_check(state) {
 		<div class="aimesh_manual_fw_update_hint" style="display:none;">
 			<#FW_note#> <#FW_note_AiMesh#>
 		</div>
-		
+
 </form>
-		
+
 <form method="post" name="firmware_form" action="/start_apply.htm" target="hidden_frame">
 <input type="hidden" name="productid" value="<% nvram_get("productid"); %>">
 <input type="hidden" name="current_page" value="Advanced_FirmwareUpgrade_Content.asp">
@@ -2145,7 +2302,7 @@ function toggle_fw_check(state) {
 <input type="hidden" name="webs_update_time" value="<% nvram_get("webs_update_time"); %>">
 <input type="hidden" name="webs_update_beta" value="<% nvram_get("webs_update_beta"); %>">
 <input type="hidden" name="webs_update_ts" value="<% nvram_get("webs_update_ts"); %>">
-</form>		
+</form>
 			  </td>
               </tr>
             </tbody>

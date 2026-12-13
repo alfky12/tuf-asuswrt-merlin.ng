@@ -148,6 +148,8 @@ function initial(){
 		document.form.fb_comment.value = decodeURIComponent('<% nvram_char_to_ascii("", "fb_comment"); %>');
 	}
 
+    $("#eula_content").html(`<#ASUS_Feedback_Check#>`.replace(/\[aa\](.*?)\[\/aa\]/g, `<span class="link" onclick="showFeedbackNotice()" style="text-decoration: underline;cursor: pointer;">$1</span>`));
+
 	var policy_href = "https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Policy&lang="+ui_lang+"&kw=&num=";
 	$("#eula_content").find($("a")).attr({"href": policy_href});
 	var call_href = "https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Call&lang="+ui_lang+"&kw=&num=";
@@ -1389,9 +1391,10 @@ function detect_fb_state(){
 
 <tr>
 	<td colspan="2">
-		<div>
+		<div style="display: flex; align-items: center;">
+			<div id="feedback-eula-container" style="display: flex; flex-direction: row; padding: 16px;">
 			<div style="float: left;"><input type="checkbox" name="eula_checkbox"/></div>
-			<div id="eula_content" style="margin-left: 20px;"><#feedback_eula#></div>
+			<div id="eula_content" style="margin-left: 20px;"></div>
 		</div>
 		<input id="apply_button" class="button_gen" style="margin-left: 305px; margin-top:5px;" name="btn_send" onclick="applyRule()" type="button" value="<#btn_send#>"/>
 		<div  id="loadingIcon" style="display:none;"><div class="loadingIcon" style="float: left; margin-left: 305px; margin-top:5px;"></div><div style="float: left; margin-left: 15px; margin-top:10px;"><span class="hint-color"><#Main_alert_processing#>...</span></div></div>

@@ -154,6 +154,25 @@ function encodeSafeString(input){
     return input;
 }
 
+//- Real HTML-entity escaping, for values that are concatenated into an HTML
+//- string (as text content or inside an attribute) before being handed to
+//- an innerHTML-equivalent sink ($(string), .html(), .append(string),
+//- document.write). Unlike encodeSafeString()/sanitizeInput() above (which
+//- only strip/blacklist specific substrings like "<script"), this escapes
+//- every character that has special meaning in HTML, so it can't be
+//- bypassed by a payload that simply avoids those particular substrings
+//- (e.g. "<img onerror=...>", or breaking out of a "..." attribute with a
+//- bare '"'). Safe to use for both text-node and attribute-value contexts.
+function escapeHtml(input){
+    if (input === null || typeof input === 'undefined') return '';
+    return String(input)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function sanitizeInput(input) {
     //- Remove or replace common XSS attack characters
 	// < and >

@@ -18,7 +18,7 @@
 <script type="text/javascript" src="/switcherplugin/jquery.iphone-switch.js"></script>
 <script type="text/javascript" src="/form.js"></script>
 <script type="text/javascript" src="/js/httpApi.js"></script>
-<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js?v=5"></script>
 <style>
 *{
   box-sizing: content-box;
@@ -122,7 +122,7 @@ var safe_count = 0;
 function initial(){
 	show_menu();
 	var faq_href = "https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Faq&lang="+ui_lang+"&kw=&num=139";
-	$("#faq").attr("href", faq_href);	
+	$("#faq").attr("href", faq_href);
 
 	if(document.form.wrs_protect_enable.value == '1'){
 		shadeHandle('1');
@@ -520,16 +520,22 @@ function check_WPS(){
 function check_upnp(){
 	var wan0_upnp_enable = document.form.wan0_upnp_enable.value;
 	var wan1_upnp_enable = document.form.wan1_upnp_enable.value;
+	
+	/**
+	 * If the WAN type is "usb" or "modem", UPnP is not supported. So skip the check and return "YES" directly
+	*/
+	const wans_dualwan_array = '<% nvram_get("wans_dualwan"); %>'.split(" ");
+	const is_wan0_safe = (wans_dualwan_array[0] === 'usb' || wans_dualwan_array[0] === 'modem' || wan0_upnp_enable === "0");
+	const is_wan1_safe = (wans_dualwan_array[1] === 'usb' || wans_dualwan_array[1] === 'modem' || wan1_upnp_enable === "0");
 
 	if(dualwan_enabled){
-		if(wan0_upnp_enable == 0 && wan1_upnp_enable == 0){
+		if(is_wan0_safe && is_wan1_safe){
 			safe_count++;
 			document.getElementById('upnp_service').innerHTML = "<#checkbox_Yes#>";
 			document.getElementById('upnp_service').className = "status_yes";
-		}
+		}		
 		else{
 			risk_count++;
-
 			document.getElementById('upnp_service').onclick = function(){
 				function change_wan_unit(unit){
 					FormActions("apply.cgi", "change_wan_unit", "", "");
@@ -540,7 +546,7 @@ function check_upnp(){
 					document.form.submit();
 				}
 
-				if(wan0_upnp_enable == "1")
+				if(!is_wan0_safe)
 					change_wan_unit(0);
 				else
 					change_wan_unit(1);
@@ -553,7 +559,7 @@ function check_upnp(){
 		}
 	}
 	else{
-		if(wan0_upnp_enable == 0){
+		if(is_wan0_safe){
 			safe_count++;
 			document.getElementById('upnp_service').innerHTML = "<#checkbox_Yes#>";
 			document.getElementById('upnp_service').className = "status_yes";
@@ -565,7 +571,6 @@ function check_upnp(){
 			document.getElementById('upnp_service').onmouseover = function(){overHint(13);}
 			document.getElementById('upnp_service').onmouseout = function(){nd();}
 		}
-
 	}
 }
 
@@ -1087,7 +1092,7 @@ function shadeHandle(flag){
 					</div>
 			</div>
 		</div>
-	</div>	
+	</div>
 	<div class="divide-line"></div>
 	<div class="control-field">
 		<div class="button-container button-container-sm" onclick="close_alert_preference();">

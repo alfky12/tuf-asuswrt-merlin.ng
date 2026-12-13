@@ -13,6 +13,9 @@
 #include <string.h>
 #include <assert.h>
 #include <ctype.h> //isdigit()
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/statvfs.h>
 
 #if IM_MESSGAE_EANBLE
 #include "im_ipc.h" // asusnatnl/natnl
@@ -214,7 +217,14 @@ int char_to_ascii_safe(const char *output, const char *input, int outsize)
 		{
 			if (dst + 3 > end)
 				break;
-			dst += sprintf(dst, "%%%.02X", *src);
+			//- *src is a plain (signed on this platform) char: a byte with
+			//- the high bit set (e.g. a non-ASCII/UTF-8 byte in an account
+			//- name) is negative, and %X on a negative int - after default
+			//- argument promotion - prints its 32-bit two's-complement
+			//- pattern (e.g. 0xFFFFFF80), not the 2 hex digits the "+3"
+			//- budget above assumes. Cast to unsigned char so the value is
+			//- always 0-255 and %.02X always produces exactly 2 digits.
+			dst += sprintf(dst, "%%%.02X", (unsigned char)*src);
 		}
 	}
 	if (dst <= end)
@@ -1375,7 +1385,7 @@ char *replace_str(char *st, char *orig, char *repl, char *buff, size_t buff_size
 		return st; // check buffer size before copy
 	strncpy(buff, st, ch - st);
 	buff[ch - st] = 0;
-	if (strlen(repl) + strlen(ch + strlen(orig)) >= buff_size)
+	if ((size_t)(ch - st) + strlen(repl) + strlen(ch + strlen(orig)) >= buff_size)
 		return st; // check buffer size before sprintf
 	sprintf(buff + (ch - st), "%s%s", repl, ch + strlen(orig));
 
@@ -1774,6 +1784,84 @@ int isBrowser(connection *con)
 	return (ds && (strstr(ds->value->ptr, "Mozilla") || strstr(ds->value->ptr, "Opera"))) ? 1 : 0;
 }
 
+//- Server-side issuance of asus_token. Must only be called right after a
+//- fresh credential check (do_account_authentication/smbc_server_check_creds)
+//- has succeeded for this request; never accept/echo a client-supplied value.
+void generate_asus_token(buffer *b)
+{
+	unsigned char raw[16];
+	int fd, n = -1;
+
+	fd = open("/dev/urandom", O_RDONLY);
+	if (fd >= 0) {
+		n = read(fd, raw, sizeof(raw));
+		close(fd);
+	}
+
+	if (n != (int)sizeof(raw)) {
+		size_t i;
+		srand((unsigned int)time(NULL) ^ (unsigned int)getpid());
+		for (i = 0; i < sizeof(raw); i++)
+			raw[i] = (unsigned char)(rand() & 0xff);
+	}
+
+	buffer_reset(b);
+	buffer_copy_string_hex(b, (const char *)raw, sizeof(raw));
+}
+
+//- Share-link ids must be unpredictable: a timestamp-derived id can be
+//- guessed/enumerated by an unauthenticated client, so use the same
+//- /dev/urandom source as generate_asus_token() instead.
+void generate_share_link_id(char *out, size_t out_size)
+{
+	unsigned char raw[16];
+	char hex[sizeof(raw) * 2 + 1];
+	int fd, n = -1;
+	size_t i;
+
+	fd = open("/dev/urandom", O_RDONLY);
+	if (fd >= 0) {
+		n = read(fd, raw, sizeof(raw));
+		close(fd);
+	}
+
+	if (n != (int)sizeof(raw)) {
+		srand((unsigned int)time(NULL) ^ (unsigned int)getpid());
+		for (i = 0; i < sizeof(raw); i++)
+			raw[i] = (unsigned char)(rand() & 0xff);
+	}
+
+	for (i = 0; i < sizeof(raw); i++)
+		snprintf(hex + i * 2, 3, "%02x", raw[i]);
+
+	snprintf(out, out_size, "AICLOUD%s", hex);
+}
+
+//- Frees a smb_info_t that was deliberately never DLIST_ADD'd into
+//- srv->smb_srv_info_list (smb_info->is_unpooled) - either a share-link-
+//- authenticated request (con->share_link_type != 0) borrowing the owner's
+//- credentials for one request, or a non-browser client that authenticates
+//- fresh every request and never needs pool-based session reuse. Pooled
+//- entries must never be passed here - they are only ever freed by
+//- smbdav_gc_smb_info_pool() after being unlinked from that list.
+void free_unpooled_smb_info(smb_info_t *smb_info)
+{
+	if (!smb_info) return;
+
+	if (smb_info->cli) smbc_cli_shutdown(smb_info->cli);
+
+	buffer_free(smb_info->username);
+	buffer_free(smb_info->password);
+	buffer_free(smb_info->workgroup);
+	buffer_free(smb_info->server);
+	buffer_free(smb_info->share);
+	buffer_free(smb_info->path);
+	buffer_free(smb_info->user_agent);
+	buffer_free(smb_info->src_ip);
+	buffer_free(smb_info->asus_token);
+	free(smb_info);
+}
+
 void smbc_wrapper_response_401(server *srv, connection *con)
 {
 	data_string *ds = (data_string *)array_get_element(con->request.headers, "user-Agent");
@@ -1791,24 +1879,24 @@ void smbc_wrapper_response_401(server *srv, connection *con)
 
 	Cdbg(DBE, "smbc_wrapper_response_401 -> return 401");
 
-	char str[50];
+	char str[128];
 
 	UNUSED(srv);
 
 	buffer *tmp_buf = buffer_init();
 	if (con->mode == SMB_BASIC)
 	{
-		// sprintf(str, "Basic realm=\"%s\"", "smbdav");
+		// snprintf(str, sizeof(str), "Basic realm=\"%s\"", "smbdav");
 
 		if (con->smb_info && con->smb_info->server->used)
-			sprintf(str, "Basic realm=\"smb://%s\"", con->smb_info->server->ptr);
+			snprintf(str, sizeof(str), "Basic realm=\"smb://%s\"", con->smb_info->server->ptr);
 		else
-			sprintf(str, "Basic realm=\"%s\"", "webdav");
+			snprintf(str, sizeof(str), "Basic realm=\"%s\"", "webdav");
 	}
 	else if (con->mode == SMB_NTLM)
-		sprintf(str, "NTLM");
+		snprintf(str, sizeof(str), "NTLM");
 	else
-		sprintf(str, "Basic realm=\"%s\"", "webdav");
+		snprintf(str, sizeof(str), "Basic realm=\"%s\"", "webdav");
 
 	buffer_copy_string(tmp_buf, str);
 
@@ -1829,24 +1917,24 @@ void smbc_wrapper_response_realm_401(server *srv, connection *con)
 			return;
 		}
 		*/
-	char str[50];
+	char str[128];
 
 	UNUSED(srv);
 
 	buffer *tmp_buf = buffer_init();
 	if (con->mode == SMB_BASIC)
 	{
-		// sprintf(str, "Basic realm=\"%s\"", "smbdav");
+		// snprintf(str, sizeof(str), "Basic realm=\"%s\"", "smbdav");
 
 		if (con->smb_info && con->smb_info->server->used)
-			sprintf(str, "Basic realm=\"smb://%s\"", con->smb_info->server->ptr);
+			snprintf(str, sizeof(str), "Basic realm=\"smb://%s\"", con->smb_info->server->ptr);
 		else
-			sprintf(str, "Basic realm=\"%s\"", "webdav");
+			snprintf(str, sizeof(str), "Basic realm=\"%s\"", "webdav");
 	}
 	else if (con->mode == SMB_NTLM)
-		sprintf(str, "NTLM");
+		snprintf(str, sizeof(str), "NTLM");
 	else
-		sprintf(str, "Basic realm=\"%s\"", "webdav");
+		snprintf(str, sizeof(str), "Basic realm=\"%s\"", "webdav");
 
 	buffer_copy_string(tmp_buf, str);
 
@@ -2150,7 +2238,7 @@ int smbc_parser_basic_authentication(server *srv, connection *con, char **userna
 			size_t bmsg_size = sizeof(bmsg);
 
 			// fetech the username and password from credential
-			size_t len = basic_msg->used > bmsg_size ? bmsg_size : basic_msg->used;
+			size_t len = basic_msg->used > bmsg_size - 1 ? bmsg_size - 1 : basic_msg->used;
 			memcpy(bmsg, basic_msg->ptr, len);
 			bmsg[len] = '\0';
 
@@ -2344,11 +2432,7 @@ int generate_sharelink(server *srv,
 			/////////////////////////////////////////////////
 
 			char share_link[1024];
-			struct timeval tv;
-			unsigned long long now_utime;
-			gettimeofday(&tv, NULL);
-			now_utime = tv.tv_sec * 1000000 + tv.tv_usec;
-			sprintf(share_link, "AICLOUD%d", abs(now_utime));
+			generate_share_link_id(share_link, sizeof(share_link));
 
 			share_link_info_t *share_link_info;
 			share_link_info = (share_link_info_t *)calloc(1, sizeof(share_link_info_t));
@@ -2508,17 +2592,22 @@ void save_sharelink_list()
 	buffer *sharelink_list = buffer_init();
 	buffer_copy_string(sharelink_list, "");
 
-	for (c = share_link_info_list; c; c = c->next)
+	//- Save `next` before possibly unlinking/freeing `c` - the loop no
+	//- longer advances via `c = c->next` in its own header, which crashed
+	//- when `c` was the list head: c->prev is NULL there, so `c = c_prev;
+	//- continue;` left c NULL, and the for-loop's own increment clause
+	//- then dereferenced c->next on that NULL pointer.
+	for (c = share_link_info_list; c; )
 	{
+		share_link_info_t *c_next = c->next;
 
 		double offset = difftime(c->expiretime, cur_time);
 		if (c->expiretime != 0 && offset < 0.0)
 		{
-			share_link_info_t *c_prev = c->prev;
 			free_share_link_info(c);
 			DLIST_REMOVE(share_link_info_list, c);
 			free(c);
-			c = c_prev;
+			c = c_next;
 			continue;
 		}
 
@@ -2557,6 +2646,8 @@ void save_sharelink_list()
 
 			buffer_free(temp);
 		}
+
+		c = c_next;
 	}
 
 #if EMBEDDED_EANBLE
@@ -3036,7 +3127,11 @@ void process_share_link_for_router_sync_use()
 #endif
 
 	char auth[100] = "\0";
-	sprintf(auth, "%s:%s", username, password);
+	//- username/password come from nvram_get_http_username()/
+	//- nvram_get_http_passwd(), which have no guaranteed length cap in
+	//- every build configuration - bound the write explicitly instead of
+	//- assuming they always fit.
+	snprintf(auth, sizeof(auth), "%s:%s", username, password);
 	char *base64_auth = ldb_base64_encode(auth, strlen(auth));
 #ifdef APP_IPKG
 #if EMBEDDED_EANBLE
@@ -3094,11 +3189,7 @@ void process_share_link_for_router_sync_use()
 					share_link_info = (share_link_info_t *)calloc(1, sizeof(share_link_info_t));
 
 					char share_link[1024];
-					struct timeval tv;
-					unsigned long long now_utime;
-					gettimeofday(&tv, NULL);
-					now_utime = tv.tv_sec * 1000000 + tv.tv_usec;
-					sprintf(share_link, "AICLOUD%d", abs(now_utime));
+					generate_share_link_id(share_link, sizeof(share_link));
 
 					buffer_append_string(return_sharelink, share_link);
 					buffer_append_string(return_sharelink, ">");
@@ -4130,34 +4221,18 @@ int del_aicloud_account(const char *account){
 }
 #endif
 
+//- Must reflect the account that actually authenticated *this* request
+//- (con->smb_info->username), never a guess based on spoofable attributes
+//- like User-Agent/source IP - those can trivially collide with an unrelated
+//- admin session sharing the same NAT'd IP and a copied User-Agent string.
 int is_connection_admin_permission(server *srv, connection *con)
 {
-	if (con == NULL || srv == NULL)
+	UNUSED(srv);
+
+	if (con == NULL || con->smb_info == NULL || con->smb_info->username == NULL)
 		return 0;
 
-	data_string *ds = (data_string *)array_get_element(con->request.headers, "user-Agent");
-	if (ds != NULL)
-	{
-		smb_info_t *c;
-		for (c = srv->smb_srv_info_list; c; c = c->next)
-		{
-
-			if (buffer_is_equal(c->user_agent, ds->value) &&
-				buffer_is_equal(c->src_ip, con->dst_addr_buf) &&
-				buffer_is_empty(c->server))
-			{
-
-				if (smbc_get_account_permission(c->username->ptr) == T_ADMIN)
-				{
-					return 1;
-				}
-
-				break;
-			}
-		}
-	}
-
-	return 0;
+	return smbc_get_account_permission(con->smb_info->username->ptr) == T_ADMIN;
 }
 
 int parse_postdata_from_chunkqueue(server *srv, connection *con, chunkqueue *cq, char **ret_data)
@@ -4818,6 +4893,33 @@ size_t l_safe_strlen(const char *s, size_t n)
 {
 	const char *e = memchr(s, 0, n);
 	return e ? (size_t)(e - s) : n;
+}
+
+//- Shared statvfs()-based replacement for the popen("df|grep ...")/fread/
+//- strtok pattern copy-pasted across this codebase (mod_smbdav.c's
+//- GETROUTERINFO and GETDISKSPACE, connections.c's check_available_temp_space).
+//- Eliminates both the shell/command injection those call sites had (the
+//- disk path or a LAN/USB-supplied directory name was interpolated straight
+//- into a shell command string) and the "mybuffer[len-1] = "\0"" pointer-vs-
+//- char-literal bug that came with every copy of the popen version - statvfs()
+//- takes a path directly, no shell and no fixed-size popen output buffer
+//- involved at all. Returns 0 on success, -1 if the path can't be statvfs'd.
+//- Any of used_kb/avail_kb/use_pct may be NULL if the caller doesn't need it.
+int get_disk_usage_kb(const char *path, unsigned long long *used_kb,
+                       unsigned long long *avail_kb, int *use_pct)
+{
+	struct statvfs vfs;
+
+	if (statvfs(path, &vfs) != 0 || vfs.f_blocks == 0)
+		return -1;
+
+	unsigned long long blksz = vfs.f_frsize ? vfs.f_frsize : vfs.f_bsize;
+
+	if (used_kb)  *used_kb  = (vfs.f_blocks - vfs.f_bfree) * blksz / 1024;
+	if (avail_kb) *avail_kb = vfs.f_bavail * blksz / 1024;
+	if (use_pct)  *use_pct  = (int)(((vfs.f_blocks - vfs.f_bavail) * 100) / vfs.f_blocks);
+
+	return 0;
 }
 
 size_t safe_strncpy(char *dst, const char *src, size_t size) {

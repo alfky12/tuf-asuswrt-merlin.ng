@@ -613,7 +613,7 @@ function client_gen_client_component(_dataArray, _node_info){
 				}
 			}
 			else if(nodeClientObj.vendor != "") {
-				var venderIconClassName = getVenderIconClassName(nodeClientObj.vendor.toLowerCase());
+				var venderIconClassName = getVendorIconClassName(nodeClientObj.vendor.toLowerCase());
 				if(venderIconClassName != "" && !downsize_4m_support) {
 					$clientIconBg.addClass("vender_icon " + venderIconClassName + "");
 				}

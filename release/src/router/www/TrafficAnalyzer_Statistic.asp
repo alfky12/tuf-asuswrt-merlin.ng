@@ -23,7 +23,7 @@
 <script type="text/javascript" src="/switcherplugin/jquery.iphone-switch.js"></script>
 <script type="text/javascript" src="/popup.js"></script>
 <script type="text/javascript" src="/js/httpApi.js"></script>
-<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js?v=5"></script>
 <style>
 *{
 	box-sizing: content-box;
@@ -1528,7 +1528,7 @@ function applyRule(){
 	  document.form.action_script.value = "restart_wrs;restart_firewall";
     }
     else {
-      document.form.action_script.value = "restart_nfcm;restart_dnsqd;restart_firewall";
+      document.form.action_script.value = "restart_dnsqd;restart_firewall";
     }
 
 	if(reset_wan_to_fo.change_status)

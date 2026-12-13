@@ -153,6 +153,15 @@
 #define BWDPI_MON_DB_SIZE "3072"
 #endif
 
+/*
+ * Timeout in secs of the bwdpi_sql commands (TrafficAnalyzer / WebHistory / AiProtectionMonitor)
+ * started by _eval(). _eval() only sets the upper limit, a command that finishes earlier returns
+ * at once. A command still running at the limit is killed by SIGALRM, and the time it waits for
+ * its file lock counts too. A kill in the middle of a write leaves a -journal file, and the next
+ * run of the command with -d/-s then deletes the whole database.
+ */
+#define BWDPI_SQL_EVAL_TIMEOUT	30
+
 //iqos.c
 extern void check_qosd_wan_setting(char *dev_wan, int len);
 extern void setup_qos_conf();

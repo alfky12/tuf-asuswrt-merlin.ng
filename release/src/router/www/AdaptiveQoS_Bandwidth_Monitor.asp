@@ -23,7 +23,7 @@
 <script type="text/javascript" src="/switcherplugin/jquery.iphone-switch.js"></script>
 <script type="text/javascript" src="/form.js"></script>
 <script type="text/javascript" src="/js/httpApi.js"></script>
-<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/asus_policy.js?v=5"></script>
 <style type="text/css">
 *{
 	box-sizing: content-box;
@@ -451,7 +451,7 @@ function show_clients(priority_type){
 		}
 		else if(clientObj.vendor != "") {
 			var clientListCSS = "";
-			var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+			var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 			if(venderIconClassName != "" && !downsize_4m_support) {
 				clientListCSS = "venderIcon " + venderIconClassName;
 			}
@@ -585,7 +585,7 @@ function show_apps(obj){
 			}
 			else if(clientObj.vendor != "") {
 				var clientListCSS = "";
-				var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+				var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 				if(venderIconClassName != "" && !downsize_4m_support) {
 					clientListCSS = "venderIcon " + venderIconClassName;
 				}
@@ -625,7 +625,7 @@ function show_apps(obj){
 			}
 			else if(clientObj.vendor != "") {
 				var clientListCSS = "";
-				var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+				var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 				if(venderIconClassName != "" && !downsize_4m_support) {
 					clientListCSS = "venderIcon_clicked " + venderIconClassName;
 				}
@@ -678,7 +678,7 @@ function cancel_previous_device_apps(obj){
 		}
 		else if(clientObj.vendor != "") {
 			var clientListCSS = "";
-			var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+			var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 			if(venderIconClassName != "" && !downsize_4m_support) {
 				clientListCSS = "venderIcon " + venderIconClassName;
 			}
@@ -1561,7 +1561,7 @@ function applyRule(){
 	if(reset_wan_to_fo.change_status)
 		reset_wan_to_fo.change_wan_mode(document.form);
 	if(dns_dpi_support)
-		document.form.action_script.value = "restart_nfcm;restart_dnsqd;restart_qos;restart_firewall";
+		document.form.action_script.value = "restart_dnsqd;restart_qos;restart_firewall";
 	document.form.qos_rulelist.value = qos_rulelist;
 	showLoading();
 	document.form.submit();
@@ -1581,7 +1581,7 @@ function cancel(){
 	$('#iphone_switch').animate({backgroundPosition: -37}, "slow", function() {});
 	document.form.action_script.value = "restart_qos;restart_firewall";
 	if(dns_dpi_support)
-		document.form.action_script.value = "restart_nfcm;restart_dnsqd;restart_qos;restart_firewall";
+		document.form.action_script.value = "restart_dnsqd;restart_qos;restart_firewall";
 	document.form.action_wait.value = "5";
 }
 function switch_control(_status){

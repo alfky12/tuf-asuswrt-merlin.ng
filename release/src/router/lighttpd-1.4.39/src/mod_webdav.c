@@ -22,6 +22,7 @@
 
 #include <unistd.h>
 #include <dirent.h>
+#include <sys/statvfs.h>
 #include <dlinklist.h>
 //#include <sys/socket.h>
 
@@ -653,6 +654,26 @@ URIHANDLER_FUNC(mod_webdav_uri_handler) {
 			response_header_insert(srv, con, CONST_STR_LEN("Allow"), CONST_STR_LEN("PROPFIND, DELETE, MKCOL, PUT, MOVE, COPY, PROPPATCH, LOCK, UNLOCK"));
 		}
 		break;
+	case HTTP_METHOD_GET:
+		//- This handler has no GET case of its own - a GET always falls
+		//- through (HANDLER_GO_ON) to the generic static-file delivery,
+		//- which uses mimetype.assign (write_webdav_conf.c) to pick a
+		//- Content-Type from the file extension. That table maps
+		//- .html/.htm/.swf to their real, browser-renderable types with no
+		//- separate rule for "content someone else put on a USB share" - a
+		//- file named e.g. evil.html under /<productid>/... would render/
+		//- execute in the AiCloud origin. Force a download instead for
+		//- just these extensions before falling through; every other
+		//- extension (images, video, mp3, pdf, ...) is unaffected.
+		{
+			const char* ext = get_filename_ext(con->uri.path->ptr);
+			if (ext != NULL && (strcasecmp(ext, "html") == 0 ||
+			                     strcasecmp(ext, "htm") == 0 ||
+			                     strcasecmp(ext, "swf") == 0)) {
+				response_header_overwrite(srv, con, CONST_STR_LEN("Content-Disposition"), CONST_STR_LEN("attachment"));
+			}
+		}
+		break;
 	default:
 		break;
 	}
@@ -956,6 +977,15 @@ static int get_album_cover_image(sqlite3 *sql_minidlna, sqlite_int64 plAlbumArt,
 	snprintf(sql_query, sizeof(sql_query), "SELECT PATH FROM ALBUM_ART WHERE ID = '%lld'", plAlbumArt );
 	if( sql_get_table(sql_minidlna, sql_query, &result2, &rows2, NULL) == SQLITE_OK ){
 		//Cdbg(DBE, "get_album_cover_image, album cover path=%s", result2[1]);
+
+		//- sql_get_table()'s result array holds column-name headers at
+		//- index 0..nColumn-1 (nColumn==1 here); row data starts at index
+		//- nColumn. rows2==0 (a stale/dangling plAlbumArt referencing a
+		//- since-deleted ALBUM_ART row) means result2[1] is out of bounds.
+		if (rows2 < 1) {
+			sqlite3_free_table(result2);
+			return 0;
+		}
 
 		char* album_cover_file = result2[1];
 		
@@ -1535,50 +1565,53 @@ static int webdav_get_live_property(server *srv, connection *con, plugin_data *p
 
 			if(is_dms_enabled()==1){
 		
-				int rows;
 				sqlite3 *sql_minidlna = NULL;
-				char **result;
-				char sql_query[2048] = "\0";
+				sqlite3_stmt *stmt = NULL;
 
 				get_minidlna_db_path(p);
-				
-				if (!buffer_is_empty(p->minidlna_db_file)) {			
-					if (SQLITE_OK != sqlite3_open(p->minidlna_db_file->ptr, &(sql_minidlna))) {				
+
+				if (!buffer_is_empty(p->minidlna_db_file)) {
+					if (SQLITE_OK != sqlite3_open(p->minidlna_db_file->ptr, &(sql_minidlna))) {
 						Cdbg(DBE, "Fail to open minidlna db %s", p->minidlna_db_file->ptr);
 					}
 				}
 
 				if (sql_minidlna) {
-					
-					int column_count = 11;
-					snprintf(sql_query, sizeof(sql_query), "SELECT ID, TITLE, SIZE, TIMESTAMP, THUMBNAIL, RESOLUTION, CREATOR, ARTIST, MIME, ALBUM, ALBUM_ART from DETAILS");
 
+					//- Parameterized query: dst->path is a file path (can
+					//- contain attacker-chosen characters, e.g. via a
+					//- crafted upload/rename) that used to be interpolated
+					//- directly into the SQL text with no escaping -
+					//- sql_get_table()'s sqlite3_get_table()/sqlite3_exec()
+					//- also allows multi-statement injection, not just
+					//- UNION-style reads.
+					static const char *sql_query =
+						"SELECT ID, TITLE, SIZE, TIMESTAMP, THUMBNAIL, RESOLUTION, CREATOR, ARTIST, MIME, ALBUM, ALBUM_ART "
+						"from DETAILS WHERE PATH = ?";
+
+					buffer *query_path = buffer_init();
 					#if EMBEDDED_EANBLE
 					if (0 == strcmp(dst->path->ptr, "/tmp"))
-						snprintf(sql_query, sizeof(sql_query), "%s WHERE PATH = '%s'", sql_query, dst->path->ptr);
-					else
-						snprintf(sql_query, sizeof(sql_query), "%s WHERE PATH = '/tmp%s'", sql_query, dst->path->ptr);
+						buffer_copy_buffer(query_path, dst->path);
+					else {
+						buffer_copy_string(query_path, "/tmp");
+						buffer_append_string_buffer(query_path, dst->path);
+					}
 					#else
-					snprintf(sql_query, sizeof(sql_query), "%s WHERE PATH = '%s'", sql_query, dst->path->ptr);
+					buffer_copy_buffer(query_path, dst->path);
 					#endif
-					
-					//Cdbg(DBE, "sql_query=%s", sql_query);
 
-					if( sql_get_table(sql_minidlna, sql_query, &result, &rows, NULL) == SQLITE_OK ){
-						if( rows ){
-							//sqlite_int64 plID = strtoll(result[column_count], NULL, 10);
-							char* plname = result[column_count+1];						
-							//char* thumbnail = result[column_count+4];
-							char* resolution = result[column_count+5];
-							char* creator = result[column_count+6];	
-							char* artist = result[column_count+7];
-							char* mime = result[column_count+8];
-							//char* album = result[column_count+9];
-							//char* album_art = result[column_count+10];
-							
+					if (SQLITE_OK == sqlite3_prepare_v2(sql_minidlna, sql_query, -1, &stmt, NULL)) {
+						sqlite3_bind_text(stmt, 1, CONST_BUF_LEN(query_path), SQLITE_TRANSIENT);
+
+						if (SQLITE_ROW == sqlite3_step(stmt)) {
+							const char* plname     = (const char*)sqlite3_column_text(stmt, 1);
+							const char* resolution = (const char*)sqlite3_column_text(stmt, 5);
+							const char* creator    = (const char*)sqlite3_column_text(stmt, 6);
+							const char* artist     = (const char*)sqlite3_column_text(stmt, 7);
+							const char* mime       = (const char*)sqlite3_column_text(stmt, 8);
+
 							if(plname){
-								//int thumb = atoi(thumbnail);
-
 								buffer_append_string_len(b, CONST_STR_LEN("<D:title>"));
 								buffer_append_string(b, plname);
 								buffer_append_string_len(b, CONST_STR_LEN("</D:title>"));
@@ -1587,12 +1620,12 @@ static int webdav_get_live_property(server *srv, connection *con, plugin_data *p
 								buffer_append_string(b, resolution);
 								buffer_append_string_len(b, CONST_STR_LEN("</D:resolution>"));
 
-								buffer_append_string_len(b, CONST_STR_LEN("<D:creator><![CDATA["));								
-								buffer_append_string(b, creator);								
-								buffer_append_string_len(b, CONST_STR_LEN("]]></D:creator>"));	
-								
-								buffer_append_string_len(b, CONST_STR_LEN("<D:artist><![CDATA["));								
-								buffer_append_string(b, artist);								
+								buffer_append_string_len(b, CONST_STR_LEN("<D:creator><![CDATA["));
+								buffer_append_string(b, creator);
+								buffer_append_string_len(b, CONST_STR_LEN("]]></D:creator>"));
+
+								buffer_append_string_len(b, CONST_STR_LEN("<D:artist><![CDATA["));
+								buffer_append_string(b, artist);
 								buffer_append_string_len(b, CONST_STR_LEN("]]></D:artist>"));
 
 								buffer_append_string_len(b, CONST_STR_LEN("<D:mime>"));
@@ -1600,38 +1633,16 @@ static int webdav_get_live_property(server *srv, connection *con, plugin_data *p
 								buffer_append_string_len(b, CONST_STR_LEN("</D:mime>"));
 
 								buffer_append_string_len(b, CONST_STR_LEN("<D:thumb>"));
-								//buffer_append_string(b, thumbnail);
 								buffer_append_string_len(b, CONST_STR_LEN("1"));
 								buffer_append_string_len(b, CONST_STR_LEN("</D:thumb>"));
-								
-								//Cdbg(DBE, "plname=%s, thumb=%d, resolution=%s, creator=%s, artist=%s, mime=%s, album_art=%s", plname, thumb, resolution, creator, artist, mime, album_art);
-
-								#if 0
-								char* image = NULL;
-								if(thumb==1){
-									if(get_thumb_image(dst->path->ptr, &image)==1){
-										buffer_append_string_len(b, CONST_STR_LEN("<D:thumb_image>"));
-										buffer_append_string(b, image);
-										buffer_append_string_len(b, CONST_STR_LEN("</D:thumb_image>"));
-										free(image);
-									}
-								}
-								else{
-									sqlite_int64 plAlbumArt = (album_art ? strtoll(album_art, NULL, 10) : 0);
-									if(get_album_cover_image(sql_minidlna, plAlbumArt, &image)==1){
-										buffer_append_string_len(b, CONST_STR_LEN("<D:thumb_image>"));
-										buffer_append_string(b, image);
-										buffer_append_string_len(b, CONST_STR_LEN("</D:thumb_image>"));
-										free(image);
-									}
-								}
-								#endif
-							}						
+							}
 						}
 
-						sqlite3_free_table(result);
+						sqlite3_finalize(stmt);
 					}
-					
+
+					buffer_free(query_path);
+
 					sqlite3_close(sql_minidlna);
 				}
 			}
@@ -1825,7 +1836,14 @@ static int webdav_parse_chunkqueue(server *srv, connection *con, plugin_data *p,
 
 	/* read the chunks in to the XML document */
 	ctxt = xmlCreatePushParserCtxt(NULL, NULL, NULL, 0, NULL);
-	ctxt->options -= XML_PARSE_DTDATTR;
+	//- A freshly created ctxt starts with options == 0 (nothing set), so
+	//- subtracting a flag that was never on (XML_PARSE_DTDATTR == 1<<3 == 8)
+	//- underflowed 0 - 8 to -8 (0xFFFFFFF8) - silently turning on every
+	//- other option at bit 3 and above, including XML_PARSE_HUGE, which
+	//- disables libxml2's own entity-expansion resource limits (its
+	//- "billion laughs" DoS guard). Use the real API with an explicit
+	//- whitelist instead of arithmetic on an assumed baseline.
+	xmlCtxtUseOptions(ctxt, XML_PARSE_NONET);
 
 	for (c = cq->first; cq->bytes_out != cq->bytes_in; c = cq->first) {
 		size_t weWant = cq->bytes_out - cq->bytes_in;
@@ -2066,24 +2084,27 @@ static const char* change_webdav_file_path(server *srv, connection *con, const c
 }
 
 static int count_path_files(const char* file_path) {
-	char command[128];
-	char result[128];  
-	FILE *fp;
-	
-	snprintf(command, sizeof(command), "ls %s | wc -l", file_path);
-	
-	if ((fp = popen(command, "r")) == NULL) {
-		Cdbg(DBE, "fail to do count command=%s, result=%s", command, result); 
-		return 0; 
-	}  
-	
-	fgets(result, sizeof result, fp); 
+	DIR *dir;
+	struct dirent *entry;
+	int count = 0;
 
-	pclose(fp);  
+	dir = opendir(file_path);
+	if (dir == NULL) {
+		Cdbg(DBE, "count_path_files: opendir failed for path=%s", file_path);
+		return 0;
+	}
 
-	Cdbg(DBE, "count command=%s, result=%s", command, result);
+	while ((entry = readdir(dir)) != NULL) {
+		if (entry->d_name[0] == '.')
+			continue;
+		count++;
+	}
 
-	return atoi(result); 
+	closedir(dir);
+
+	Cdbg(DBE, "count_path_files: path=%s, count=%d", file_path, count);
+
+	return count;
 }
 
 URIHANDLER_FUNC(mod_webdav_subrequest_handler) {
@@ -2130,12 +2151,15 @@ URIHANDLER_FUNC(mod_webdav_subrequest_handler) {
 	}
 #endif
 
-	data_string *ds_referrer = (data_string *)array_get_element(con->request.headers, "Referer");
 	if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "Referer"))) {
 		referrer = ds->value->ptr;
 	}
 
-	if (referrer!=NULL) {
+	//- con->request.http_host is NULL for a Host-less HTTP/1.0 request
+	//- (request.c only rejects a missing Host on HTTP/1.1) - dereferencing
+	//- it unconditionally here crashes on such a request if it also carries
+	//- a Referer header.
+	if (referrer!=NULL && con->request.http_host!=NULL) {
 		if (NULL == strstr(referrer, con->request.http_host->ptr)) {
 			Cdbg(DBE, "403 error, referrer=%s, con->request.http_host=%s", referrer, con->request.http_host->ptr);
 			con->http_status = 403;
@@ -2143,7 +2167,24 @@ URIHANDLER_FUNC(mod_webdav_subrequest_handler) {
 		}
 	}
 
-	Cdbg(DBE, "http_method=[%d][%s], depth=[%d], con->url->path=[%s]", 
+	//- A share link (type 1: general use, type 2: router-sync) only grants read
+	//- access to the shared subtree, never a full account session: reject any
+	//- method other than a safe read so a link recipient can't piggyback on the
+	//- owner's credentials to write, delete, or otherwise mutate files outside
+	//- what was explicitly shared - or, via GSL/COPY/MOVE, mint a new share link
+	//- or copy data using an arbitrary client-supplied URL/FILENAME/Destination.
+	//- The /smb prefix check above is unrelated (URL-prefix based, not
+	//- share_link_type based) and must not be relied on as a substitute.
+	if( con->share_link_type != 0 &&
+		con->request.http_method != HTTP_METHOD_GET &&
+		con->request.http_method != HTTP_METHOD_HEAD &&
+		con->request.http_method != HTTP_METHOD_PROPFIND ){
+		Cdbg(DBE, "con->share_link_type=%d, method=%s -> denied", con->share_link_type, get_http_method_name(con->request.http_method));
+		con->http_status = 403;
+		return HANDLER_FINISHED;
+	}
+
+	Cdbg(DBE, "http_method=[%d][%s], depth=[%d], con->url->path=[%s]",
 		con->request.http_method, get_http_method_name(con->request.http_method), 
 		depth, con->url.path->ptr);	
 	
@@ -2335,12 +2376,10 @@ URIHANDLER_FUNC(mod_webdav_subrequest_handler) {
 #if EMBEDDED_EANBLE
 		buffer_append_string_len(b, CONST_STR_LEN(" readonly=\""));	
 		#ifndef APP_IPKG
-		strcpy(usbdisk_path, "/");
-		strcat(usbdisk_path, nvram_get_productid());
+		snprintf(usbdisk_path, sizeof(usbdisk_path), "/%s", nvram_get_productid());
 		#else
 		char *productid = nvram_get_productid();
-		strcpy(usbdisk_path, "/");
-        strcat(usbdisk_path, productid);
+		snprintf(usbdisk_path, sizeof(usbdisk_path), "/%s", productid);
         free(productid);
 		#endif
 		char* usbdisk_rel_path=NULL;
@@ -3366,6 +3405,17 @@ URIHANDLER_FUNC(mod_webdav_subrequest_handler) {
 
 									prop = props->children;
 
+									//- An empty <D:prop/> (no children at all) is valid XML a
+									//- client can send; every use of prop below (prop->ns,
+									//- prop->name, xmlNodeGetContent(prop)) would otherwise
+									//- dereference NULL. Adding "prop &&" to just the check
+									//- right below isn't enough - the sqlite3_bind_text() calls
+									//- past it deref prop unconditionally, so skip the whole
+									//- set/remove for this <prop> instead.
+									if (prop == NULL) {
+										continue;
+									}
+
 									if (prop->ns &&
 									    (0 == xmlStrcmp(prop->ns->href, BAD_CAST "")) &&
 									    (0 != xmlStrcmp(prop->ns->prefix, BAD_CAST ""))) {
@@ -4326,46 +4376,36 @@ propmatch_cleanup:
 
 				buffer_append_string_len(b,CONST_STR_LEN("<item>"));
 					
-				char querycmd[100] = "\0";		
-
-				sprintf(querycmd, "df|grep -i '%s%s'", disk_path, de->d_name);
-								
 				buffer_append_string_len(b,CONST_STR_LEN("<DiskName>"));
 				buffer_append_string(b,de->d_name);
 				buffer_append_string_len(b,CONST_STR_LEN("</DiskName>"));
-						
-				char mybuffer[BUFSIZ]="\0";
-				FILE* fp = popen( querycmd, "r");
-				if(fp){
-					int len = fread(mybuffer, sizeof(char), BUFSIZ, fp);
-					mybuffer[len-1]="\0";
-					pclose(fp);
-					
-					char * pch;
-					pch = strtok(mybuffer, " ");
-					int count=1;
-					while(pch!=NULL){				
-						if(count==3){
-							buffer_append_string_len(b,CONST_STR_LEN("<DiskUsed>"));
-							buffer_append_string(b,pch);
-							buffer_append_string_len(b,CONST_STR_LEN("</DiskUsed>"));
-						}
-						else if(count==4){
-							buffer_append_string_len(b,CONST_STR_LEN("<DiskAvailable>"));
-							buffer_append_string(b,pch);
-							buffer_append_string_len(b,CONST_STR_LEN("</DiskAvailable>"));
-						}
-						else if(count==5){
-							buffer_append_string_len(b,CONST_STR_LEN("<DiskUsedPercent>"));
-							buffer_append_string(b,pch);
-							buffer_append_string_len(b,CONST_STR_LEN("</DiskUsedPercent>"));
-						}
-						
-						//- Next
-						pch = strtok(NULL," ");
-						count++;
-					}
-					
+
+				char statvfs_path[1024];
+				snprintf(statvfs_path, sizeof(statvfs_path), "%s%s", disk_path, de->d_name);
+
+				struct statvfs vfs;
+				if (statvfs(statvfs_path, &vfs) == 0 && vfs.f_blocks > 0) {
+					unsigned long long blksz = vfs.f_frsize ? vfs.f_frsize : vfs.f_bsize;
+					unsigned long long used_kb  = (vfs.f_blocks - vfs.f_bfree)  * blksz / 1024;
+					unsigned long long avail_kb = vfs.f_bavail * blksz / 1024;
+					int use_pct = (int)(((vfs.f_blocks - vfs.f_bavail) * 100) / vfs.f_blocks);
+
+					char tmp[32];
+
+					snprintf(tmp, sizeof(tmp), "%llu", used_kb);
+					buffer_append_string_len(b,CONST_STR_LEN("<DiskUsed>"));
+					buffer_append_string(b, tmp);
+					buffer_append_string_len(b,CONST_STR_LEN("</DiskUsed>"));
+
+					snprintf(tmp, sizeof(tmp), "%llu", avail_kb);
+					buffer_append_string_len(b,CONST_STR_LEN("<DiskAvailable>"));
+					buffer_append_string(b, tmp);
+					buffer_append_string_len(b,CONST_STR_LEN("</DiskAvailable>"));
+
+					snprintf(tmp, sizeof(tmp), "%d%%", use_pct);
+					buffer_append_string_len(b,CONST_STR_LEN("<DiskUsedPercent>"));
+					buffer_append_string(b, tmp);
+					buffer_append_string_len(b,CONST_STR_LEN("</DiskUsedPercent>"));
 				}
 				
 				buffer_append_string_len(b,CONST_STR_LEN("</item>"));
@@ -4815,7 +4855,9 @@ propmatch_cleanup:
 			}
 		}
 
-		if (strcmp(orderrule->ptr, "ASC") == 0 || strcmp(orderrule->ptr, "DESC") == 0) {
+		//- orderrule is NULL when the optional Orderrule header is absent.
+		if (!buffer_is_empty(orderrule) &&
+			(strcmp(orderrule->ptr, "ASC") == 0 || strcmp(orderrule->ptr, "DESC") == 0)) {
 			strcat(sql_query, " ");
 			strcat(sql_query, orderrule->ptr);
 		} else {
@@ -4849,11 +4891,16 @@ propmatch_cleanup:
 		sqlite3_finalize(stmt_count);
 
 		param_idx = bind_params(stmt, media_type, keyword, parentid, like_path);
-		int limit = atoi(end->ptr);
-		int offset = atoi(start->ptr);
+		//- start/end are NULL when the optional Start/End headers are absent
+		//- - only bind LIMIT/OFFSET when the SQL text above actually got the
+		//- matching "LIMIT ? OFFSET ?" appended (same condition as line 4838).
+		if (!buffer_is_empty(start) && !buffer_is_empty(end)) {
+			int limit = atoi(end->ptr);
+			int offset = atoi(start->ptr);
 
-		sqlite3_bind_int(stmt, param_idx++, limit);
-		sqlite3_bind_int(stmt, param_idx++, offset);
+			sqlite3_bind_int(stmt, param_idx++, limit);
+			sqlite3_bind_int(stmt, param_idx++, offset);
+		}
 
 		#if 0
 		if( !rows ){
@@ -5874,946 +5921,6 @@ propmatch_cleanup:
 		return HANDLER_FINISHED;
 	}
 
-#if ENABLE_METHOD_UPLOAD
-	case HTTP_METHOD_UPLOADTOFACEBOOK:{
-		Cdbg(1, "do HTTP_METHOD_UPLOADTOFACEBOOK");
-
-#if EMBEDDED_EANBLE			
-		if(!con->srv_socket->is_ssl){
-			con->http_status = 403;
-			return HANDLER_FINISHED;
-		}
-#endif
-
-		buffer* filename = NULL;		
-		buffer* title = NULL;		
-		buffer* album = NULL;		
-		buffer* auth_token = NULL;
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "FILENAME"))) {
-			filename = ds->value;
-			buffer_urldecode_path(filename);
-			
-			//- Check paramter
-			if( filename->used <= 1 ||
-				string_starts_with(filename->ptr, "../") ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-			
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TITLE"))) {
-			title = ds->value;
-			buffer_urldecode_path(title);
-
-			//- Check paramter
-			if( title->used > 20000 ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TOKEN"))) {
-			auth_token = ds->value;
-			
-			//- Check paramter
-			if( buffer_is_empty(auth_token) ||
-				auth_token->used > 255 ||
-				auth_token->used <= 1 ){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "ALBUM"))) {
-			album = ds->value;
-			
-			//- Check paramter
-			if( buffer_is_empty(album) ||
-				!is_string_encode_as_integer(album->ptr) ||
-				album->used > 30 ||
-				album->used <= 1){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-			
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		CURL *curl;
-		CURLcode rt;
-		struct curl_httppost *formpost = NULL;
-		struct curl_httppost *lastptr = NULL;
-		//char md5[129];
-		char* response_str;
-		char url_upload_facebook[1024] = "\0";
-		curl = curl_easy_init();
-
-		strcpy(url_upload_facebook, "https://graph.facebook.com/");
-		strcat(url_upload_facebook, album->ptr);
-		strcat(url_upload_facebook, "/photos");
-
-		Cdbg(1, "url_upload_facebook=%s", url_upload_facebook);
-		
-		if(curl) {
-			Cdbg(1, "curl_easy_init OK");
-
-			/* Set Host to target in HTTP header, and set response handler
-		 	* function */
-			curl_easy_setopt(curl, CURLOPT_URL, url_upload_facebook);
-
-
-			/* Build the form post */			
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "access_token",
-			             CURLFORM_COPYCONTENTS, auth_token->ptr, CURLFORM_END);
-
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "message",
-			             CURLFORM_COPYCONTENTS, title->ptr, CURLFORM_END);
-
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "status",
-			             CURLFORM_COPYCONTENTS, "success", CURLFORM_END);
-			
-			char photo_path[1024] = "\0";
-			snprintf(photo_path, sizeof(photo_path), "%s/%s", con->physical.path->ptr, filename->ptr);
-			Cdbg(1, "photo_path=%s", photo_path);
-
-			//- check file exists
-			if(!file_exist(photo_path)){
-				curl_easy_cleanup(curl);
-				curl_formfree(formpost);
-				con->http_status = 404;
-				return HANDLER_FINISHED;
-			}
-			
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "source",
-			             CURLFORM_FILE, photo_path, CURLFORM_END);
-
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0);
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0);
-
-			curl_easy_setopt(curl, CURLOPT_HTTPPOST, formpost);
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_callback_func);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_str);
-			
-			Cdbg(1, "Uploading...");
-			rt = curl_easy_perform(curl);
-
-			#if 1
-			/* now extract transfer info */ 
-			double speed_upload, total_time;
-      		curl_easy_getinfo(curl, CURLINFO_SPEED_UPLOAD, &speed_upload);
-      		curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &total_time);
- 
-      		Cdbg(1, "Speed: %.3f bytes/sec during %.3f seconds, response_str=%s",
-              		speed_upload, total_time, response_str);
-			
-			free(response_str);			
-			#else
-			if (rt) {
-				Cdbg(1, "An error occurred during upload! %s", curl_easy_strerror(rt));
-			}
-			else{
-				/* now extract transfer info */ 
-				double speed_upload, total_time;
-      			curl_easy_getinfo(curl, CURLINFO_SPEED_UPLOAD, &speed_upload);
-      			curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &total_time);
- 
-      			Cdbg(1, "Speed: %.3f bytes/sec during %.3f seconds",
-              		speed_upload, total_time);
-			}
-			#endif
-			
-			/* Done. Cleanup. */ 
-			curl_easy_cleanup(curl);
-			curl_formfree(formpost);
-		}
-		
-		con->http_status = 200;
-		con->file_finished = 1;
-		return HANDLER_FINISHED;
-	}
-
-	case HTTP_METHOD_UPLOADTOPICASA:{
-		Cdbg(DBE, "do HTTP_METHOD_UPLOADTOPICASA");
-
-#if EMBEDDED_EANBLE			
-		if(!con->srv_socket->is_ssl){
-			con->http_status = 403;
-			return HANDLER_FINISHED;
-		}
-#endif
-
-		buffer* filename = NULL;
-		buffer* title = NULL;
-		buffer* auth_token = NULL;
-		buffer* user_id = NULL;
-		buffer* album_id = NULL;
-		long response_result = 0;
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "FILENAME"))) {
-			filename = ds->value;
-			buffer_urldecode_path(filename);
-
-			//- Check paramter
-			if( filename->used <= 1 ||
-				string_starts_with(filename->ptr, "../") ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TITLE"))) {
-			title = ds->value;
-			buffer_urldecode_path(title);
-
-			//- Check paramter
-			if( title->used > 20000 ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "UID"))) {
-			user_id = ds->value;
-
-			//- Check paramter
-			if( buffer_is_empty(user_id) ||
-				!is_string_encode_as_integer(user_id->ptr) ||
-				user_id->used > 30 ||
-				user_id->used <= 1){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "AID"))) {
-			album_id = ds->value;
-
-			//- Check paramter
-			if( buffer_is_empty(album_id) ||
-				!is_string_encode_as_integer(album_id->ptr) ||
-				album_id->used > 30 ||
-				album_id->used <= 1){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TOKEN"))) {
-			auth_token = ds->value;
-
-			//- Check paramter
-			if( buffer_is_empty(auth_token) ||
-				auth_token->used <= 1 ){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		CURL *curl;
-		CURLcode rt;
-		
-		curl = curl_easy_init();
-		if(curl) {
-			Cdbg(DBE, "curl_easy_init OK");
-
-			char request_url[1024] = "\0";
-			snprintf(request_url, sizeof(request_url), "https://picasaweb.google.com/data/feed/api/user/%s/albumid/%s", user_id->ptr, album_id->ptr);
-			curl_easy_setopt(curl, CURLOPT_URL, request_url);
-			
-			char photo_path[1024] = "\0";
-			snprintf(photo_path, sizeof(photo_path), "%s/%s", con->physical.path->ptr, filename->ptr);
-			
-			FILE *fd;
- 			fd = fopen(photo_path, "rb"); /* open file to upload */ 
-		  	if(!fd) {
-				curl_easy_cleanup(curl);
-		    	con->http_status = 404;
-				return HANDLER_FINISHED;
-		 	}
-
-			/* to get the file size */
-			struct stat the_file_info;
-  			if(fstat(fileno(fd), &the_file_info) != 0) {
-				fclose(fd);
-				curl_easy_cleanup(curl);
-		    	con->http_status = 404;
-				return HANDLER_FINISHED;
-			}
-
-			long file_size = the_file_info.st_size;
-			char* file_data = (char*) malloc (sizeof(char)*file_size);
-  			if(file_data == NULL) {
-				fclose(fd);
-				curl_easy_cleanup(curl);
-		    	con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-
-  			// copy the file into the buffer:
-		  	size_t result = fread( file_data, 1, file_size, fd );
-
-			if (result != file_size) {
-				free(file_data);
-				fclose(fd);
-				curl_easy_cleanup(curl);
-		    	con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-
-			char mpart1[4096] = "\0";
-  			snprintf(mpart1, sizeof(mpart1), "\nMedia multipart posting\n"
-				"--END_OF_PART\n"
-				"Content-Type: application/atom+xml\n\n"
-				"<entry xmlns='http://www.w3.org/2005/Atom'>\n"
-				"<title>%s</title>\n"
-                "<summary></summary>\n"
-                "<category scheme=\"http://schemas.google.com/g/2005#kind\"\n"
-                " term=\"http://schemas.google.com/photos/2007#photo\"/>"
-				"</entry>\n"
-				"--END_OF_PART\n"
-				"Content-Type: image/jpeg\n\n", title->ptr);
-
-			int mpart1size = strlen(mpart1);
-			int postdata_length = mpart1size + file_size + strlen("\n--END_OF_PART--");
-  			char *postdata = (char*)malloc(sizeof(char)*postdata_length);
-
-			if(postdata == NULL) {
-				free(file_data);
-				fclose(fd);
-				curl_easy_cleanup(curl);
-		    	con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-			
-			memcpy( postdata, mpart1, mpart1size);
-			memcpy( postdata + mpart1size, file_data, file_size);
-			memcpy( postdata + mpart1size + file_size, "\n--END_OF_PART--", strlen("\n--END_OF_PART--") );
-
-			free(file_data);
-			fclose(fd);
-			
-			struct curl_slist *headers = NULL;
-			headers = curl_slist_append(headers,"Content-Type: multipart/related; boundary=\"END_OF_PART\"");
-			headers = curl_slist_append(headers,"MIME-version: 1.0");
-			headers = curl_slist_append(headers,"Expect:");
-			headers = curl_slist_append(headers,"GData-Version: 2");
-			
-			char authHeader[1024] = "\0";
-			snprintf(authHeader, sizeof(authHeader), "Authorization: OAuth %s", auth_token->ptr);
-			headers = curl_slist_append(headers, authHeader);
-  
-			char content_length[1024] = "\0";
-			snprintf(content_length, sizeof(content_length), "Content-Length=%ld", file_size);
-			headers = curl_slist_append(headers, content_length);
-			
-			curl_easy_setopt(curl, CURLOPT_VERBOSE, 2);
-			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-			curl_easy_setopt(curl, CURLOPT_UPLOAD, 0);
-			curl_easy_setopt(curl, CURLOPT_POST, 1);
-			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1);
-
-			curl_easy_setopt(curl, CURLOPT_POSTFIELDS, postdata);
-  			curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, postdata_length);
-  			
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0);
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0);
-
-			#if 0
-			memset(&upload_response,0,sizeof(_buffer_t));
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, _picasa_api_buffer_write_func);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &upload_response);
-			#endif
-			
-			Cdbg(DBE, "Uploading...");
-			rt = curl_easy_perform(curl);
-			
-			curl_slist_free_all(headers);
-			
-			curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &response_result);
-
-			#if 0
-			if( response_result == 201 ){
-				Cdbg(DBE, "complete upload...%s", upload_response.data);
-				
-				xmlDocPtr xml = xmlParseDoc((xmlChar *)upload_response.data);
-				if(xml){
-					xmlNode *rootnode = xmlDocGetRootElement(xml);
-					Cdbg(1, "rootnode->name=%s", rootnode->name);
-					if (0 == xmlStrcmp(rootnode->name, BAD_CAST "entry")) {
-
-						xmlNodePtr entryChilds = rootnode->xmlChildrenNode;
-
-						if( entryChilds != NULL ){
-				        	do{
-								if ((!xmlStrcmp(entryChilds->name, BAD_CAST "id")) ){
-						        	// Get the photo id used in uri for update
-						            xmlChar *id= xmlNodeListGetString(xml, entryChilds->xmlChildrenNode, 1);
-						            if( xmlStrncmp(id, BAD_CAST "http://", 7) ){
-						            	buffer_photoid = buffer_init();
-										buffer_copy_string( buffer_photoid, id );
-										Cdbg(DBE, "buffer_photoid=%s", buffer_photoid->ptr);
-						            }
-						            xmlFree(id);
-
-									break;
-					          	}
-							}while( (entryChilds = entryChilds->next)!=NULL );
-      					}
-					}
-
-					xmlFreeDoc(xml);
-				}
-			}
-			#endif
-  			
-			/* Done. Cleanup. */ 
-			free(postdata);
-
-			#if 0
-			free(upload_response.data);
-			#endif
-			
-			curl_easy_cleanup(curl);
-		}
-		
-		con->http_status = ( response_result == 201 ) ? 200 : 501;
-		con->file_finished = 1;
-		return HANDLER_FINISHED;
-	}
-	
-	case HTTP_METHOD_UPLOADTOFLICKR:{
-		Cdbg(1, "do HTTP_METHOD_UPLOADTOFLICKR");
-
-#if EMBEDDED_EANBLE			
-		if(!con->srv_socket->is_ssl){
-			con->http_status = 403;
-			return HANDLER_FINISHED;
-		}
-#endif
-
-		buffer* filename = NULL;
-		buffer* title = NULL;
-		buffer* auth_token = NULL;
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "FILENAME"))) {
-			filename = ds->value;
-			buffer_urldecode_path(filename);
-
-			//- Check paramter
-			if( filename->used <= 1 ||
-				string_starts_with(filename->ptr, "../") ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TITLE"))) {
-			title = ds->value;
-			buffer_urldecode_path(title);
-
-			//- Check paramter
-			if( title->used > 20000 ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TOKEN"))) {
-			auth_token = ds->value;
-
-			//- Check paramter
-			if( buffer_is_empty(auth_token) ||
-				auth_token->used <= 1 ){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-#if 0
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "PHOTOSET"))) {
-			photoset = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-#endif		
-		//char api_key[100] = "37140360286c5cd9952023fa8b662a64";
-		//char secret[100] = "804b51d14d840d6e";
-		char api_key[100] = "c0466d7736e0275d062ce64aefaacfe0";
-		char secret[100] = "228e160cf8805246";
-
-		CURL *curl;
-		CURLcode rt;
-		struct curl_httppost *formpost = NULL;
-		struct curl_httppost *lastptr = NULL;
-		char md5[129];
-		char* response_str;
-		buffer* buffer_photoid = buffer_init();
-		
-		curl = curl_easy_init();
-		if(curl) {
-			Cdbg(1, "curl_easy_init OK");
-
-			/* Set Host to target in HTTP header, and set response handler
-		 	* function */
-			curl_easy_setopt(curl, CURLOPT_URL, "https://api.flickr.com/services/upload/");
-			/* curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L); */
-
-			/*
-			char input_string[1024] = "\0";
-			sprintf(input_string, "api_key%sauth_token%sdescription%stags%stitle%s", api_key, auth_token->ptr, description, tags, title);
-			Cdbg(1, "input_string=%s", input_string);
-			md5String(secret, input_string, md5);	
-			*/
-			
-			md5sum(md5, 7, secret, "api_key", api_key, "auth_token", auth_token->ptr, "title", title->ptr);			
-			Cdbg(1, "md5=%s", md5);
-			
-			/* Build the form post */
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "api_key",
-			             CURLFORM_COPYCONTENTS, api_key, CURLFORM_END);
-			
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "auth_token",
-			             CURLFORM_COPYCONTENTS, auth_token->ptr, CURLFORM_END);
-
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "api_sig",
-			             CURLFORM_COPYCONTENTS, md5, CURLFORM_END);
-			
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "title",
-			             CURLFORM_COPYCONTENTS, title->ptr, CURLFORM_END);
-
-			char photo_path[1024] = "\0";
-			snprintf(photo_path, sizeof(photo_path), "%s/%s", con->physical.path->ptr, filename->ptr);
-			Cdbg(1, "photo_path=%s", photo_path);
-
-			//- check file exists
-			if(!file_exist(photo_path)){
-				curl_easy_cleanup(curl);
-				curl_formfree(formpost);
-				buffer_free(buffer_photoid);
-				con->http_status = 404;
-				return HANDLER_FINISHED;
-			}
-							
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "photo",
-			             CURLFORM_FILE, photo_path, CURLFORM_END);
-
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0);
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0);
-			
-			curl_easy_setopt(curl, CURLOPT_HTTPPOST, formpost);
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_callback_func);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_str);
-			
-			Cdbg(1, "Uploading...");
-			rt = curl_easy_perform(curl);
-
-			#if 0
-			/* now extract transfer info */ 
-			double speed_upload, total_time;
-      		curl_easy_getinfo(curl, CURLINFO_SPEED_UPLOAD, &speed_upload);
-      		curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &total_time);
- 
-      		Cdbg(1, "Speed: %.3f bytes/sec during %.3f seconds, response_str=%s",
-              		speed_upload, total_time, response_str);
-			#endif
-			
-			xmlDocPtr xml = xmlParseMemory(response_str, strlen(response_str));
-			if(xml){
-				xmlNode *rootnode = xmlDocGetRootElement(xml);
-				
-				if (0 == xmlStrcmp(rootnode->name, BAD_CAST "rsp")) {
-
-					xmlChar *xml_stat = xmlGetProp(rootnode,(const xmlChar*) "stat"); 
-
-					if (0 == xmlStrcmp(xml_stat, BAD_CAST "ok")) {
-						
-						xmlNode *childnode;
-						for (childnode = rootnode->children; childnode; childnode = childnode->next) {
-							if (0 == xmlStrcmp(childnode->name, BAD_CAST "photoid")) {
-								xmlChar *photoid = xmlNodeGetContent(childnode);
-								buffer_copy_string( buffer_photoid, (char*)photoid );								
-								break;
-							}
-						}
-					}
-				}
-
-				xmlFreeDoc(xml);
-			}
-
-			free(response_str);
-			
-			/* Done. Cleanup. */ 
-			curl_easy_cleanup(curl);
-			curl_formfree(formpost);
-		}
-
-		if(!buffer_is_empty(buffer_photoid)){
-				
-			Cdbg(1, "buffer_photoid=%s", buffer_photoid->ptr);
-#if 0
-
-			//- set photo to photoset
-			//if(!buffer_is_empty(photoset)){
-			if(buffer_is_empty(photoset)){
-
-				char* response_str2;
-				struct curl_httppost *formpost2 = NULL;
-				struct curl_httppost *lastptr2 = NULL;
-				curl = curl_easy_init();
-				if(curl) {
-					curl_easy_setopt(curl, CURLOPT_URL, "http://api.flickr.com/services/rest/");
-							
-					md5sum(md5, 11, secret, "method", "flickr.photosets.addPhoto", "api_key", api_key, "auth_token", auth_token->ptr, "photoset_id", photoset->ptr, "photo_id", buffer_photoid->ptr); 		
-					Cdbg(1, "md5=%s, photoset=%s", md5, photoset->ptr);
-							
-					/* Build the form post */
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "method",
-								 CURLFORM_COPYCONTENTS, "flickr.photosets.addPhoto", CURLFORM_END);
-					
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "api_key",
-								 CURLFORM_COPYCONTENTS, api_key, CURLFORM_END);
-
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "photoset_id",
-								 CURLFORM_COPYCONTENTS, photoset->ptr, CURLFORM_END);
-
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "photo_id",
-								 CURLFORM_COPYCONTENTS, buffer_photoid->ptr, CURLFORM_END);
-					
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "auth_token",
-								 CURLFORM_COPYCONTENTS, auth_token->ptr, CURLFORM_END);
-				
-					curl_formadd(&formpost2, &lastptr2,
-								 CURLFORM_COPYNAME, "api_sig",
-								 CURLFORM_COPYCONTENTS, md5, CURLFORM_END);
-					
-					curl_easy_setopt(curl, CURLOPT_HTTPPOST, formpost2);
-
-					#if 1
-					rt = curl_easy_perform(curl);
-
-					if (rt) {
-						Cdbg(1, "An error occurred during upload! %s", curl_easy_strerror(rt));
-					}
-					#else
-					curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_callback_func);
-					curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_str2);							
-					Cdbg(1, "2", md5);
-					
-					rt = curl_easy_perform(curl);
-
-					Cdbg(1, "2, response_str2=%s", response_str2);
-					xmlDocPtr xml = xmlParseMemory(response_str2, strlen(response_str2));
-					if(xml){
-						xmlNode *rootnode = xmlDocGetRootElement(xml);
-								
-						if (0 == xmlStrcmp(rootnode->name, BAD_CAST "rsp")) {
-				
-							xmlChar *xml_stat = xmlGetProp(rootnode,(const xmlChar*) "stat"); 
-				
-							if (0 == xmlStrcmp(xml_stat, BAD_CAST "ok")) {
-								Cdbg(1, "set photoset OK...");
-							}
-				
-							xmlFreeDoc(xml);
-						}
-					}
-
-					free(response_str2);
-					#endif
-					
-					/* Done. Cleanup. */ 
-					curl_easy_cleanup(curl);
-					curl_formfree(formpost2);
-				}
-				
-			}
-#endif			
-			response_header_overwrite(srv, con, CONST_STR_LEN("Content-Type"), CONST_STR_LEN("text/xml; charset=\"utf-8\""));
-			
-			b = buffer_init();
-			
-			buffer_copy_string_len(b, CONST_STR_LEN("<?xml version=\"1.0\" encoding=\"utf-8\"?>"));
-			buffer_append_string_len(b,CONST_STR_LEN("<result>"));
-			buffer_append_string_len(b,CONST_STR_LEN("<photoid>"));
-			buffer_append_string_buffer(b,buffer_photoid);
-			buffer_append_string_len(b,CONST_STR_LEN("</photoid>"));
-			buffer_append_string_len(b,CONST_STR_LEN("</result>"));
-
-			chunkqueue_append_buffer(con->write_queue, b);
-			buffer_free(b);
-		
-			con->http_status = 200;
-		}
-		else
-			con->http_status = 501;
-
-		buffer_free(buffer_photoid);
-		
-		con->file_finished = 1;
-		return HANDLER_FINISHED;
-	}
-
-	case HTTP_METHOD_UPLOADTOTWITTER:{
-		Cdbg(DBE, "do HTTP_METHOD_UPLOADTOTWITTER");
-
-#if EMBEDDED_EANBLE			
-		if(!con->srv_socket->is_ssl){
-			con->http_status = 403;
-			return HANDLER_FINISHED;
-		}
-#endif
-
-		buffer* filename = NULL;
-		buffer* title = NULL;
-		buffer* auth_token = NULL;
-		buffer* auth_secret = NULL;
-		buffer* nonce = NULL;
-		buffer* timestamp = NULL;
-		buffer* signature = NULL;
-		buffer* photo_size_limit = NULL;
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "FILENAME"))) {
-			filename = ds->value;
-			buffer_urldecode_path(filename);
-
-			//- Check paramter
-			if( filename->used <= 1 ||
-				string_starts_with(filename->ptr, "../") ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TITLE"))) {
-			title = ds->value;
-			buffer_urldecode_path(title);
-
-			//- Check paramter
-			if( title->used > 20000 ){
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TOKEN"))) {
-			auth_token = ds->value;
-
-			//- Check paramter
-			if( buffer_is_empty(auth_token) ||
-				auth_token->used <= 1 ){				
-				con->http_status = 400;
-				return HANDLER_FINISHED;
-			}
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "SECRET"))) {
-			auth_secret = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "NONCE"))) {
-			nonce = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "TIMESTAMP"))) {
-			timestamp = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-		
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "SIGNATURE"))) {
-			signature = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-
-		if (NULL != (ds = (data_string *)array_get_element(con->request.headers, "PHOTOSIZELIMIT"))) {
-			photo_size_limit = ds->value;
-		} else {
-			con->http_status = 400;
-			return HANDLER_FINISHED;
-		}
-			
-		char consumer_key[100] = "hBQrdHdHClXylEI6by40DTMVA";
-		//char consumer_secret[100] = "2PlfH4Bx9XVZTYjOz3hoeqAY31aPUx916hU0R4gu0D0uCZ4Y4L";
-		
-		CURL *curl;
-		CURLcode rt;
-		struct curl_httppost *formpost = NULL;
-		struct curl_httppost *lastptr = NULL;
-		char* response_str = NULL;
-		long response_code = 0;
-		
-		curl = curl_easy_init();
-		if(curl) {
-			Cdbg(DBE, "curl_easy_init OK");
-
-			/* Set Host to target in HTTP header, and set response handler
-		 	* function */
-		 	//curl_easy_setopt(curl, CURLOPT_URL, "https://upload.twitter.com/1.1/statuses/update_with_media.json");
-			curl_easy_setopt(curl, CURLOPT_URL, "https://api.twitter.com/1.1/statuses/update_with_media.json");
-
-			struct curl_slist *headers = NULL;
-			char authHeader[1024] = "\0";
-			snprintf(authHeader, sizeof(authHeader), "Authorization: OAuth"
-				" oauth_consumer_key=\"%s\","
-				" oauth_nonce=\"%s\","
-				" oauth_signature_method=\"HMAC-SHA1\","
-				" oauth_timestamp=\"%s\","
-				" oauth_token=\"%s\","
-				" oauth_version=\"1.0\","
-				" oauth_signature=\"%s\"",
-				consumer_key,
-				nonce->ptr,
-				timestamp->ptr,
-				auth_token->ptr,
-				signature->ptr);
-			headers = curl_slist_append(headers, authHeader);
-			
-			headers = curl_slist_append(headers,"Content-Type: multipart/form-data");
-			
-			char photo_path[1024] = "\0";
-			snprintf(photo_path, sizeof(photo_path), "%s/%s", con->physical.path->ptr, filename->ptr);
-			Cdbg(DBE, "photo_path=%s", photo_path);
-
-			FILE *fd;
- 			fd = fopen(photo_path, "rb"); /* open file to upload */ 
-		  	if(!fd) {
-				curl_easy_cleanup(curl);
-		    	con->http_status = 404;
-				return HANDLER_FINISHED;
-		 	}
-
-			/* to get the file size */
-			struct stat the_file_info;
-  			if(fstat(fileno(fd), &the_file_info) != 0) {
-				fclose(fd);
-				curl_easy_cleanup(curl);
-		    	con->http_status = 404;
-				return HANDLER_FINISHED;
-			}
-
-			long file_size = the_file_info.st_size;
-			long l_photo_size_limit = atol(photo_size_limit->ptr);
-			fclose(fd);
-
-			if(file_size>=l_photo_size_limit){
-				curl_easy_cleanup(curl);
-		    	con->http_status = 501;
-				return HANDLER_FINISHED;
-			}
-
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "status",
-			             CURLFORM_COPYCONTENTS, title->ptr, CURLFORM_END);
-			
-			curl_formadd(&formpost, &lastptr,
-			             CURLFORM_COPYNAME, "media[]",
-			             CURLFORM_FILE, photo_path, CURLFORM_END);
-			
-			curl_easy_setopt(curl, CURLOPT_VERBOSE, 2);
-			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0);
-			curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0);
-			
-			curl_easy_setopt(curl, CURLOPT_HTTPPOST, formpost);
-						
-			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_callback_func);
-			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_str);
-						
-			Cdbg(DBE, "Uploading...");
-			rt = curl_easy_perform(curl);
-			
-			curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &response_code);
-			
-			Cdbg(DBE, "response_code=%d, response_str = %s", response_code, response_str);
-			
-			free(response_str);
-			
-			/* Done. Cleanup. */ 
-			curl_easy_cleanup(curl);
-			curl_formfree(formpost);
-		}
-
-		
-		if(response_code==200){
-			con->http_status = 200;
-		}
-		else
-			con->http_status = 501;
-
-		con->file_finished = 1;
-		return HANDLER_FINISHED;
-	}
-#endif /* end ENABLE_METHOD_UPLOAD */
 
 	default:
 		break;

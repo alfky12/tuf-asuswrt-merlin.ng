@@ -320,8 +320,24 @@ int main(int argc, char *argv[]) {
 	// ****
 	fprintf(fp, "compress.cache-dir          = \"/tmp/lighttpd/compress/\"\n");
 	fprintf(fp, "compress.filetype           = ( \"application/x-javascript\", \"text/css\", \"text/html\", \"text/plain\" )\n");
+	//- compress.max-filesize defaults to 0 (mod_compress.c: s->compress_max_filesize),
+	//- which disables the size check entirely, not "no limit safely enforced" -
+	//- any file under a compressible mimetype served from a USB/SMB share
+	//- (user-controlled content, not just this app's own assets) got gzip'd
+	//- into this cache-dir (backed by tmpfs, i.e. RAM) with no cap, regardless
+	//- of size. Value is in KB (mod_compress.c compares against st_size >> 10).
+	fprintf(fp, "compress.max-filesize       = 1024\n");
 
 	fprintf(fp, "aicloud.max-sharelink             = 15\n");
+
+	//- lighttpd's compiled-in default for this is enabled (configfile.c:
+	//- s->follow_symlink = 1), and none of the $SERVER["socket"]/$HTTP["url"]
+	//- blocks below override it - so a symlink placed anywhere under a USB
+	//- mount (or an AiDisk/SMB share) got followed by this process, which
+	//- runs as root the whole time (server.username/server.groupname are
+	//- never set anywhere either) - completely escaping the USB mount, as
+	//- root. Set at this global level so every block below inherits it.
+	fprintf(fp, "server.follow-symlink = \"disable\"\n");
 
 	// **** SambaDav setting
 	fprintf(fp, "$SERVER[\"socket\"]==\":%s\"{\n", get_webdav_http_port());

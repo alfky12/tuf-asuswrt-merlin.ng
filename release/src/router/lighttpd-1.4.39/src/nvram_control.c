@@ -1756,7 +1756,11 @@ char *nvram_get_uamsecret(const char *str)
 #ifdef USE_TCAPI
 	// Todo
 #else
-	if (!strncmp(str, nvram_get("chilli_net"), 11))
+	//- str (the caller's uamip parameter) and nvram_get("chilli_net") can
+	//- both be NULL (uamip absent from the request, or the nvram value
+	//- simply never set) - strncmp() on either would crash.
+	const char *chilli_net = nvram_get("chilli_net");
+	if (str != NULL && chilli_net != NULL && !strncmp(str, chilli_net, 11))
 	{
 		return nvram_get("chilli_uamsecret");
 	}

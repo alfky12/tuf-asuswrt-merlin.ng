@@ -661,11 +661,29 @@ int http_request_parse(server *srv, connection *con) {
 			case ' ':
 			case '\t':
 				if (i == first) {
-					is_key = 0;
-					in_folding = 1;
-					value = cur;
+					//- Obsolete line folding (RFC 7230 SS3.2.4 - a continuation
+					//- line starting with whitespace, merged into the previous
+					//- header's value). Supporting it here requires appending
+					//- into an already-parsed header's buffer, which can
+					//- realloc() and invalidate raw char* pointers this parser
+					//- caches elsewhere (http_if_modified_since,
+					//- http_if_none_match, http_range) for the rest of the
+					//- request - a use-after-free. RFC 7230 explicitly permits
+					//- rejecting it outright instead of attempting to support
+					//- it safely.
+					con->http_status = 400;
+					con->keep_alive = 0;
+					con->response.keep_alive = 0;
 
-					break;
+					if (srv->srvconf.log_request_header_on_error) {
+						log_error_write(srv, __FILE__, __LINE__, "s", "obsolete line folding rejected -> 400");
+
+						log_error_write(srv, __FILE__, __LINE__, "Sb",
+							"request-header:\n",
+							con->request.request);
+					}
+
+					return 0;
 				}
 
 

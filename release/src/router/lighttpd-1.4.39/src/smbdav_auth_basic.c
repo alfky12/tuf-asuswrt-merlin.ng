@@ -38,6 +38,7 @@
 /* smb_auth.c */
 extern void smbc_wrapper_response_401(server *srv, connection *con);
 extern int smbc_parser_basic_authentication(server *srv, connection* con, char** username,  char** password);
+extern void generate_asus_token(buffer *b);
 /* disk_data.c */
 extern int compare_passwd_in_shadow(const char *username, const char *passwd);
 
@@ -234,8 +235,15 @@ handler_t basic_authentication_handler(server *srv, connection *con, plugin_data
 	if(con->smb_info->qflag == SMB_HOST_QUERY) {
 		//data_string *ds2 = (data_string *)array_get_element(con->request.headers, "user-Agent");	
 	
-		//- MUST login again more than 30 minutes
-		if(result>1800){
+		//- MUST login again more than 30 minutes since the last successful
+		//- login - but only for a session that has actually authenticated
+		//- before. auth_time defaults to 0 (never set) until the first
+		//- successful login below sets it, so without the is_authed guard
+		//- this fired unconditionally on a brand-new/never-authenticated
+		//- smb_info (difftime(cur_time, 0) is always > 1800), sending it
+		//- straight to error_401 before it ever reached the credential
+		//- check that would set auth_time - a permanent login loop.
+		if(con->smb_info->is_authed && result>1800){
 			goto error_401;
 		}
 		
@@ -446,19 +454,42 @@ handler_t basic_authentication_handler(server *srv, connection *con, plugin_data
 		buffer_copy_buffer(con->smb_info->password, pass);
 		Cdbg(DBE, "save username=[%s], time=[%d] to con->smb_info", con->smb_info->username->ptr, con->smb_info->auth_time);
 	}
-	
+
+	//- Credentials for this request were just freshly verified (not reused
+	//- from the cached smb_info) -> (re)issue a server-generated asus_token
+	//- and hand it to the client via Set-Cookie. A token must never be
+	//- accepted or derived from anything the client sent in this request.
+	if (!get_account_from_smb_info) {
+		buffer *cookie;
+
+		generate_asus_token(con->smb_info->asus_token);
+
+		cookie = buffer_init_string("asus_token=");
+		buffer_append_string_buffer(cookie, con->smb_info->asus_token);
+		//- Max-Age matches the 30-minute server-side auth_time timeout above,
+		//- so the cookie outlives a full browser restart within that window
+		//- instead of vanishing as an unbounded session cookie would.
+		buffer_append_string(cookie, "; Path=/; Max-Age=1800; SameSite=Strict");
+		response_header_overwrite(srv, con, CONST_STR_LEN("Set-Cookie"), CONST_BUF_LEN(cookie));
+		buffer_free(cookie);
+	}
+
 	buffer_free(user);
 	buffer_free(pass);
-	
+
 	return HANDLER_UNSET;
 
 error_401:
 	buffer_free(user);
 	buffer_free(pass);
-	
-	if(con->smb_info)
-		con->smb_info->auth_time = time(NULL);
-	
+
+	//- auth_time is "last successful login" - a failed attempt must not
+	//- extend it (that would let an attacker who merely keeps sending
+	//- wrong credentials indefinitely postpone the 30-minute forced
+	//- re-login check above). last_active was already touched for this
+	//- request in aicloud_connection_smb_info_init(), before this handler
+	//- was even called - nothing further to update here on failure.
+
 	smbc_wrapper_response_401(srv, con);
 	
 	return HANDLER_FINISHED;
