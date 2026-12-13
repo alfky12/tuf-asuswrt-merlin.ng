@@ -112,9 +112,13 @@ httpinfo_t htinfo;
 static int strnicmp(const char *cs, const char *ct, size_t count)
 {
 	register signed char __res = 0;
+	unsigned char c1, c2;
 
+	/* toupper() evaluates its argument more than once: never pass *p++ */
 	while (count) {
-		if ((__res = toupper(*cs) - toupper(*ct++)) != 0 || !*cs++) {
+		c1 = *cs++;
+		c2 = *ct++;
+		if ((__res = toupper(c1) - toupper(c2)) != 0 || !c1) {
 			break;
 		}
 		count--;
@@ -164,13 +168,40 @@ static int find_pattern2(const char *data, size_t dlen,
 
 	/* Here, it means patten match!! */
 	*numoff=i + plen;
-	for (j = *numoff, k = 0; data[j] != term; j++, k++)
-	    if (j > dlen) return -1 ;	/* no terminal char */
+	for (j = *numoff, k = 0; j < dlen && data[j] != term; j++, k++)
+	    ;
+	if (j >= dlen)
+	    return -1;	/* no terminal char */
 
 	*numlen = k;
 	return 1;
     }
     return 0;
+}
+
+/*
+ * Locate the TCP payload of a packet whose TCP header starts thoff bytes past
+ * skb->data. Header and payload are bounded to the linear area (skb_headlen()
+ * never exceeds skb->len), so a bogus doff or IP length cannot move the payload
+ * past the end of the packet. Returns NULL if the TCP header is not in bounds.
+ */
+static unsigned char *get_tcp_payload(const struct sk_buff *skb,
+	unsigned int thoff, unsigned int *datalen)
+{
+    const struct tcphdr *tcph;
+    unsigned int headlen = skb_headlen(skb);
+    unsigned int tcphlen;
+
+    if (thoff > headlen || headlen - thoff < sizeof(struct tcphdr))
+	return NULL;
+
+    tcph = (const struct tcphdr *)(skb->data + thoff);
+    tcphlen = tcph->doff * 4;
+    if (tcphlen < sizeof(struct tcphdr) || tcphlen > headlen - thoff)
+	return NULL;
+
+    *datalen = headlen - thoff - tcphlen;
+    return skb->data + thoff + tcphlen;
 }
 
 #if 0
@@ -214,19 +245,19 @@ static int mangle_http_header(const struct sk_buff *skb, int flags)
 }
 #endif
 
-static int get_http_info(const struct sk_buff *skb, int flags, httpinfo_t *info)
+static int get_http_info(const struct sk_buff *skb, unsigned int thoff, int flags, httpinfo_t *info)
 {
-    struct iphdr *iph = ip_hdr(skb);
-    struct tcphdr *tcph = (void *)iph + iph->ihl*4;
-    unsigned char *data = (void *)tcph + tcph->doff*4;
-    unsigned int datalen = (skb)->len - (iph->ihl*4) - (tcph->doff*4);
+    unsigned char *data;
+    unsigned int datalen;
 
     int found, offset;
     int hostlen, pathlen;
     int ret = 0;
 
 
-    SPARQ_LOG("%s: seq=%u\n", __FUNCTION__, ntohl(tcph->seq));
+    data = get_tcp_payload(skb, thoff, &datalen);
+    if (!data)
+	return ret;
 
     /* Basic checking, is it HTTP packet? */
     if (datalen < 10)
@@ -284,19 +315,19 @@ static int get_http_info(const struct sk_buff *skb, int flags, httpinfo_t *info)
     return ret;
 }
 
-static int get_http_info6(const struct sk_buff *skb, int flags, httpinfo_t *info)
+static int get_http_info6(const struct sk_buff *skb, unsigned int thoff, int flags, httpinfo_t *info)
 {
-    struct ipv6hdr *ip6h = ipv6_hdr(skb);
-    struct tcphdr *tcph = tcp_hdr(skb);
-    unsigned char *data = (void *)tcph + tcph->doff*4;
-    unsigned int datalen = ntohs(ip6h->payload_len);
+    unsigned char *data;
+    unsigned int datalen;
 
     int found, offset;
     int hostlen, pathlen;
     int ret = 0;
 
 
-    SPARQ_LOG("%s: seq=%u\n", __FUNCTION__, ntohl(tcph->seq));
+    data = get_tcp_payload(skb, thoff, &datalen);
+    if (!data)
+	return ret;
 
     /* Basic checking, is it HTTP packet? */
     if (datalen < 10)
@@ -388,6 +419,10 @@ static bool match(const struct sk_buff *skb, struct xt_action_param *par)
 	if (!ip || info->len < 1)
 	    return 0;
 
+	/* Only the first fragment of a TCP packet carries the TCP header */
+	if (ip->protocol != IPPROTO_TCP || par->fragoff != 0)
+	    return 0;
+
 	SPARQ_LOG("\n************************************************\n"
 		"%s: type=%s\n", __FUNCTION__, (info->type == IPT_WEBSTR_URL)
 		? "IPT_WEBSTR_URL"  : (info->type == IPT_WEBSTR_HOST)
@@ -425,7 +460,7 @@ static bool match(const struct sk_buff *skb, struct xt_action_param *par)
 	}
 
 	/* Get the http header info */
-	if (get_http_info(skb, flags, &htinfo) < 1)
+	if (get_http_info(skb, par->thoff, flags, &htinfo) < 1)
 	    return 0;
 
 	/* Check if the http header content contains the forbidden keyword */
@@ -516,6 +551,10 @@ static bool match6(const struct sk_buff *skb, struct xt_action_param *par)
 	if (!ip6 || info->len < 1)
 	    return 0;
 
+	/* thoff is only located by ip6_tables when the rule has "-p tcp" */
+	if (par->thoff == 0 || par->fragoff != 0)
+	    return 0;
+
 	SPARQ_LOG("\n************************************************\n"
 		"%s: type=%s\n", __FUNCTION__, (info->type == IPT_WEBSTR_URL)
 		? "IPT_WEBSTR_URL"  : (info->type == IPT_WEBSTR_HOST)
@@ -548,7 +587,7 @@ static bool match6(const struct sk_buff *skb, struct xt_action_param *par)
 	}
 
 	/* Get the http header info */
-	if (get_http_info6(skb, flags, &htinfo) < 1)
+	if (get_http_info6(skb, par->thoff, flags, &htinfo) < 1)
 	    return 0;
 
 	/* Check if the http header content contains the forbidden keyword */
