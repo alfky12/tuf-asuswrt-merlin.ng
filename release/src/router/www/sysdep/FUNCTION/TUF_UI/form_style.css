@@ -167,7 +167,8 @@
 	text-align:center;
 }
 .FormTable_table td{
-	background-color:transparent;
+	/* background-color:transparent; */
+	background-color: rgb(66, 66, 66);
 	text-align:center;
 	/*border: 1px solid #222;*/
 	border-collapse: collapse;
@@ -679,14 +680,14 @@ form{
 }
 
 .list_table{
-	border: 1px solid rgb(76,76,76);
+	border: 0px solid rgb(76,76,76);
 	border-collapse: collapse;
 	background-color:rgb(55,55,55);
 	text-align:center;
 	font-size:12px;
 }
 .list_table td{
-	border-bottom: 1px solid #FFF;
+	/* border-bottom: 1px solid #FFF; */
 	border-collapse: collapse;
 	height:25px;
 }
@@ -1192,6 +1193,14 @@ padding-top:1px;
 	background-image:url(images/wifi_hw_sw.png);
 	background-repeat:no-repeat;
 	background-position:2px 2px;
+	height:29px;
+	width:30px;
+	cursor: pointer;
+}
+.wifihwswstatuspartial{
+	background-image:url(images/wifi_hw_sw.png);
+	background-repeat:no-repeat;
+	background-position:2px -73px;
 	height:29px;
 	width:30px;
 	cursor: pointer;
@@ -2025,14 +2034,14 @@ padding-top:1px;
 
 .content_bg{
 	/* background: rgba(17, 17, 17, .5); */
-	background: rgba(45, 45, 45, .5);
+	background: rgba(34, 34, 34, .5);
 }
 .divide_line{
 	border: 1px solid #FFF;
 }
 [bgcolor="#4D595D"]{
 	/* background: rgba(17, 17, 17, .5); */
-	background: rgba(45, 45, 45, .5);
+	background: rgba(34, 34, 34, .5);
 }
 .block_bg{
 	background: transparent;
@@ -2045,7 +2054,7 @@ padding-top:1px;
 }
 .control_bg{
 	/* background: rgba(17, 17, 17, .5); */
-	background: rgba(45, 45, 45, .5);
+	background: rgba(34, 34, 34, .5);
 }
 .tab_font_color{
 	color: #FFF;
@@ -2053,9 +2062,23 @@ padding-top:1px;
 .pop_div_bg{
 	background-color: rgb(33,33,33);
 }
+.pop_div_container{
+	position: absolute;
+	left: 0;
+	right: 0;
+	margin: auto;
+	-webkit-border-radius: 5px;
+	-moz-border-radius: 5px;
+	border-radius: 5px;
+	z-index: 200;
+	width: 70%;
+	max-width: 740px;
+	box-shadow: 3px 3px 10px #000;
+	display: none;
+}
 .analysis_bg, .web_frame{
 	/* background: rgba(17, 17, 17, .5); */
-	background: rgba(45, 45, 45, .95);
+	background: rgba(34, 34, 34, .95);
 	border: 1px solid #92650F;
 }
 .tm_title_bg{
@@ -2118,10 +2141,10 @@ padding-top:1px;
 	background: #354248;
 }
 .quotabar{
-	background: #8DB6D8;
-	background: -webkit-linear-gradient(#8DB6D8 0%, #7FACD3 49%, #6C9AC7 50%, #6998C5 51%, #6998C5 100%);
-	background: -o-linear-gradient(#8DB6D8 0%, #7FACD3 49%, #6C9AC7 50%, #6998C5 51%, #6998C5 100%);
-	background: linear-gradient(#8DB6D8 0%, #7FACD3 49%, #6C9AC7 50%, #6998C5 51%, #6998C5 100%);
+	background: #0bc8ff;
+	background: -webkit-linear-gradient(to right, #0bc8ff 0%, #0039ff 100%);
+	background: -o-linear-gradient(to right, #0bc8ff 0%, #0039ff 100%);
+	background: linear-gradient(to right, #0bc8ff 0%, #0039ff 100%);
 }
 .splitLine{
 	background: #CEC1C7;

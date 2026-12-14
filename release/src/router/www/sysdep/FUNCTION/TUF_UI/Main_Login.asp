@@ -34,7 +34,7 @@ body{
 .logo-container{
 	display: flex;
 	align-items: center;
-	margin-left: 150px;
+	margin-left: 130px;
 }
 .logo-container-odm{
 	display: flex;
@@ -58,6 +58,7 @@ body{
 }
 .logo-rog{
 	background:url('./images/New_ui/TUF-logo.png') no-repeat;
+	background-position: 10px 0;
 }
 .logo-odm{
 	background:url('./images/New_ui/COD_logo.png') no-repeat;
@@ -246,6 +247,7 @@ body{
 }
 .logo-rog{
 	margin: 0 auto;
+	background-position: 0 0;
 }
 .logo-odm{
 	display:none;
@@ -267,7 +269,7 @@ body{
 	padding: 10px 0 0 0; 
 }
 .login-btn-bg, .login-btn-bg-odm{
-	width: 95%;
+	/*width: 93%;*/
 	background-size: 100%;
 }
 .login-btn-bg{
@@ -431,12 +433,18 @@ var remaining_time_show;
 var countdownid, rtime_obj;
 var redirect_page = login_info.page;
 var cloud_file = '<% get_parameter("file"); %>';
+if ('<% nvram_get("http_dut_redir"); %>' == '1') {
 var isRouterMode = ('<% nvram_get("sw_mode"); %>' == '1') ? true : false;
 
 var header_info = [<% get_header_info(); %>][0];
 var ROUTERHOSTNAME = '<#Web_DOMAIN_NAME#>';
+const getQueryString = function(name){
+    var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+    var r = window.location.search.substr(1).match(reg);
+    if (r != null) return unescape(r[2]); return null;
+};
 var domainNameUrl = header_info.protocol+"://"+ROUTERHOSTNAME+":"+header_info.port;
-var chdom = function(){window.location.href=domainNameUrl};
+var chdom = function(){if(getQueryString("redirct")!=="false")window.location.href=domainNameUrl};
 (function(){
 	if(ROUTERHOSTNAME !== header_info.host && ROUTERHOSTNAME != "" && isRouterMode){
 		setTimeout(function(){
@@ -444,6 +452,7 @@ var chdom = function(){window.location.href=domainNameUrl};
 		}, 1);
 	}
 })();
+}
 
 <% login_state_hook(); %>
 
