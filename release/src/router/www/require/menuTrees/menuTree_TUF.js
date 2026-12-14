@@ -123,7 +123,8 @@ define(function(){
 				index: "menu_BandwidthMonitor",
 				tab: [
 						{url: "AdaptiveQoS_Bandwidth_Monitor.asp", tabName: "<#Bandwidth_monitor#>"},
-						{url: "QoS_EZQoS.asp", tabName: "<#Adaptive_QoS#>"},
+						{url: "QoS_EZQoS.asp", tabName: "<#menu5_3_2#>"},
+						{url: "QoS_Stats.asp", tabName: "Classification"},
 						{url: "AdaptiveQoS_WebHistory.asp", tabName: "<#Adaptive_History#>"},
 						{url: "AdaptiveQoS_ROG.asp", tabName: "<table style='margin-top:-7px;'><tr><td><img src='/images/ROG_Logo.png' style='border:0px;width:32px;'></td><td>ROG First</td></tr></table>"},
 						{url: "Main_Spectrum_Content.asp", tabName: "<#Spectrum_title#>"},
@@ -141,6 +142,8 @@ define(function(){
 						{url: "Main_TrafficMonitor_realtime.asp", tabName: "<#traffic_monitor#>"},
 						{url: "Main_TrafficMonitor_last24.asp", tabName: "__INHERIT__"},
 						{url: "Main_TrafficMonitor_daily.asp", tabName: "__INHERIT__"},
+						{url: "Main_TrafficMonitor_monthly.asp", tabName: "__INHERIT__"},
+						{url: "Main_TrafficMonitor_settings.asp", tabName: "__INHERIT__"},
 						{url: "AdaptiveQoS_TrafficLimiter.asp", tabName: "Traffic Limiter"},
 						{url: "NULL", tabName: "__INHERIT__"}
 				]
@@ -154,6 +157,7 @@ define(function(){
 					{url: "mediaserver.asp", tabName: "<#UPnPMediaServer#>"},
 					{url: "Advanced_AiDisk_samba.asp", tabName: "<#menu5_4_1#>".concat(WebDav_support?" / <#Cloud_Disk#>":"")},
 					{url: "Advanced_AiDisk_ftp.asp", tabName: "<#menu5_4_2#>"},
+					{url: "Advanced_AiDisk_NFS.asp", tabName: "NFS Exports"},
 					{url: "PrinterServer.asp", tabName: "__INHERIT__"},
 					{url: "Advanced_Modem_Content.asp", tabName: "__INHERIT__"},
 					{url: "Advanced_TimeMachine.asp", tabName: "__INHERIT__"},
@@ -259,8 +263,13 @@ define(function(){
 				menuName: "VPN",
 				index: "menu_VPN",
 				tab: [
+					{url: "Advanced_VPNStatus.asp", tabName: "VPN Status"},
+					{url: "Advanced_VPNDirector.asp", tabName: "VPN Director"},
 					{url: "Advanced_VPNServer_Content.asp", tabName: "<#BOP_isp_heart_item#>"},
+					{url: "Advanced_VPN_OpenVPN.asp", tabName: "__INHERIT__"},
 					{url: "Advanced_VPNClient_Content.asp", tabName: (vpn_fusion_support) ? "<#VPN_Fusion#>" : "<#vpnc_title#>"},
+					{url: "Advanced_OpenVPNClient_Content.asp", tabName: "__INHERIT__"},
+					{url: "Advanced_WireguardClient_Content.asp", tabName: "__INHERIT__"},
 					{url: "Advanced_TOR_Content.asp", tabName: "TOR"},
 					{url: "Advanced_Instant_Guard.asp", tabName: "<#Instant_Guard_title#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
@@ -322,6 +331,7 @@ define(function(){
 					{url: "Main_Netstat_Content.asp", tabName: "Netstat"},
 					{url: "Main_WOL_Content.asp", tabName: "<#NetworkTools_WOL#>"},
 					{url: "Advanced_Smart_Connect.asp", tabName: "<#smart_connect_rule#>"},
+					{url: "Advanced_Wireless_Survey.asp", tabName: "Site Survey"},
 					{url: "NULL", tabName: "__INHERIT__"}
 				]
 			}
@@ -330,6 +340,10 @@ define(function(){
 		exclude: {
 			menus: function(){
 				var retArray = [];
+
+				if(!nfsd_support){
+					retArray.push("Advanced_AiDisk_NFS.asp");
+				}
 
 				if(!dnsfilter_support){
 					retArray.push("DNSDirector.asp");
@@ -561,6 +575,12 @@ define(function(){
 
 				if(!vpnc_support){
 					retArray.push("Advanced_VPNClient_Content.asp");
+				}
+
+				if(!openvpnd_support){
+					retArray.push("Advanced_VPN_OpenVPN.asp");
+					retArray.push("Advanced_OpenVPNClient_Content.asp");
+					retArray.push("Advanced_VPNDirector.asp");
 				}
 
 				if(!isSupport("Instant_Guard"))

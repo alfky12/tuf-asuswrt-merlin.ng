@@ -807,8 +807,10 @@ function showDiskInfo(device){
 		percentbar = simpleNum2((device.totalSize - device.totalUsed)/device.totalSize*100);
 		percentbar = Math.round(100 - percentbar);
 
-		dec_html_code += '<div id="diskquota" align="left" style="margin-top:5px;margin-bottom:10px;">\n';
-		dec_html_code += '<div class="quotabar" style="width:'+ percentbar +'%;height:13px;"></div>';
+		dec_html_code += '<div style=\"display:flex;align-items:center;justify-content:center;margin-top:5px;margin-bottom:10px\">\n';
+		dec_html_code += '<div class=\"bar-container\">\n';
+		dec_html_code += '<div class=\"core-color-container ram-color\" style=\"width:'+ percentbar +'%\"></div>\n';
+		dec_html_code += '</div>\n';
 		dec_html_code += '</div>\n';
 	}
 	else{
@@ -990,7 +992,7 @@ function clickEvent(obj){
 
 	if(lastClicked){
 		if(lastClicked.id.indexOf("USBdisk") > 0)
-			lastClicked.style.backgroundPosition = '0 0';
+			lastClicked.style.backgroundPosition = '0 5px';
 		else if(lastClicked.id.indexOf("iconRouter") >= 0){
 			lastClicked.style.backgroundPosition = '35% -3%';
 		}
@@ -1098,12 +1100,11 @@ function check_status(_device){
 		document.getElementById('iconUSBdisk_'+diskOrder).style.backgroundImage = "url(/images/New_ui/networkmap/M2.png)";
 	else 
 		document.getElementById('iconUSBdisk_'+diskOrder).style.backgroundImage = "url(/images/New_ui/networkmap/USB_2.png)";
-	document.getElementById('iconUSBdisk_'+diskOrder).style.backgroundPosition = '0 0';
+	document.getElementById('iconUSBdisk_'+diskOrder).style.backgroundPosition = '0 5px';
 	document.getElementById('iconUSBdisk_'+diskOrder).style.backgroundSize = "100%";
 
-	if(!rog_support)
-		document.getElementById('ring_USBdisk_'+diskOrder).style.backgroundImage = "url(/images/New_ui/networkmap/white_04.gif)";
 	
+	document.getElementById('ring_USBdisk_'+diskOrder).style.backgroundImage = "none";
 	document.getElementById('ring_USBdisk_'+diskOrder).style.display = "";
 
 	if(!diskUtility_support)
@@ -2602,7 +2603,7 @@ function copyDdnsName(e) {
 		<div id="NM_shift" style="margin-top:-140px;"></div>
 		<div id="NM_table" class="NM_table" >
 		<div id="NM_table_div" style="background-color:rgba(0,0,0,.5);height:805px;">
-			<div style="width:51%;float:left;background:url('images/New_ui/networkmap/networkmap_bg.png') no-repeat rgba(0,0,0,.5);background-position-x: 4px; height:805px;">
+			<div style="width:51%;float:left;background:url('images/New_ui/networkmap/networkmap_bg.png') no-repeat /*rgba(0,0,0,.5)*/;background-position-x: 4px; height:805px;">
 			<table id="_NM_table" border="0" cellpadding="0" cellspacing="0" style="opacity:.95;margin-left:-30px;" >
 				<tr>
 					<td width="40px" rowspan="11" valign="center"></td>
@@ -2791,18 +2792,18 @@ function copyDdnsName(e) {
 						<script>
 							(function(){
 								setTimeout(function(){
-									$('#statusframe').attr('src', '/device-map/router.asp').show();
+									$('#statusframe').attr('src', '/device-map/router_status.asp').show();
 									const get_header_info = httpApi.hookGet("get_header_info");
 									const domain = `${get_header_info.protocol}://${get_header_info.host}`;
 									const domain_w_port = `${get_header_info.protocol}://${get_header_info.host}:${get_header_info.port}`;
 
 									let messageTimeout;
 									messageTimeout = setTimeout(() => {
-										document.getElementById("statusframe").src = "/device-map/router.asp";
+										document.getElementById("statusframe").src = "/device-map/router_status.asp";
 									}, 5000);
 
 									window.addEventListener('message', function(event){
-										if(event.data == `router.asp`){
+										if(event.data == `router_status.asp`){
 											const has_port = /:\d+$/.test(event.origin);
 											if(has_port){
 												if(event.origin !== domain_w_port){
