@@ -1,23 +1,10 @@
 name: Images 
 run-name: "Building images 🚀"
 on:
-  push:
-    # Only master and tags need a push build.  Feature branches are built
-    # through their pull request, so pushing a branch that also has an open
-    # PR does not start the same build twice.
-    # Path filters are not evaluated for tag pushes, so tags still build.
-    branches:
-      - master
-    tags:
-      - '**'
-    paths-ignore:
-      - 'updates/**'
-      - '**/*.md'
-  pull_request:
   workflow_dispatch:
     inputs:
       model:
-        description: "Model id to build (e.g. rt-ax92u). Leave empty to build all models."
+        description: "Model id to build (e.g. tuf-ax3000). Leave empty to build all models."
         required: false
         default: ""
         type: string
@@ -40,7 +27,7 @@ jobs:
       steps:
         # Matrix cannot be used in a job-level "if", so filter the entries
         # here. An empty input builds everything; model=<id> selects only the
-        # matching entry (for example rt-ax92u).
+        # matching entry (for example tuf-ax3000).
         - name: Select matrix entries
           id: matrix
           env:
@@ -48,20 +35,9 @@ jobs:
           run: |
             set -euo pipefail
             entries=(
-              '{"model":"rt-ax92u","asset":"RT-AX92U","sdk":"src-rt-5.02axhnd","ui":"default","skip":false}'
-              '{"model":"dsl-ax82u","asset":"DSL-AX82U","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax5400","asset":"TUF-AX5400","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
               '{"model":"tuf-ax5400","asset":"TUF-AX5400","sdk":"src-rt-5.02axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"tuf-ax3000","asset":"TUF-AX3000","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
               '{"model":"tuf-ax3000","asset":"TUF-AX3000","sdk":"src-rt-5.02axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"rt-ax82u","asset":"RT-AX82U","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax95q","asset":"RT-AX95Q","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-axe95q","asset":"RT-AXE95Q","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax82u_v2","asset":"RT-AX82U_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax5400","asset":"RT-AX5400","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax3000_v2","asset":"TUF-AX3000_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
               '{"model":"tuf-ax3000_v2","asset":"TUF-AX3000_V2","sdk":"src-rt-5.04axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"rt-ax58u_v2","asset":"RT-AX58U_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
             )
 
             # Every entry must be valid JSON and carry the packaging model used
@@ -82,7 +58,7 @@ jobs:
                 fi
               done
               if [ "${#selected[@]}" -eq 0 ]; then
-                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: rt-ax92u, dsl-ax82u, tuf-ax5400, tuf-ax3000, rt-ax82u, rt-ax95q, rt-axe95q, rt-ax82u_v2, rt-ax5400, tuf-ax3000_v2, rt-ax58u_v2."
+                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: tuf-ax5400, tuf-ax3000, tuf-ax3000_v2."
                 exit 1
               fi
               entries=("${selected[@]}")
