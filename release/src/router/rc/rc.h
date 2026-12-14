@@ -205,6 +205,9 @@ extern char wan6face[];
 #endif
 
 /* services.c */
+#define RC_SERVICE_STOP 0x01
+#define RC_SERVICE_START 0x02
+
 extern int g_reboot;
 extern int wan_phyid;
 #if defined(RTCONFIG_JFFS2) || defined(RTCONFIG_JFFSV1) || defined(RTCONFIG_BRCM_NAND_JFFS2)
@@ -2234,6 +2237,24 @@ void free_usb_devices(usb_device_info_t **device_list);
 #endif
 
 // dsl_fb.c
+
+#ifdef RTCONFIG_DBLOG
+enum {
+	DBLOG_STATE_INIT = 0
+	,DBLOG_STATE_RUN = 1
+	,DBLOG_STATE_REBOOT = 2
+	,DBLOG_STATE_PAUSE = 3
+	,DBLOG_STATE_STOP = 4
+	,DBLOG_STATE_FINISH = 5
+	,DBLOG_STATE_SENDMAIL_SUCCESS
+	,DBLOG_STATE_SENDMAIL_FAIL_SMTP
+	,DBLOG_STATE_SENDMAIL_FAIL_DISK_SPACE
+	,DBLOG_STATE_SENDMAIL_FAIL_OTHER
+	,DBLOG_STATE_ERR_USB
+	,DBLOG_STATE_ERR_OTHERS
+}; // You should sync it with dblog/daemon/dblog.h
+#endif /* RTCONFIG_DBLOG */
+
 extern unsigned long readFileSize( char *filepath );
 #ifdef RTCONFIG_AHS
 #define AHS_HWSW_ST_JFFS_FILE "ahs_hwsw_status.txt"
@@ -2814,6 +2835,9 @@ extern void start_pc_block(void);
 #ifdef RTCONFIG_HTTPS
 extern int check_rsasign(char *fname);
 #endif
+#if defined(RTCONFIG_GTBOOSTER) && defined(RTCONFIG_HTTPS)
+extern int check_ark_rsasign(char *fname);
+#endif
 
 #ifdef RTCONFIG_COOVACHILLI
 extern void chilli_addif2br0(const char *ifname);
@@ -2936,10 +2960,19 @@ extern void stop_gu_service(int status);
 extern void start_gu_service();
 #endif
 
+#if defined(RTCONFIG_GTBOOSTER)
+extern int rsasign_sigArk_check_main(int argc, char *argv[]);
+extern int ark_sig_update_and_rsa_check();
+#endif
+
 //speedtest.c
 extern int speedtest_main(int argc, char **argv);
 extern void wan_bandwidth_detect(void);
 extern int speedtest();
+
+#if defined(RTCONFIG_OOKLA) || defined(RTCONFIG_OOKLA_LITE)
+extern int ookla_quota_mon_main(int argc, char *argv[]);
+#endif
 
 #if defined(RTCONFIG_BWDPI)
 extern int bwdpi_main(int argc, char **argv);
@@ -3010,6 +3043,12 @@ extern void stop_nfcm();
 
 // tcode_rc.c
 extern int config_tcode(int type);
+
+#ifdef RTCONFIG_UUPLUGIN
+extern void exec_uu(void);
+extern void start_uuplugin(void);
+extern void stop_uuplugin(void);
+#endif
 
 // hour_monitor.c
 #if defined(RTCONFIG_BWDPI)
@@ -3246,6 +3285,10 @@ extern void stop_awsiot(void);
 #ifdef RTCONFIG_DNSQUERY_INTERCEPT
 extern int start_dnsqd(void);
 extern void stop_dnsqd(void);
+extern void process_dns_dpi_nvram(void);
+extern int dns_dpi_check_main(int argc, char **argv);
+extern void stop_dns_dpi_check();
+extern void start_dns_dpi_check();
 #endif
 
 //OPPO

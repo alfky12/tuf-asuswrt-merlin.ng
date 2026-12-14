@@ -618,7 +618,7 @@ function genSmartConnect(){
 			}
 			else{
 				_optionArray = [['<#wl_securitylevel_0#>', '0'], ['<#smart_connect_dual#>', '1']];
-			}	
+			}			
 		}
 		else{
 			if(isSupport("wifi6e")){
@@ -632,7 +632,7 @@ function genSmartConnect(){
 			}			
 			else{
 				_optionArray = [['<#wl_securitylevel_0#>', '0'], ['<#smart_connect_tri#>', '1'], ['5GHz Smart Connect', '2']];
-			}
+			}				
 		}		
 	}
 	else{

@@ -946,6 +946,7 @@ extern void set_radio(int on, int unit, int subunit);
 
 extern char *nvram_get_r(const char *name, char *buf, size_t buflen);
 #define nvram_safe_get_r(name, buf, bufsize) (nvram_get_r(name, buf, bufsize) ? : "")
+extern char *nvram_conf_safe_get(const char *name);
 extern char *nvram_pf_get(const char *prefix, const char *name);
 #define nvram_pf_safe_get(prefix, name) (nvram_pf_get(prefix, name) ? : "")
 extern int nvram_pf_set(const char *prefix, const char *name, const char *value);
@@ -3418,6 +3419,7 @@ extern int isValidEnableOption(const char* option, int range);
 extern int isValid_digit_string(const char *string);
 extern int is_valid_hostname(const char *name);
 extern int is_valid_domainname(const char *name);
+extern int is_valid_ifname(const char *name);
 extern char *get_ddns_hostname(void);
 extern int get_ispctrl();
 extern unsigned short get_extend_cap();
@@ -4248,6 +4250,10 @@ static inline int add_gpio_to_bled(__attribute__ ((unused)) const char *main_led
 /* add nt_center 2nd stage event */
 #define CC_EVENT_JSON   "/jffs/ccevent.json"
 
+#if defined(RTCONFIG_GTBOOSTER)
+#include <ark_common.h>
+#endif
+
 /* bwdpi_utils.c */
 #if defined(RTCONFIG_BWDPI)
 extern int check_wrs_switch();
@@ -5060,4 +5066,8 @@ enum {
 
 extern int is_safe_app_name(const char *app_name);
 
+extern int safe_do_system(const char *fmt, ...);
+extern int safe_fork_do_system(const char *fmt, ...);
+extern int safe_do_system_to_file(const char *outfile, int append, const char *fmt, ...);
+extern int check_allow_nvram_caller(const char *name);
 #endif	/* !__SHARED_H__ */

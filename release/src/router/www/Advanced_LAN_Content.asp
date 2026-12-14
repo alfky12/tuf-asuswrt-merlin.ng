@@ -177,7 +177,7 @@ function validForm(){
 		return false;
 	}else{
 		document.getElementById("alert_hostname").style.display = "none";
-	}
+ 	}
  
 	if(document.form.lan_domain.value.length > 0)
 		alert_str = validator.domainName(document.form.lan_domain);
@@ -189,9 +189,9 @@ function validForm(){
 		return false;
 	}else{
 		document.getElementById("alert_domain").style.display = "none";
-	}
-
-	if(sw_mode == 2 || sw_mode == 3  || sw_mode == 4){
+ 	}
+	
+	if(sw_mode == 2 || sw_mode == 3 || sw_mode == 4){
 		if(document.form.lan_dnsenable_x_radio[0].checked == 1)
 			document.form.lan_dnsenable_x.value = 1;
 		else
@@ -485,7 +485,7 @@ function check_vpn(){		//true: lAN ip & VPN client ip conflict
 				<input type="radio" name="lan_proto_radio" class="input" onclick="change_ip_setting('static')" value="static" <% nvram_match("lan_proto", "static", "checked"); %>><#checkbox_No#>
 			</td>
 			</tr>
-                 <tr>
+		  <tr>
 			<th width="30%">
 			  <a class="hintstyle" href="javascript:void(0);" onClick="openHint(4,1);"><#IPConnection_ExternalIPAddress_itemname#></a>
 			</th>			

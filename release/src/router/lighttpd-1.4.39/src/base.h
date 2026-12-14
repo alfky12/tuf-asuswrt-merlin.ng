@@ -493,9 +493,27 @@ typedef struct smb_info_s {
 	//for Basic
 	buffer *username;
 	buffer *password;
+	//- auth_time is the last SUCCESSFUL login time - only written on a
+	//- successful basic_authentication_handler() call, never touched
+	//- otherwise. last_active is "has anything touched this pool entry
+	//- recently" - written on every request regardless of outcome, used
+	//- only by the idle-GC. These used to be the same field (auth_time),
+	//- which meant a per-request touch reset the very clock the
+	//- "must re-login every 30 minutes" check (smbdav_auth_basic.c) was
+	//- trying to measure, making that check permanently a no-op.
 	time_t auth_time;
+	time_t last_active;
 	unsigned char is_authed;
-	
+	//- Set for any smb_info that is deliberately never DLIST_ADD'd into
+	//- srv->smb_srv_info_list: either a share-link-authenticated request
+	//- (borrowed owner credentials, con->share_link_type != 0) or a
+	//- non-browser client (the AiCloud app sends real credentials on every
+	//- request and never needs session reuse, so it gets no benefit from -
+	//- and shouldn't be exposed to - the shared pool). Such an entry has no
+	//- owner besides con->smb_info, so it must be freed with
+	//- free_unpooled_smb_info() instead of relying on smbdav_gc_smb_info_pool().
+	unsigned char is_unpooled;
+
 	//for NTLM
 	struct cli_state *cli;
 	NTLM_MESSAGE_TYPE state;

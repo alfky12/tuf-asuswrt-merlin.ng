@@ -23,6 +23,7 @@
 */
 
 #include <shared.h>
+#include <shutils.h>
 #include <rc.h>
 #ifndef UU_INT
 typedef u_int64_t u64;
@@ -642,7 +643,7 @@ int ipv6_getconf(const char *ifname, const char *name)
 	if (f_read_string(path, sval, sizeof(sval)) <= 0)
 		return 0;
 
-	return atoi(sval);
+	return safe_atoi(sval);
 }
 
 void set_default_accept_ra(int flag)
@@ -865,7 +866,7 @@ static int check_bonding_mode(const char *mode)
 		return 0;
 
 	if (isdigit(*mode) && strlen(mode) == 1) {
-		v = atoi(mode);
+		v = safe_atoi(mode);
 		if (v < 0 || v > 6)
 			return 0;
 		ret = 1;
@@ -1807,7 +1808,7 @@ void start_lan(void)
 							if(strcmp(ifname, nic_if) == 0)
 							{
 								int vlan_id;
-								if((vlan_id = atoi(ifname + 4)) > 0)
+								if((vlan_id = safe_atoi(ifname + 4)) > 0)
 								{
 									char id[8];
 									sprintf(id, "%d", vlan_id);
@@ -2373,8 +2374,8 @@ gmac3_no_swbr:
 		 * forwarding policy.
 		 */
 		info.enable = 1;
-		info.policy = atoi(nvram_safe_get("dpsta_policy"));
-		info.lan_uif = atoi(nvram_safe_get("dpsta_lan_uif"));
+		info.policy = safe_atoi(nvram_safe_get("dpsta_policy"));
+		info.lan_uif = safe_atoi(nvram_safe_get("dpsta_lan_uif"));
 		foreach(name, nvram_safe_get("dpsta_ifnames"), next) {
 			strcpy((char *)info.upstream_if[di], name);
 			di++;
@@ -2907,12 +2908,12 @@ void do_static_routes(int add)
 
 		if (add) {
 			for (r = 3; r >= 0; --r) {
-				if (route_add(ifname, atoi(metric) + 1, dest, gateway, mask) == 0) break;
+				if (route_add(ifname, safe_atoi(metric) + 1, dest, gateway, mask) == 0) break;
 				sleep(1);
 			}
 		}
 		else {
-			route_del(ifname, atoi(metric) + 1, dest, gateway, mask);
+			route_del(ifname, safe_atoi(metric) + 1, dest, gateway, mask);
 		}
 	}
 	free(buf);
@@ -3801,7 +3802,7 @@ static int radio_join(int idx, int unit, int subunit, void *param)
 
 	sprintf(f, "/var/run/radio.%d.%d.pid", unit, subunit < 0 ? 0 : subunit);
 	if (f_read_string(f, s, sizeof(s)) > 0) {
-		if ((i = atoi(s)) > 1) {
+		if ((i = safe_atoi(s)) > 1) {
 			kill(i, SIGTERM);
 			sleep(1);
 		}
@@ -3991,7 +3992,7 @@ int delay_main(int argc, char *argv[])
 	int i;
 
 	if(argc > 1){
-		uptime_wait(atoi(argv[1]));
+		uptime_wait(safe_atoi(argv[1]));
 		memset(buff, 0, sizeof(buff));
 		i = 2;
 		while(i < argc){
@@ -4017,11 +4018,11 @@ int radio_main(int argc, char *argv[])
 HELP:
 		usage_exit(argv[0], "on|off|toggle|switch|join [N]\n");
 	}
-	unit = (argc >= 3) ? atoi(argv[2]) : -1;
+	unit = (argc >= 3) ? safe_atoi(argv[2]) : -1;
 #ifdef RTCONFIG_QCA
-	subunit = (argc >= 4) ? atoi(argv[3]) : -1;
+	subunit = (argc >= 4) ? safe_atoi(argv[3]) : -1;
 #else
-	subunit = (argc >= 4) ? atoi(argv[3]) : 0;
+	subunit = (argc >= 4) ? safe_atoi(argv[3]) : 0;
 #endif
 
 	if (strcmp(argv[1], "toggle") == 0)
@@ -4077,7 +4078,7 @@ int wdist_main(int argc, char *argv[])
 		}
 		usage_exit(argv[0], "<meters>");
 	}
-	if ((n = atoi(argv[1])) <= 0) setup_wldistance();
+	if ((n = safe_atoi(argv[1])) <= 0) setup_wldistance();
 		else set_wldistance(n);
 	return 0;
 }
@@ -5106,7 +5107,7 @@ void start_lan_wl(void)
 							if(strcmp(ifname, nic_if) == 0)
 							{
 								int vlan_id;
-								if((vlan_id = atoi(ifname + 4)) > 0)
+								if((vlan_id = safe_atoi(ifname + 4)) > 0)
 								{
 									char id[8];
 									sprintf(id, "%d", vlan_id);
@@ -5451,8 +5452,8 @@ gmac3_no_swbr:
 		 * forwarding policy.
 		 */
 		info.enable = 1;
-		info.policy = atoi(nvram_safe_get("dpsta_policy"));
-		info.lan_uif = atoi(nvram_safe_get("dpsta_lan_uif"));
+		info.policy = safe_atoi(nvram_safe_get("dpsta_policy"));
+		info.lan_uif = safe_atoi(nvram_safe_get("dpsta_lan_uif"));
 		foreach(name, nvram_safe_get("dpsta_ifnames"), next) {
 			strcpy((char *)info.upstream_if[di], name);
 			di++;
@@ -5770,6 +5771,56 @@ void CP_lanaccess_wl(void)
 #endif
 }
 
+#if defined(TUFAX3000_V2) || defined(RTAXE7800)
+int lanaccess_wl_disable(void)
+{
+	char *p, *ifname;
+	char *wl_ifnames;
+	int ret = 0;
+
+#if defined(RTCONFIG_AMAS_WGN)
+	if ((wl_ifnames = wgn_all_lan_ifnames()) != NULL) {
+#else   /* RTCONFIG_AMAS_WGN */
+	if ((wl_ifnames = strdup(nvram_safe_get("lan_ifnames"))) != NULL) {
+#endif  /* RTCONFIG_AMAS_WGN */
+		p = wl_ifnames;
+		while ((ifname = strsep(&p, " ")) != NULL) {
+			while (*ifname == ' ') ++ifname;
+			if (*ifname == 0) break;
+
+			if (!guest_wlif(ifname))
+				continue;
+
+			char nv[40];
+			snprintf(nv, sizeof(nv) - 1, "%s_lanaccess", wif_to_vif(ifname));
+			if (!strcmp(nvram_safe_get(nv), "off")) {
+				ret = 1;
+				break;
+			}
+		}
+		free(wl_ifnames);
+	}
+
+	return ret;
+}
+
+void config_softswitch()
+{
+	char *wired_ifnames[] = { "eth0", "eth1", "eth2", "eth3", "eth4" };
+	int i, lacp_enabled;
+
+	doSystem("ethswctl -c softswitch -i %s -o %s", wan_if_eth(), is_router_mode() ? "disable" : "enable");
+
+	for (i = 0; i < ARRAY_SIZE(wired_ifnames); i++) {
+		if (!strcmp(wired_ifnames[i], wan_if_eth()))
+			continue;
+		lacp_enabled = nvram_get_int("lacp_enabled") &&
+			(!strcmp(wired_ifnames[i], "eth1") || !strcmp(wired_ifnames[i], "eth2"));
+		doSystem("ethswctl -c softswitch -i %s -o %s", wired_ifnames[i], (lacp_enabled || lanaccess_wl_disable()) ? "enable" : "disable");
+	}
+}
+#endif
+
 void lanaccess_wl(void)
 {
 	char *p, *ifname;
@@ -5978,6 +6029,10 @@ void lanaccess_wl(void)
 		}
 		free(wl_ifnames);
 	}
+#endif
+
+#if defined(TUFAX3000_V2) || defined(RTAXE7800)
+	config_softswitch();
 #endif
 
 #ifdef RTCONFIG_PORT_BASED_VLAN

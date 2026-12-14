@@ -79,20 +79,27 @@ function refreshShareFileList(){
 	table_html += "<tbody id='ntb'>";
 				
 	for(var i=0; i<g_sharelink_array.length; i++){
-		var full_file_path = g_sharelink_array[i].file_path;		
-		var file_name = decodeURIComponent(g_sharelink_array[i].file_name);
+		var full_file_path = g_sharelink_array[i].file_path;
+		//- g_sharelink_array[i].file_name is already decoded once, by
+		//- getUrlVar("f") when this array was populated - a second
+		//- decodeURIComponent() here re-decodes any %-encoded sequence
+		//- that survived getUrlVar()'s sanitizeInput()/encodeSafeString()
+		//- pass untouched (those filters only match literal characters,
+		//- not %-encoded ones), materializing characters that were never
+		//- actually sanitized. Use the already-decoded value as-is.
+		var file_name = g_sharelink_array[i].file_name;
 		var file_id = g_sharelink_array[i].id;
-		
+
 		if(full_file_path=="")
 			continue;
-		
+
 		table_html += "<tr nid='" + i + "' class='even'>";
-					
+
 		table_html += "<td fid='filename' align='center'><div style='overflow:hidden;text-overflow:ellipsis'>";
-		table_html += "<span class='sharefile' style='white-space:nowrap;' title='" + file_name + "'>" + file_name + "</span>";
-		table_html += "</div></td>";		
+		table_html += "<span class='sharefile' style='white-space:nowrap;' title='" + escapeHtml(file_name) + "'>" + escapeHtml(file_name) + "</span>";
+		table_html += "</div></td>";
 		table_html += "<td fid='remove' align='center'><a>";
-		table_html += "<div class='dellink' title='remove' fileid='" + file_id + "' file='" + full_file_path + "' style='cursor:pointer'></div>";
+		table_html += "<div class='dellink' title='remove' fileid='" + file_id + "' file='" + escapeHtml(full_file_path) + "' style='cursor:pointer'></div>";
 		table_html += "</a></td>";
 					
 		table_html += "</tr>";

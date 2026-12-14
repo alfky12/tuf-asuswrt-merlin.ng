@@ -18,7 +18,9 @@ mknod /dev/ac97 c 3060 0
 
 mknod /dev/pwrmngt c        3000 0
 mknod /dev/bcmfap c         3001 0
-mknod /dev/fcache c         3002 0
+# SECURITY (TMTS 1099381): restrict to root. Only /bin/fcctl (always run as
+# root; no automatic caller) opens this device; see router-sysdep/pktflow/.
+mknod -m 600 /dev/fcache c 3002 0
 mknod /dev/ingqos c         3003 0
 mknod /dev/bpm c            3004 0
 mknod /dev/bcmarl c         3005 0

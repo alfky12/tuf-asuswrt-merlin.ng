@@ -19,7 +19,7 @@
 <script type="text/javascript" src="/switcherplugin/jquery.iphone-switch.js"></script>
 <script type="text/javascript" src="/form.js"></script>
 <script type="text/javascript" src="/js/httpApi.js"></script>
-<script type="text/javascript" src="/js/asus_policy.js"></script>
+<script type="text/javascript" src="/js/asus_policy.js?v=5"></script>
 <style>
 *{
 	box-sizing: content-box;
@@ -610,6 +610,13 @@ function check_upnp(){
 	var dslx_transmode = '';
 	var dsl0_upnp_enable = document.form.dsl0_upnp_enable.value;
 	var dsl8_upnp_enable = document.form.dsl8_upnp_enable.value;
+
+	/**
+	 * If the WAN type is "usb" or "modem", UPnP is not supported. So skip the check and return "YES" directly
+	*/
+	const is_wan0_safe = (wans_dualwan_array[0] === 'usb' || wans_dualwan_array[0] === 'modem' || wan0_upnp_enable === "0");
+	const is_wan1_safe = (wans_dualwan_array[1] === 'usb' || wans_dualwan_array[1] === 'modem' || wan1_upnp_enable === "0");
+
 	if(dsl_support){
 		dslx_transmode = '<% nvram_get("dslx_transmode"); %>';
 	}
@@ -659,23 +666,18 @@ function check_upnp(){
 			}
 		}
 		else{
-
-			if(wan0_upnp_enable == 0 && wan1_upnp_enable == 0){
+			if(is_wan0_safe && is_wan1_safe){
 				safe_count++;
 			}
 			else{
 				risk_count++;
 				risk_upnp++;
 				redirect_page = "Advanced_WAN_Content.asp";
-				if(wan0_upnp_enable == "1")
-					wanunit="0";
-				else
-					wanunit="1";
+				wanunit = (!is_wan0_safe) ? "0" : "1";
 			}
 		}
 
 		if(risk_upnp>0){
-
 			document.getElementById('upnp_service').onclick = function(){
 				function change_wan_unit(unit){
 					FormActions("apply.cgi", "change_wan_unit", "", "");
@@ -700,7 +702,6 @@ function check_upnp(){
 
 	}
 	else{	//Single WAN
-
 		if(dsl_support){
 			if(wans_dualwan_array[0]=="dsl" && dslx_transmode=="atm" && dsl0_upnp_enable == "1"){
 				risk_count++;
@@ -722,13 +723,13 @@ function check_upnp(){
 			}
 		}
 		else{
-			if(wans_dualwan_array[0]=="wan" && wan0_upnp_enable == "1"){
+			if(is_wan0_safe){
+				safe_count++;
+			}
+			else{
 				risk_count++;
 				risk_upnp++;
 				redirect_page = "Advanced_WAN_Content.asp";
-			}
-			else{
-				safe_count++;				
 			}
 		}
 

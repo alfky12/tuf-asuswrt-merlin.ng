@@ -400,15 +400,15 @@ function initPlayer(){
 			if(url!=""){
 				var filename = url.substr( url.lastIndexOf("/")+1, url.length );
 				var srt_url = window.location.protocol + "//" + window.location.host + array_subtitle[i];
-				select_option_html += "<option value='" + srt_url + "'";
-					
-				//- default				
+				select_option_html += "<option value='" + escapeHtml(srt_url) + "'";
+
+				//- default
 				if(filename.indexOf(g_this_video_name)==0){
 					select_option_html += "selected ";
 					$(".subtitle").attr("data-srt", srt_url);
 				}
-						
-				select_option_html += ">" + filename + "</option>";
+
+				select_option_html += ">" + escapeHtml(filename) + "</option>";
 				b_show_subtitle_ctrl = true;
 			}
 		}
@@ -438,16 +438,16 @@ function initPlayer(){
 				$(data).find("file").each(function(i) {
 					var filename = $(this).find("name").text();
 					var srt_url = window.location.protocol + "//" + window.location.host + "/" + $(this).find("sharelink").text();
-						
-					select_option_html += "<option value='" + srt_url + "'";
-					
+
+					select_option_html += "<option value='" + escapeHtml(srt_url) + "'";
+
 					//- default
 					if(filename.indexOf(g_this_video_name)==0){
 						select_option_html += "selected ";
 						$(".subtitle").attr("data-srt", srt_url);
 					}
-						
-					select_option_html += ">" + filename + "</option>";
+
+					select_option_html += ">" + escapeHtml(filename) + "</option>";
 					b_show_subtitle_ctrl = true;
 				});
 					

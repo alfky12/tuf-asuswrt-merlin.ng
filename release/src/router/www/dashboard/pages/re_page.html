@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html data-asuswrt-theme="rog" data-asuswrt-color="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<meta HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<meta HTTP-EQUIV="Expires" CONTENT="-1">
+<link rel="shortcut icon" href="/images/favicon.png">
+<link rel="icon" href="/images/favicon.png">
+<title><#Web_Title#></title>
+<link rel="stylesheet" type="text/css" href="/css/color-table.css">
+<link rel="stylesheet" type="text/css" href="/css/wrt-ui-alias-tokens.css">
+<style>
+	html, body { margin: 0; padding: 0; height: 100%; background: var(--surface-body, #F2F4F7); }
+	#reHeader {
+		display: flex; align-items: center; height: 48px; padding: 0 12px; box-sizing: border-box;
+		background: var(--surface-card, var(--wrt-card-bg, #FFFFFF));
+		border-bottom: 1px solid var(--border-subtle, var(--wrt-card-border, #DCDCDC));
+	}
+	#reBackBtn {
+		display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+		font: inherit; font-size: 14px; line-height: 1; padding: 8px 14px 8px 10px;
+		border-radius: var(--wrt-btn-radius, 8px);
+		border: 1px solid var(--border-subtle, var(--wrt-card-border, #DCDCDC));
+		background: transparent; color: var(--text-primary, var(--wrt-text-color, #272A31));
+	}
+	#reBackBtn:hover { background: var(--surface-hover, rgba(0, 0, 0, 0.05)); }
+	#reBackBtn .re-arrow { font-size: 18px; line-height: 1; }
+	#settingsWindow { display: block; border: 0; width: 100%; height: calc(100vh - 48px); }
+</style>
+<script type="text/javascript" src="/js/jquery.js"></script>
+<script type="text/javascript" src="/js/httpApi.js"></script>
+</head>
+<body>
+<div id="reHeader">
+	<button type="button" id="reBackBtn"><span class="re-arrow" aria-hidden="true">‹</span><#btn_Back#></button>
+</div>
+<iframe id="settingsWindow" title="settings" src=""></iframe>
+<script type="module">
+/*
+ * re_page.html — 輕量 web-wrapper（AiMesh node / re_mode 專用）
+ *
+ * 直接開 legacy .asp 時，state.js 的 redirect 會把「UI4 且 re_mode=="1"」的頁面導到本檔
+ * （?page=<原檔名+query>）。本檔用 iframe 承載那頁，並「照 pages/settings.html 的方式」
+ * 渲染，讓外觀與從 settings.html 打開時一致：
+ *   - window.webWrapper=true      → 內頁 state.js 走 isWebWrapper（載 business-white.css、
+ *                                    jquery.iphone-switch.js 改用 ToggleButton）
+ *   - window.theme="WHITE"        → setupBusinessUI() 注入 rwd_component_WHITE.css
+ *   - <html data-asuswrt-*>       → 內頁 (iframe) state.js 複製 top(本檔) 的主題屬性
+ *   - setupBusinessUI/setupWrapper→ 與 settings.html 相同的 DOM 清理（#whiteThemeWrapper 包裹、
+ *                                    移除頁內 chrome、寬度 100%、捲軸、fadeIn、scaleBody）
+ */
+import { isSupport } from "/js/utils.module.js";
+window.isSupport = isSupport;
+
+// 本檔即為 web wrapper（等同 settings.html 的角色）
+window.webWrapper = true;
+// settings.html 以 theme="WHITE" 觸發 rwd_component_WHITE.css 與白底主題，這裡比照。
+if (!window.theme) window.theme = "WHITE";
+
+// 內頁以 top.* 讀取這些物件，補上最小 shim（比照 pages/settings.html）
+if (!window.Session) { let s = {}; window.Session = { get: k => s[k], set: (k, v) => { s[k] = v; }, clear: () => { s = {}; } }; }
+if (!window.loader) { window.loader = { isShow: () => false, hide() {}, show() {} }; }
+if (!window.cachedData) window.cachedData = { get: {}, set: {} };
+
+// data-asuswrt-theme：一律同 js/basic.js（nvram ui_theme → 依機型），不接受 URL 覆蓋
+// （theme 是機型識別，不應被 URL 假造）。
+// data-asuswrt-color：優先吃 URL 參數（?color=dark），否則 nvram ui_color_mode → 依機型。
+// 內頁 state.js 會複製 top(本檔) 的屬性，故須在載入 iframe 前先設好。color 參數可帶在本檔
+// （?page=X&color=..），或帶在原始 .asp（會被 state.js 併進 page 參數，故也從 page 內的 query 解析）。
+(function () {
+	const params = new URLSearchParams(location.search);
+	const rawPage = params.get("page") || "";
+	const pageQ = rawPage.indexOf("?") !== -1 ? new URLSearchParams(rawPage.slice(rawPage.indexOf("?") + 1)) : new URLSearchParams();
+	const pick = (k) => (params.get(k) || pageQ.get(k) || "").toLowerCase();
+
+	const nv = (window.httpApi && httpApi.nvramGet) ? httpApi.nvramGet(["productid", "odmpid", "ui_color_mode", "ui_theme"]) : {};
+
+	// theme：nvram ui_theme > 依機型自動判斷（無 URL 覆蓋）
+	const autoTheme = isSupport("rog") ? "rog"
+					: isSupport("tuf") ? "tuf"
+					: isSupport("BUSINESS") ? "business"
+					: isSupport("proart") ? "proart" : "asus";
+	const theme = nv.ui_theme || autoTheme;
+	document.documentElement.setAttribute("data-asuswrt-theme", theme);
+
+	// color：URL > nvram ui_color_mode > 依機型
+	const urlColor = pick("color");
+	let color = (urlColor === "dark" || urlColor === "light") ? urlColor : nv.ui_color_mode;
+	if (color !== "dark" && color !== "light") {
+		const pid = nv.productid || "", odm = nv.odmpid || "";
+		color = (pid === "GT-BE19000AI" || pid === "GT-BE96_AI" || theme === "business" || odm.indexOf("ZenWiFi") === 0) ? "light" : "dark";
+	}
+	document.documentElement.setAttribute("data-asuswrt-color", color);
+})();
+
+// ---- 以下 setupWrapper / setupBusinessUI 照抄自 pages/settings.html，確保清理與外觀一致 ----
+function setupWrapper() {
+	if (document.querySelector("#settingsWindow").contentWindow.document.body == null) return false;
+
+	var iframe = $("#settingsWindow").contents();
+	var outsideLegacyDialog = function () {
+		return $(this).closest(".contentM_connection").length === 0;
+	};
+	var pageTitles = iframe.find(".formfonttitle").filter(outsideLegacyDialog);
+	pageTitles.parent().addClass("p-0 m-0");
+	pageTitles.remove();
+
+	// 移除頁內自帶 chrome（選單/banner），只留內容區——外殼在外部提供導覽。
+	iframe.find("#tabMenu").remove();
+	iframe.find("#TopBanner").hide();
+	iframe.find("#mainMenu").closest("td").remove();
+	iframe.find("#tabMenu").closest("table").not(iframe.find("table.content")).remove();
+	if (iframe.find("#tabMenu").closest("table").is(iframe.find("table.content"))) {
+		iframe.find("#tabMenu").remove();
+	}
+	iframe.find(".submenuBlock").remove();
+	iframe.find(".menu_Split").remove();
+	// 移除 tabMenu 被拿掉後殘留在 <td valign="top"> 下的間距 <br>。
+	iframe.find('td[valign="top"] > br').remove();
+
+	iframe.find("#whiteThemeWrapper").css({ display: "block", width: "100%" });
+	iframe.find("#whiteThemeWrapper").parents("td,tr,tbody,table").css({ width: "100%" });
+	iframe.find("#whiteThemeWrapper > table").css({ width: "auto" });
+
+	iframe.find("#textarea").css({ width: "100%", "box-sizing": "border-box" }).removeAttr("cols");
+	iframe.find("#wl_log").css({ width: "100%", "box-sizing": "border-box" }).removeAttr("cols");
+	iframe.find(".textarea_ssh_table").css({ width: "100%", "box-sizing": "border-box" }).removeAttr("cols");
+
+	iframe.find("#FormTitle").attr({ "width": "100%" });
+	iframe.find('td[width="17"]').remove();
+	iframe.find('td[width="20"]').remove();
+	iframe.find('td[width="10"]').remove();
+	iframe.find(".splitLine").filter(outsideLegacyDialog).remove();
+	iframe.find(".button_gen_dis").removeClass("button_gen_dis").addClass("button_gen");
+	iframe.find(".hint-color").removeClass("hint-color").addClass("warning_desc");
+	// 套用/Apply 按鈕水平置中（#apply_btn 內的 .button_gen 是 display:flex 的 block 級元素，
+	// text-align 無效，改用 flex 置中）。
+	iframe.find("#apply_btn").css({ "display": "flex", "justify-content": "center" });
+
+	iframe.find("#footer").remove();
+
+	// #FormTitle 整體水平置中，自動判斷、不需維護頁面清單：
+	// 只有「固定 px 寬」的 FormTitle（如 ftp/samba 的 760px）才會靠左 → 用 margin:auto 置中；
+	// auto 寬的頁面（如 mediaserver）本來就由外層 align="center" 置中，套 margin:auto 反而會被推歪，故略過。
+	var _ft = iframe.find("#FormTitle");
+	if (_ft[0] && (_ft[0].style.width || "").indexOf("px") !== -1) {
+		_ft.css({ "margin-left": "auto", "margin-right": "auto" });
+	}
+}
+
+window.setupBusinessUI = function () {
+	var iframe = $("#settingsWindow").contents();
+
+	if (theme.toLocaleUpperCase() == "WHITE") {
+		if (iframe.find('link[group="extend_css"]').length === 0) {
+			iframe.find('link').last().after('<link group="extend_css" rel="stylesheet" type="text/css" href="/RWD_UI/rwd_component_' + theme.toLocaleUpperCase() + '.css">');
+		}
+	}
+
+	// 內頁捲軸樣式：從本文件解析 --wrt-scrollbar-* 後把字面值注入 iframe（同 settings.html）。
+	if (iframe.find("#wrt-iframe-scrollbar").length === 0) {
+		var rs = getComputedStyle(document.documentElement);
+		var sbW = rs.getPropertyValue("--wrt-scrollbar-width").trim() || "5px";
+		var sbH = rs.getPropertyValue("--wrt-scrollbar-height").trim() || "5px";
+		var sbR = rs.getPropertyValue("--wrt-scrollbar-radius").trim() || "20px";
+		var resolveBg = function (value) {
+			var probe = document.createElement("span");
+			probe.style.background = value;
+			document.body.appendChild(probe);
+			var cs = getComputedStyle(probe);
+			var out = (cs.backgroundImage && cs.backgroundImage !== "none") ? cs.backgroundImage : cs.backgroundColor;
+			probe.remove();
+			return out;
+		};
+		var sbThumb = resolveBg("var(--wrt-scrollbar-thumb-color, rgba(0,0,0,0.28))");
+		var sbHover = resolveBg("var(--wrt-scrollbar-thumb-hover-color, rgba(0,0,0,0.45))");
+		iframe.find("head").append(
+			'<style id="wrt-iframe-scrollbar">'
+			+ '::-webkit-scrollbar{width:' + sbW + ';height:' + sbH + ';}'
+			+ '::-webkit-scrollbar-track{background:transparent;}'
+			+ '::-webkit-scrollbar-thumb{background:' + sbThumb + ';border-radius:' + sbR + ';}'
+			+ '::-webkit-scrollbar-thumb:hover{background:' + sbHover + ';}'
+			+ '</style>'
+		);
+	}
+
+	// 只包一次，避免內頁若重複呼叫造成 #whiteThemeWrapper 疊套。
+	if (iframe.find("#whiteThemeWrapper").length === 0) {
+		iframe.find("#FormTitle").parent().parent().parent().parent()
+			.wrap("<div id='whiteThemeWrapper'></div>");
+	}
+
+	setupWrapper();
+	setTimeout(function () {
+		iframe.find("body").hide().css("visibility", "visible").fadeIn();
+		iframe.find("iframe").each(function () {
+			var revealNested = function (frame) {
+				try {
+					var doc = frame.contentDocument;
+					if (!doc || !doc.body) return;
+					doc.body.style.visibility = "visible";
+					$(doc).find("iframe").each(function () { revealNested(this); });
+				} catch (e) {}
+			};
+			var self = this;
+			revealNested(self);
+			$(self).on("load", function () { revealNested(self); });
+		});
+	}, 1);
+
+	iframe.find("body").addClass("scaleBody");
+	// scaleBody 是為「iframe 被外殼撐成內容高、由外層捲動」設計的
+	// （media query 下 height:100vh!important + overflow-y:hidden）。re_page 是固定高 iframe、
+	// 需要內部捲動，那組規則會把內容鎖在一個視窗高並裁切，短視窗就捲不動。
+	// 用 inline !important 覆蓋成 body 自然高 + 可捲，讓 iframe 內部正常捲動。
+	var _b = iframe.find("body")[0];
+	if (_b) {
+		_b.style.setProperty("height", "auto", "important");
+		_b.style.setProperty("overflow-y", "auto", "important");
+	}
+};
+window.callWebWrapperSetupBusinessUI = function (delayMs) {
+	if (typeof delayMs === "number" && delayMs > 0) setTimeout(window.setupBusinessUI, delayMs);
+	else window.setupBusinessUI();
+};
+
+// 從 ?page= 取要承載的頁面（可含原本的 query），檔名限定同層 .asp/.htm(l)，避免任意路徑。
+const raw = new URLSearchParams(location.search).get("page") || "";
+let target = raw.replace(/^\/+/, "");
+const filename = target.split(/[?#]/)[0];
+if (!/^[A-Za-z0-9_\-]+\.(asp|htm|html)$/.test(filename)) target = "APP_Installation.asp";
+
+const ifr = document.getElementById("settingsWindow");
+
+// 維護「主 iframe 頁面」的導覽堆疊，供返回使用——不靠 window.history。因為內頁的彈窗
+// （新增帳號等會把 /aidisk/pop*.asp 載進頁內巢狀 iframe #popupframe）會污染分頁的聯合歷史，
+// 用 window.history.back() 會退回那次隱形的彈窗導航而「沒反應」。巢狀 iframe 的導航不會觸發
+// 主 iframe(#settingsWindow) 的 load，故不會進到這個堆疊。
+var navStack = [];
+var suppressPush = false;
+function currentInnerPath() {
+	try { return ifr.contentWindow.location.pathname + ifr.contentWindow.location.search; } catch (e) { return null; }
+}
+
+// 返回列只在「有可返回的目標」時顯示：導覽堆疊還有上一頁（例如從 APP_Installation 點進子頁），
+// 或本檔是被 window.open 開的視窗（可關閉）。進入頁本身沒有可返回處 → 不顯示，這也避免
+// 「直接開一頁、按返回卻無處可去」的困惑。
+function updateBackBar() {
+	var canBack = navStack.length > 1 || !!(window.opener && !window.opener.closed);
+	document.getElementById("reHeader").style.display = canBack ? "flex" : "none";
+	ifr.style.height = canBack ? "calc(100vh - 48px)" : "100vh";
+}
+updateBackBar(); // 初始（堆疊尚空）→ 依是否為彈窗視窗決定，避免 header 閃動
+
+// re_mode 分支的內頁不呼叫 show_menu → 不會自行觸發 setupBusinessUI，由 wrapper 在每次 iframe
+// load 後呼叫（business-white 會把 body 藏到這裡才顯示），並把新的主頁面推進導覽堆疊、更新返回列。
+ifr.addEventListener("load", function () {
+	try { window.setupBusinessUI(); } catch (e) {}
+	var here = currentInnerPath();
+	if (here != null) {
+		if (suppressPush) suppressPush = false;
+		else if (navStack[navStack.length - 1] !== here) navStack.push(here);
+	}
+	updateBackBar();
+});
+ifr.src = "/" + target;
+
+// 返回：優先走主 iframe 的導覽堆疊（不受彈窗巢狀 iframe 的聯合歷史污染）。
+// 堆疊還有上一頁 → 退回上一頁（top URL 不變）；已在進入頁 → window.open 開的就關閉視窗，否則退回瀏覽器上一頁。
+document.getElementById("reBackBtn").addEventListener("click", function () {
+	if (navStack.length > 1) {
+		navStack.pop();
+		var prev = navStack[navStack.length - 1];
+		suppressPush = true;
+		try { ifr.contentWindow.location.replace(prev); } catch (e) { ifr.src = prev; }
+	} else if (window.opener && !window.opener.closed) {
+		window.close();
+	} else {
+		window.history.back();
+	}
+});
+</script>
+</body>
+</html>

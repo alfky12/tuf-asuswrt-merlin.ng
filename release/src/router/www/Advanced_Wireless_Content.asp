@@ -639,7 +639,7 @@ function applyRule(){
 				var wl_parameter = {
 					"original" : {
 						"ssid" : decodeURIComponent('<% nvram_char_to_ascii("", "wl_ssid"); %>'),
-						"psk" : decodeURIComponent('<% nvram_char_to_ascii("", "wl_wpa_psk"); %>')
+						"psk" :  decodeURIComponent('<% nvram_char_to_ascii("", "wl_wpa_psk"); %>')
 					},
 					"current": {
 						"ssid" : document.form.wl_ssid.value,

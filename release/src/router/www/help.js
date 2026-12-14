@@ -509,37 +509,37 @@ function overHint(itemNum){
 			} else {
 				wifiDesc += "<#btn_Disabled#>";
 			}
-
-			if (wl_info.band5g_2_support) {
+		
+		if(wl_info.band5g_2_support){
 				wifiDesc += "<br><b>5G-2:</b> ";
 				if  (radio_state[2] == 1) {
 					if ((extent_chan_arr[band_unit[2]] == 0) || (extent_chan_arr[band_unit[2]] == undefined) || (extent_chan_arr[band_unit[2]] == control_chan_arr[band_unit[2]]))
 						wifiDesc += "Channel " + control_chan_arr[band_unit[2]];
-					else
+				else
 						wifiDesc += "Channel "+ control_chan_arr[band_unit[2]] + "/" + extent_chan_arr[band_unit[2]];
 	                        } else {
 					wifiDesc += "<#btn_Disabled#>";
 				}
                         }
-
+				
 		}
-
+				
 		if (band6g_support) {
 			wifiDesc += "<br><b>&nbsp;&nbsp;&nbsp;6G:</b> ";
 			if  (radio_state[3] == 1) {
 				if ((extent_chan_arr[band_unit[3]] == 0) || (extent_chan_arr[band_unit[3]] == undefined) || (extent_chan_arr[band_unit[3]] == control_chan_arr[band_unit[3]]))
 					wifiDesc += "Channel 6g" + control_chan_arr[band_unit[3]];
-				else
+				else		
 					wifiDesc += "Channel 6g"+ control_chan_arr[band_unit[3]] + "/" + extent_chan_arr[band_unit[3]];
 			} else {
 				wifiDesc += "<#btn_Disabled#>";
 			}
 		}
 
-
-		statusmenu += "<span>" + wifiDesc + "</span>";
+			
+				statusmenu += "<span>" + wifiDesc + "</span>";	
 	}
-
+	
 	// cooler
 	if(itemNum == 7){
 		statusmenu = "<div class='StatusHint'>Cooler:</div>";

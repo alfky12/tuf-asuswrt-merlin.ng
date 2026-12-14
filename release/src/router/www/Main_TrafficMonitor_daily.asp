@@ -7,7 +7,7 @@
 <meta HTTP-EQUIV="Expires" CONTENT="-1">
 
 <title><#Web_Title#> - <#menu4_2_3#></title>
-<link rel="stylesheet" type="text/css" href="index_style.css">
+<link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="icon" href="images/favicon.png">
@@ -146,7 +146,7 @@ function display_data(){
 	           "<th><#tm_reception#></th>" +
 	           "<th><#tm_transmission#></th>" +
 	           "<th><#Total#></th></tr>";
-
+	
 	for (var i = 0; i < daily_history.length; ++i) {
 		var entry = daily_history[i];
 		ymd = getYMD(entry[0]);
@@ -166,7 +166,7 @@ function display_data(){
 		barDataUl.unshift(entry[2] / scaleFactors[scale]);
 		barLabels.unshift(months[ymd[1]] + ' ' + ymd[2]);
 	}
-
+	
 	if(rows == 0)
 		htmldata +='<tr><td class="hint-color" colspan="4"><#IPConnection_VSList_Norule#></td></tr>';
 
@@ -245,10 +245,10 @@ function drawChart(){
 						color: ticksColor,
 						callback: function(value, index, values) {
 							return value.toLocaleString(ui_locale) + " " + scaleNames[scale];
-						}
-					}
-				}
-			}
+		}
+	}
+	}
+}
 		},
 	});
 }
@@ -281,103 +281,103 @@ function drawChart(){
 
 <!--=====Beginning of Main Menu=====-->
 	<td valign="top" width="202">
-		<div id="mainMenu"></div>
-		<div id="subMenu"></div>
+	 	<div id="mainMenu"></div>
+	 	<div id="subMenu"></div>
 	</td>
-
-    <td valign="top">
+		
+    	<td valign="top">
 		<div id="tabMenu" class="submenuBlock"></div>
 <!--===================================Beginning of Main Content===========================================-->
-		<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
-		<tr>
-			<td align="left"  valign="top">
-				<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">
-				<tbody>
-					<tr>
-						<td bgcolor="#4D595D" valign="top">
-							<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3">
+      	<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
+	 	<tr>
+         		<td align="left"  valign="top">           
+				<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">		
+				<tbody>	
+	      		<tr>
+	      			<td bgcolor="#4D595D" valign="top">
+	      				<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3">
 								<tr><td><table width="100%">
-									<tr>
-										<td  class="formfonttitle" align="left">
-											<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
-										</td>
-										<td>
-											<div align="right">
+        			<tr>
+						<td  class="formfonttitle" align="left">								
+										<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
+									</td>
+          			<td>
+     							<div align="right">
 												<select id="page_select" onchange="tm_switchPage(this.options[this.selectedIndex].value, '3')" class="input_option">
-													<option value="1"><#menu4_2_1#></option>
-													<option value="2"><#menu4_2_2#></option>
-													<option value="3" selected><#menu4_2_3#></option>
+											<option value="1"><#menu4_2_1#></option>
+											<option value="2"><#menu4_2_2#></option>
+											<option value="3" selected><#menu4_2_3#></option>
 													<option value="4">Monthly</option>
 													<option value="5">Settings</option>
-												</select>
-											</div>
-										</td>
-									</tr>
-							</table></td></tr>
-					<tr>
-						<td height="5"><div class="splitLine"></div></td>
-					</tr>
-					<tr>
-						<td bgcolor="#4D595D">
-							<table width="730"  border="1" align="left" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
-							<thead>
+										</select>
+									</div>
+								</td>
+        			</tr>
+					</table></td></tr>
+        			<tr>
+          				<td height="5"><div class="splitLine"></div></td>
+        			</tr>
+						<tr>
+							<td bgcolor="#4D595D">
+								<table width="730"  border="1" align="left" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
+									<thead>
+										<tr>
+											<td colspan="2"><#t2BC#></td>
+										</tr>
+									</thead>
+									<tbody>
 								<tr>
-									<td colspan="2"><#t2BC#></td>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<th width="40%"><#Scale#></th>
-									<td>
+											<th width="40%"><#Scale#></th>
+											<td>
 										<select style="width:70px" class="input_option" onchange='changeScale(this.value)' id='scale'>
 											<option value="0">KB</option>
 											<option value="1">MB</option>
 											<option value="2" selected>GB</option>
-										</select>
-									</td>
-								</tr>
-							</tbody>
-							</table>
-						</td>
-					</tr>
-					<tr>
-						<td>
+												</select>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+						<tr >
+							<td>		
 							<canvas id="chart" class="chartCanvas"></canvas>
-						</td>
-					</tr>
+							</td>
+						</tr>
 					<tr>
 						<td>
 							<div id="bwm-daily-grid"></div>
 						</td>
 					</tr>
-					<tr>
-						<td bgcolor="#4D595D">
-							<table width="730"  border="1" align="left" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable" >
-							<thead>
-								<tr>
-									<td colspan="2" id="TriggerList" style="text-align:left;"><#Last30days#> <span style="color:#FFF;background-color:transparent;" id='last-dates'></span></td>
-								</tr>
-							</thead>
-							<tbody>
+	     					<tr >
+	      					<td bgcolor="#4D595D">
+	      						<table width="730"  border="1" align="left" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable" >
+	      						<thead>	
+	      						<tr>
+	      							<td colspan="2" id="TriggerList" style="text-align:left;"><#Last30days#> <span style="color:#FFF;background-color:transparent;" id='last-dates'></span></td>
+	      						</tr>
+	      						</thead>
+	      	      				<tbody>
 								<tr><th width="40%"><#tm_reception#></th><td id='last-dn'>-</td></tr>
 								<tr><th width="40%"><#tm_transmission#></th><td id='last-up'>-</td></tr>
 								<tr><th width="40%"><#Total#></th><td id='last-total'>-</td></tr>
-							</tbody>
-							</table>
-						</td>
-					</tr>
-					</table>
-					</td>
-					</tr>
-			</tbody>
-			</table>
+	      						</tbody>	
+	      						</table>
+	      					</td>
+	     					</tr>
+	     					</table>
+	     				</td>
+	     			</tr>		
+				</tbody>
+				</table>
 			</td>
 		</tr>
-		</table>
+		</table>				
 		</div>
 	</td>
-
-	<td width="10" align="center" valign="top">&nbsp;</td>
+		
+    	<td width="10" align="center" valign="top">&nbsp;</td>
 </tr>
 </table>
 <div id="footer"></div>

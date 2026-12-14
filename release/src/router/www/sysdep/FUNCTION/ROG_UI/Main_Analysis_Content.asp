@@ -458,7 +458,7 @@ validator.targetDomainName = function($o){
 													<input type="radio" id="protover" name="protover" class="input" value="v4" checked>IPv4
 													<input type="radio" id="protover" name="protover" class="input" value="v6">IPv6
 												</span>
-											</td>
+											</td>										
 										</tr>
 										<tr>
 											<th width="20%"><#NetworkTools_target#></th>
@@ -488,7 +488,7 @@ validator.targetDomainName = function($o){
 															return false;
 														}
 													} else if(!validator.targetDomainName($("#destIP"))){
-														 return false;
+														return false;
 													}
 
 													var targetObj = {

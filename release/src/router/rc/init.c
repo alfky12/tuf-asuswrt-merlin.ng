@@ -202,6 +202,12 @@ static char *defenv[] = {
 #if defined(HND_ROUTER) && !defined(RTCONFIG_BCM_MFG)
 	"ENV=/etc/profile",
 #endif
+#if defined(RTCONFIG_HND_ROUTER_AX)
+/* glibc 2.26/2.30 per-thread malloc arenas reserve a large address space.
+ * Limit arenas to avoid memory bloat in multi-threaded services.
+ */
+	"MALLOC_ARENA_MAX=1",
+#endif
 	NULL
 };
 
@@ -1608,6 +1614,21 @@ convert_defaults()
 		nvram_unset("dms_rescan");
 		nvram_commit();
 	}
+#ifdef RTCONFIG_QUAGGA
+	/* Purge the legacy vendor-default Quagga VTY password ("zebra") that
+	 * earlier firmware seeded into NVRAM. start_quagga() no longer writes
+	 * a VTY password and the VTY listener is disabled, but a unit that
+	 * already stored the old default before upgrading needs it cleared
+	 * here so it isn't left sitting in NVRAM. */
+	if (nvram_match("zebra_passwd", "zebra") ||
+	         nvram_match("zebra_enpasswd", "zebra") ||
+	         nvram_match("rip_passwd", "zebra")) {
+		nvram_unset("zebra_passwd");
+		nvram_unset("zebra_enpasswd");
+		nvram_unset("rip_passwd");
+		nvram_commit();
+	}
+#endif
 }
 
 #ifdef RTCONFIG_AVBLCHAN
@@ -1676,7 +1697,7 @@ misc_defaults(int restore_defaults)
 	// only be unset at boot. }
 
 #ifndef RTCONFIG_INTERNAL_GOBI
-	int sim_num = atoi(nvram_safe_get("modem_sim_num"));
+	int sim_num = safe_atoi(nvram_safe_get("modem_sim_num"));
 	for(i = 1; i <= sim_num; ++i){
 		snprintf(prefix, 32, "modem_sim_imsi%d", i);
 		nvram_unset(prefix);
@@ -2380,6 +2401,24 @@ restore_defaults(void)
 		  || !strcmp(t->name, "territory_code"))
 		 && nvram_get(t->name))
 			continue;
+#endif
+#ifdef RTCONFIG_UUPLUGIN
+		if (!strcmp(t->name, "uuplugin_enable")) {
+			/* not exist (upgrade from old FW) or restore: decide default by SKU */
+			if (restore_defaults || !nvram_get(t->name)) {
+				int cn = is_CN_sku(), uu = uu_model_check();
+				/* only upgrade from old FW (not factory default / restore) turns it on */
+				int upgrade = !restore_defaults && strlen(nvram_safe_get("extendno_org")) > 0;
+				const char *val = (upgrade && cn && uu) ? "1" : t->value;
+				_dprintf("[UUPLUGIN] restore_defaults=[%d], enable=[%s](%s), extendno_org=[%s] upgrade=[%d], territory_code=[%s], is_CN_sku=[%d], uu_model_check=[%d] -> uuplugin_enable set %s\n",
+					restore_defaults, nvram_safe_get(t->name), nvram_get(t->name) ? "Y" : "N",
+					nvram_safe_get("extendno_org"), upgrade,
+					nvram_safe_get("territory_code"), cn, uu, val);
+				nvram_set(t->name, val);
+			} else
+				_dprintf("[UUPLUGIN] keep existing uuplugin_enable=[%s]\n", nvram_safe_get(t->name));
+			continue;
+		}
 #endif
 		if (restore_defaults || !nvram_get(t->name))
 			nvram_set(t->name, t->value);
@@ -3738,7 +3777,7 @@ int init_nvram(void)
 	int usb_usb3 __attribute__((unused)) = 0;
 #ifdef RTCONFIG_USB
 #ifdef RTCONFIG_USB_XHCI
-	usb_usb3 = atoi(nvram_get("usb_usb3")? : nvram_default_get("usb_usb3")? : "0");
+	usb_usb3 = safe_atoi(nvram_get("usb_usb3")? : nvram_default_get("usb_usb3")? : "0");
 #endif
 #endif
 
@@ -18351,15 +18390,6 @@ NO_USB_CAP:
 #ifdef RTCONFIG_DNSQUERY_INTERCEPT
 	add_rc_support("dns_dpi");
         
-        // align user experience for upgrade/downgrade
-	if(nvram_get_int("bwdpi_db_enable") != nvram_get_int("dns_dpi_trf_analysis"))
-        {
-		nvram_set_int("dns_dpi_trf_analysis", nvram_get_int("bwdpi_db_enable"));
-        }
-	if(nvram_get_int("apps_analysis") != nvram_get_int("dns_dpi_apps_analysis"))
-        {
-		nvram_set_int("dns_dpi_apps_analysis", nvram_get_int("apps_analysis"));
-        }
 
 	if(nvram_get_int("dns_dpi_apps_analysis") || nvram_get_int("dns_dpi_trf_analysis"))
 	{
@@ -18369,7 +18399,7 @@ NO_USB_CAP:
 		if(nvram_get_int("nfcm_enable") != 0)
 			nvram_set_int("nfcm_enable", 0);
 	}
-        
+	nvram_set_int("dns_dpi_bwmon_calc", 0);
 #endif
 
 #ifdef RTCONFIG_ROUTERBOOST
@@ -19493,7 +19523,7 @@ build_ifnames(char *type, char *names, int *size)
 			if (!strncmp(name, "wl", 2)) {
 				if (wl_probe(ifr.ifr_name) ||
 				    wl_ioctl(ifr.ifr_name, WLC_GET_INSTANCE, &unit, sizeof(unit)) ||
-				    unit != atoi(&name[2]))
+				    unit != safe_atoi(&name[2]))
 					continue;
 			}
 			/* et/il: use mac addr to identify et/il */
@@ -19631,7 +19661,7 @@ fa_mode_init()
 {
 	fa_mode_adjust();
 
-	fa_mode = atoi(nvram_safe_get("ctf_fa_mode"));
+	fa_mode = safe_atoi(nvram_safe_get("ctf_fa_mode"));
 	switch (fa_mode) {
 		case CTF_FA_BYPASS:
 		case CTF_FA_NORMAL:
@@ -19789,9 +19819,9 @@ doSystem("dd if=/dev/mtdblock2 of=/tmp/wifi1.caldata bs=32 count=377 skip=640");
 static void start_hw_wdt(void)
 {
 #if defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_AX_6756)
-	int wdt = nvram_get("watchdog_new") ? atoi(nvram_safe_get("watchdog_new")) : atoi(nvram_default_get("watchdog_new"));
+	int wdt = nvram_get("watchdog_new") ? safe_atoi(nvram_safe_get("watchdog_new")) : safe_atoi(nvram_default_get("watchdog_new"));
 #else
-	int wdt = nvram_get("watchdog") ? atoi(nvram_safe_get("watchdog")) : atoi(nvram_default_get("watchdog"));
+	int wdt = nvram_get("watchdog") ? safe_atoi(nvram_safe_get("watchdog")) : safe_atoi(nvram_default_get("watchdog"));
 #endif
 
 	/* arm the hw watchdog timer */
@@ -20700,7 +20730,7 @@ def_boot_reinit:
 {
 	extern void usb3_enable(int en);
 	if (nvram_get("usb_usb3")) {
-		usb3_enable(atoi(nvram_get("usb_usb3")));
+		usb3_enable(safe_atoi(nvram_get("usb_usb3")));
 	}
 }
 #endif

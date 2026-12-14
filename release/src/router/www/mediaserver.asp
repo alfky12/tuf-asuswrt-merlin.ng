@@ -918,7 +918,7 @@ function set_dms_dir(obj){
         	<td><span id="dmsStatus" style="margin-left:15px">Idle</span>
         	</td>
        	</tr>
-	<tr>
+   			<tr>
 		<th>Rebuild entire database at start</th>
 		<td>
 			<input type="radio" name="dms_rebuild" class="input" value="1" <% nvram_match_x("", "dms_rebuild", "1", "checked"); %>><#checkbox_Yes#>

@@ -54,8 +54,8 @@ function updateOptions(){
 		document.form.SystemCmd.value = "netstat " + document.form.NetOption.value;
 	}		
 
-	if (document.form.ResolveName.value != "1")
-		document.form.SystemCmd.value += " -n";
+		if (document.form.ResolveName.value != "1")
+			document.form.SystemCmd.value += " -n";
 
 	document.form.submit();
 	document.getElementById("cmdBtn").disabled = true;

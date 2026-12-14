@@ -132,7 +132,7 @@ function initial(){
 			document.form.pptpd_broadcast_option[1].checked = true;
 		}	
 	}
-
+	
 	/* Advanced Setting start */
 	/* check_dns_wins start */
 	if(pptpd_dns1_orig == "" && pptpd_dns2_orig == "") {
@@ -276,9 +276,9 @@ function pptpd_connected_status(){
 				if(document.getElementById('pptpd_clientlist_table').rows[x].cells[1].title == pptpd_connected_clients[y].username){
 					document.getElementById(username_status).innerHTML = '<a class="hintstyle2" href="javascript:void(0);" onClick="showPPTPClients(\''+pptpd_connected_clients[y].username+'\');"><#Connected#></a>';
 					break;
-				}		
+				}
 			}
-			
+
 			if(document.getElementById(username_status).innerHTML == "") {
 				document.getElementById(username_status).innerHTML = "<#Disconnected#>";
 			}
@@ -296,10 +296,10 @@ function applyRule() {
 		var get_group_value = function () {
 			var rule_num = document.getElementById("pptpd_clientlist_table").rows.length;
 			var item_num = document.getElementById("pptpd_clientlist_table").rows[0].cells.length;
-			var tmp_value = "";
+			var tmp_value = "";	
 
 			for(var i = 0; i < rule_num; i += 1) {
-				tmp_value += "<"
+				tmp_value += "<"		
 				for(var j = 1; j < item_num - 2; j += 1) {
 					if (j == 2) {
 						tmp_value += overlib_str1[i];
@@ -308,7 +308,7 @@ function applyRule() {
 						tmp_value += document.getElementById("pptpd_clientlist_table").rows[i].cells[j].innerHTML;
 					}
 					else {
-						tmp_value += document.getElementById("pptpd_clientlist_table").rows[i].cells[j].title;
+					tmp_value += document.getElementById("pptpd_clientlist_table").rows[i].cells[j].title;
 					}
 					if(j != item_num - 3)
 						tmp_value += ">";
@@ -540,12 +540,12 @@ function del_Row(rowdata){
 	var rowLength = document.getElementById("pptpd_clientlist_table").rows.length;
 	for(var k = 0; k < rowLength; k += 1) {
 
-		pptpd_clientlist_value += "<";
+				pptpd_clientlist_value += "<";				
 
 		pptpd_clientlist_value += document.getElementById("pptpd_clientlist_table").rows[k].cells[1].title;
 
-		pptpd_clientlist_value += ">";
-
+				pptpd_clientlist_value += ">";
+				
 		pptpd_clientlist_value += overlib_str1[k];
 	}
 

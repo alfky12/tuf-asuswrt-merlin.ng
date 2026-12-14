@@ -94,8 +94,10 @@ define(function(){
 				index: "menu_ParentalControl", 
 				tab: [
 					{url: "AiProtection_WebProtector.asp", tabName: "<#AiProtection_filter#>"},
+					{url: "AiProtection_ContentFilter.asp", tabName: "<#AiProtection_filter#>"},
 					{url: "ParentalControl.asp", tabName: "<#Time_Scheduling#>"},
 					{url: "YandexDNS.asp", tabName: "<#YandexDNS#>"},
+					{url: "Ark_WebHistory_Content.asp", tabName: "<#Adaptive_History#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
 				] 
 			},
@@ -104,7 +106,7 @@ define(function(){
 				index: "menu_BandwidthMonitor", 
 				tab: [
 					{url: "AdaptiveQoS_Bandwidth_Monitor.asp", tabName: "<#Bandwidth_monitor#>"},
-					{url: "QoS_EZQoS.asp", tabName: "<#menu5_3_2#>"},
+					{url: "QoS_EZQoS.asp", tabName: "<#Adaptive_QoS#>"},
 					{url: "AdaptiveQoS_WebHistory.asp", tabName: "<#Adaptive_History#>"},
 					{url: "AdaptiveQoS_ROG.asp", tabName: "<table style='margin-top:-7px;'><tr><td><img src='/images/ROG_Logo.png' style='border:0px;width:32px;'></td><td>ROG First</td></tr></table>"}, 
 					{url: "Main_Spectrum_Content.asp", tabName: "<#Spectrum_title#>"},
@@ -318,15 +320,6 @@ define(function(){
 					retArray.push("menu_GuestNetwork");
 				}
 
-				if(!bwdpi_support){
-					retArray.push("menu_AiProtection");
-					retArray.push("menu_TrafficAnalyzer");
-					retArray.push("menu_BandwidthMonitor");
-				}
-				else{
-					retArray.push("menu_QoS");
-				}
-
 				if(!usb_support){
 					retArray.push("menu_APP");
 				}
@@ -346,7 +339,7 @@ define(function(){
 				if(!networkTool_support){
 					retArray.push("menu_NekworkTool");
 				}
-				
+
 				if(!pptpd_support && !openvpnd_support && !vpnc_support){
 					retArray.push("menu_VPN");
 				}
@@ -715,6 +708,22 @@ define(function(){
 					retArray.push("DNSFilter.asp");
 				}
 
+                if(isSupport("ark_qoe")){
+                    for (i = 0; i < menuTree.list.length; i++) {
+                        if (menuTree.list[i].menuName == '<#Adaptive_QoS#>') {
+                            menuTree.list[i].menuName = '<#Adaptive_QoE#>';
+                        }
+                    }
+                    replaceTabNameByUrl("menu_BandwidthMonitor", "QoS_EZQoS.asp", "<#Adaptive_QoE#>");
+                }
+
+                if (isSupport("ark_iam")) {
+                    retArray.push("AiProtection_WebProtector.asp");
+                } else {
+                    retArray.push("AiProtection_ContentFilter.asp");
+					retArray.push("Ark_WebHistory_Content.asp");
+                }
+
 				/* System Status Changed */
 				// --
 
@@ -760,6 +769,18 @@ define(function(){
 			if(item.index == "menu_QoS")
 				menuTree.list.splice(index, 1);
 		});
+	}
+
+	function replaceTabNameByUrl(idx, url, tabName){
+		for(var i in menuTree.list){
+			if(menuTree.list[i].index == idx){
+				for(var j in menuTree.list[i].tab){
+					if(menuTree.list[i].tab[j].url == url){
+						menuTree.list[i].tab[j].tabName = tabName;
+					}
+				}
+			}
+		}
 	}
 
 	return menuTree;

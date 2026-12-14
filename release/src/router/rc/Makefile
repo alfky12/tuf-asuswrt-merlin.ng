@@ -163,6 +163,15 @@ CFLAGS += -I$(TOP)/openssl/include
 LDFLAGS += -L$(TOP)/openssl -lcrypto -lssl $(if $(RTCONFIG_OPENSSL11),-lpthread,)
 endif
 
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+CFLAGS += -I$(TOP)/sqlite
+CFLAGS += -I$(TOP)/ark
+CFLAGS += -I$(TOP)/json-c
+LDFLAGS += -L$(TOP)/ark -lark_db
+LDFLAGS += -L$(TOP)/json-c/.libs -ljson-c
+LDFLAGS += -L$(TOP)/sqlite/.libs -lsqlite3
+endif
+
 ifeq ($(RTCONFIG_BWDPI),y)
 CFLAGS += -I$(TOP)/bwdpi_source/asus_include -I$(TOP)/bwdpi_source/src/tdts_udb_sample/linux
 CFLAGS += -I$(TOP)/bwdpi_source/src/tdts_udb_sample
@@ -445,6 +454,10 @@ ifeq ($(RTCONFIG_SPEEDTEST),y)
 OBJS += $(if $(wildcard speedtest.c),speedtest.o,prebuild/speedtest.o)
 endif
 
+ifneq ($(filter y,$(RTCONFIG_OOKLA) $(RTCONFIG_OOKLA_LITE)),)
+OBJS += ookla_quota_mon.o
+endif
+
 OBJS += wanduck.o
 OBJS += tcpcheck.o
 
@@ -687,6 +700,11 @@ ifeq ($(RTCONFIG_QSR10G),y)
 OBJS += qsr10g.o
 endif
 
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+OBJS += ark.o
+OBJS += ark_sig.o
+endif
+
 ifeq ($(RTCONFIG_BWDPI),y)
 OBJS += bwdpi.o
 OBJS += bwdpi_check.o
@@ -694,6 +712,10 @@ OBJS += bwdpi_wred_alive.o
 OBJS += bwdpi_db_10.o
 
 OBJS += hour_monitor.o
+endif
+
+ifeq ($(RTCONFIG_DNSQUERY_INTERCEPT),y)
+OBJS += dns_dpi_check.o
 endif
 
 ifeq ($(RTCONFIG_AMAS),y)
@@ -931,11 +953,13 @@ endif
 CFLAGS += -I$(TOP)/wlceventd
 LDFLAGS2 = $(LDFLAGS)
 
+ifeq ($(RTCONFIG_NFCM),y)
 ## added by Andrew (2011/10/08)
 OBJS += alt_watchdog.o
 CFLAGS += -I$(TOP)/libev-4.33
 LDFLAGS2 += -L$(TOP)/libev-4.33/.libs -lev
 ## end of add
+endif
 
 ifeq ($(RTCONFIG_QCA_LBD),y)
 OBJS += $(if $(wildcard sysdeps/qca/lbd-qca.c),lbd-qca.o,prebuild/lbd-qca.o)
@@ -1109,7 +1133,9 @@ endif
 #	@cd $(INSTALLDIR)/sbin && ln -sf rc ots
 	@cd $(INSTALLDIR)/sbin && ln -sf rc watchdog
 	@cd $(INSTALLDIR)/sbin && ln -sf rc check_watchdog
+ifeq ($(RTCONFIG_NFCM),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc alt_watchdog
+endif
 ifeq ($(RTCONFIG_SINGLEIMG_B),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc fwupg_flashing
 endif
@@ -1412,6 +1438,9 @@ ifeq ($(RTCONFIG_FRS_FEEDBACK),y)
 endif
 endif
 	@cd $(INSTALLDIR)/sbin && ln -sf rc test_endian
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+	@cd $(INSTALLDIR)/sbin && ln -sf rc rsasign_sigArk_check
+endif
 ifeq ($(RTCONFIG_BWDPI),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc rsasign_sig_check
 	@cd $(INSTALLDIR)/sbin && ln -sf rc bwdpi
@@ -1419,12 +1448,18 @@ ifeq ($(RTCONFIG_BWDPI),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc bwdpi_wred_alive
 	@cd $(INSTALLDIR)/sbin && ln -sf rc bwdpi_db_10
 endif
+ifeq ($(RTCONFIG_DNSQUERY_INTERCEPT),y)
+	@cd $(INSTALLDIR)/sbin && ln -sf rc dns_dpi_check
+endif
 ifeq ($(RTCONFIG_AMAS),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc amas_lib
 endif
 	@cd $(INSTALLDIR)/sbin && ln -sf rc hour_monitor
 ifeq ($(RTCONFIG_SPEEDTEST),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc speedtest
+endif
+ifneq ($(filter y,$(RTCONFIG_OOKLA) $(RTCONFIG_OOKLA_LITE)),)
+	@cd $(INSTALLDIR)/sbin && ln -sf rc ookla_quota_mon
 endif
 ifeq ($(RTCONFIG_USB_MODEM),y)
 	@cd $(INSTALLDIR)/sbin && ln -sf rc write_3g_ppp_conf
@@ -2083,6 +2118,17 @@ ifeq ($(RTCONFIG_IG_SITE2SITE),y)
 ifneq ($(wildcard ./prebuild/ig_s2s_client.o),)
 ig_s2s_client.o:
 	@-cp -f ./prebuild/ig_s2s_client.o .
+endif
+endif
+
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+ifneq ($(wildcard ./prebuild/ark.o),)
+ark.o:
+	@-cp -f ./prebuild/ark.o .
+endif
+ifneq ($(wildcard ./prebuild/ark_sig.o),)
+ark_sig.o:
+	@-cp -f ./prebuild/ark_sig.o .
 endif
 endif
 

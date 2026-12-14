@@ -407,7 +407,7 @@ function initAudioPlayer(){
       		for (i=0; i < this.playlist.length; i++) {
       			var filename = this.playlist[i].name;
       			var listItem = (i === this.playlist.length-1) ? "<li class='jp-playlist-last'>" : "<li>";
-        		listItem += "<a href='#' id='" + this.cssId.playlist + this.instance + "_item_" + i +"' tabindex='1'>"+ filename +"</a>";
+        		listItem += "<a href='#' id='" + this.cssId.playlist + this.instance + "_item_" + i +"' tabindex='1'>"+ escapeHtml(filename) +"</a>";
 
         		// Associate playlist items with their media
         		$(this.cssSelector.playlist + " ul").append(listItem);

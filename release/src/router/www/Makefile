@@ -4,7 +4,7 @@ ASUSWRTTOOLSDIR = $(SRCBASE)/router/tools/Lnx_AsusWrtDictPrep
 ASUSWRTTOOLSDIR2 = $(SRCBASE)/router/tools/Lnx_ToolHelp
 
 MODELS_HAVE_USB3 = GT-AC2900 \
- 	BRT-AC828 RT-AD7200 \
+	BRT-AC828 RT-AD7200 \
 	GT-AXY16000 \
 	DSL-AC68U DSL-AX82U \
 	RT-AC5300 GT-AC5300 GT-AC9600 RT-AC95U RT-AC3100 RT-AC3200 GT-AX11000\
@@ -125,7 +125,7 @@ endif
 
 ifeq ($(RTCONFIG_WL_SCHED_V2), y)
 ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AXE11000 RT-AXE95Q ET8PRO ET8_V2 GT-AXE16000 ET12))
-	cp $(TOP)/www/sysdep/FUNCTION/WL_SCHED_V2/Advanced_WAdvanced_Content.asp $(INSTALLDIR)/www/Advanced_WAdvanced_Content.asp
+		cp $(TOP)/www/sysdep/FUNCTION/WL_SCHED_V2/Advanced_WAdvanced_Content.asp $(INSTALLDIR)/www/Advanced_WAdvanced_Content.asp
 endif
 endif
 ifeq ($(RTCONFIG_PC_SCHED_V3), y)
@@ -207,6 +207,60 @@ endif
 	chmod -x `find $(INSTALLDIR)/www/ -name "*.svg"`
 	chmod -x `find $(INSTALLDIR)/www/ -name "*.htc"`
 	chmod -x `find $(INSTALLDIR)/www/ -name "*.dict"`
+
+ifeq ($(RTCONFIG_GTBOOSTER), y)
+	mkdir -p $(INSTALLDIR)/www/pages
+	cp $(TOP)/www/dashboard/pages/ark_log.html $(INSTALLDIR)/www/pages/ark_log.html -rf
+	cp $(TOP)/www/dashboard/pages/qoe_ui3.html $(INSTALLDIR)/www/pages/qoe_ui3.html -rf
+	cp $(TOP)/www/dashboard/pages/aiprotection_info.html $(INSTALLDIR)/www/pages/aiprotection_info.html -rf
+	cp $(TOP)/www/dashboard/datatables $(INSTALLDIR)/www/datatables -rf
+	cp $(TOP)/www/dashboard/css/bootstrap.min.css $(INSTALLDIR)/www/css/bootstrap.min.css
+	cp $(TOP)/www/dashboard/css/bootstrap-customize.css $(INSTALLDIR)/www/css/bootstrap-customize.css
+	cp $(TOP)/www/dashboard/css/daterangepicker.css $(INSTALLDIR)/www/css/daterangepicker.css
+	cp $(TOP)/www/dashboard/css/svg-icon.css $(INSTALLDIR)/www/css/svg-icon.css
+	cp $(TOP)/www/dashboard/css/aiProtection.css $(INSTALLDIR)/www/css/aiProtection.css
+	cp $(TOP)/www/dashboard/js/bootstrap.bundle.min.js $(INSTALLDIR)/www/js/bootstrap.bundle.min.js
+	cp $(TOP)/www/dashboard/js/chart.min.js $(INSTALLDIR)/www/js/chart.min.js
+	cp $(TOP)/www/dashboard/js/chartjs-adapter-date-fns.js $(INSTALLDIR)/www/js/chartjs-adapter-date-fns.js
+	cp $(TOP)/www/dashboard/js/clientlist.module.js $(INSTALLDIR)/www/js/clientlist.module.js
+	cp $(TOP)/www/dashboard/js/component.module.js $(INSTALLDIR)/www/js/component.module.js
+	cp $(TOP)/www/dashboard/js/component-styles.module.js $(INSTALLDIR)/www/js/component-styles.module.js
+	cp $(TOP)/www/dashboard/js/daterangepicker.js $(INSTALLDIR)/www/js/daterangepicker.js
+	cp $(TOP)/www/dashboard/js/moment.min.js $(INSTALLDIR)/www/js/moment.min.js
+	cp $(TOP)/www/dashboard/js/utils.module.js $(INSTALLDIR)/www/js/utils.module.js
+	cp $(TOP)/www/dashboard/js/aiprotection.module.js $(INSTALLDIR)/www/js/aiprotection.module.js
+	cp $(TOP)/www/dashboard/images/New_ui/Home_Protection_Scenario_white.svg $(INSTALLDIR)/www/images/New_ui/Home_Protection_Scenario_white.svg
+	cp -rfL $(TOP)/www/sysdep/FUNCTION/ARK_UI/* $(INSTALLDIR)/www/
+ifeq ($(RTCONFIG_TUF_UI),y)
+	cp -rfL $(TOP)/www/sysdep/FUNCTION/ARK_UI/* $(INSTALLDIR)/TUF_UI
+endif
+ifeq ($(RTCONFIG_ROG_UI),y)
+	cp -rfL $(TOP)/www/sysdep/FUNCTION/ARK_UI/* $(INSTALLDIR)/ROG_UI
+endif
+ifeq ($(RTCONFIG_TS_UI),y)
+	cp -rfL $(TOP)/www/sysdep/FUNCTION/ARK_UI/* $(INSTALLDIR)/TS_UI
+endif
+else
+	-rm -rf $(INSTALLDIR)/www/pages/qoe.html
+	-rm -rf $(INSTALLDIR)/www/ark-app-list.json
+	-rm -rf $(INSTALLDIR)/www/pages/ark_log.html
+	-rm -rf $(INSTALLDIR)/www/Ark_WebHistory_Content.asp
+endif
+
+
+ifeq ($(RTCONFIG_DASHBOARD), y)
+	cp -rf $(INSTALLDIR)/www/dashboard/index.html $(INSTALLDIR)/www/index.html
+	cp -rf $(INSTALLDIR)/www/dashboard/manifest.json $(INSTALLDIR)/www/manifest.json
+	cp -rf $(INSTALLDIR)/www/dashboard/pages $(INSTALLDIR)/www/
+ifneq ($(and $(RTCONFIG_IPSEC),$(RTCONFIG_INSTANT_GUARD)), y)
+	rm -rf $(INSTALLDIR)/www/pages/ig.html
+endif
+	cp -rf $(INSTALLDIR)/www/dashboard/js/* $(INSTALLDIR)/www/js/
+	cp -rf $(INSTALLDIR)/www/dashboard/ajax/* $(INSTALLDIR)/www/ajax/
+	cp -rf $(INSTALLDIR)/www/dashboard/css/* $(INSTALLDIR)/www/css/
+	cp -rf $(INSTALLDIR)/www/dashboard/images/* $(INSTALLDIR)/www/images/
+	cp -rf $(INSTALLDIR)/www/dashboard/datatables $(INSTALLDIR)/www/
+endif
 
 ifeq ($(RTCONFIG_AUTODICT), y)
 	# now dict prep will generate necessary dict files to dest dir
@@ -491,11 +545,12 @@ ifneq ($(RTCONFIG_KYIVSTAR),y)
 endif
 
 ifneq ($(RTCONFIG_BWDPI)$(RTCONFIG_BWDPI_DEP),y)
+ifneq ($(RTCONFIG_HNS),y)
+ifneq ($(RTCONFIG_DNSQUERY_INTERCEPT),y)
 	rm -rf $(INSTALLDIR)/www/AdaptiveQoS_Bandwidth_Monitor.asp
 	rm -rf $(INSTALLDIR)/www/AdaptiveQoS_WebHistory.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_HomeSecurity.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_Group.asp
-	rm -rf $(INSTALLDIR)/www/AiProtection_HomeProtection.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_WebProtector.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_InfectedDevicePreventBlock.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_InfectedDevicePreventBlock_m.asp
@@ -504,6 +559,7 @@ ifneq ($(RTCONFIG_BWDPI)$(RTCONFIG_BWDPI_DEP),y)
 	rm -rf $(INSTALLDIR)/www/AiProtection_MaliciousSitesBlocking.asp
 	rm -rf $(INSTALLDIR)/www/AiProtection_MaliciousSitesBlocking_m.asp
 	rm -rf $(INSTALLDIR)/www/css/adaptive_mobile.css
+	rm -rf $(INSTALLDIR)/www/css/adaptive_mobile_WHITE.css
 	rm -rf $(INSTALLDIR)/www/images/New_ui/QoS_quick
 	rm -rf $(INSTALLDIR)/www/images/New_ui/infected.svg
 	rm -rf $(INSTALLDIR)/www/images/New_ui/IPS.svg
@@ -522,9 +578,6 @@ ifneq ($(RTCONFIG_BWDPI)$(RTCONFIG_BWDPI_DEP),y)
 	rm -rf $(INSTALLDIR)/www/images/edit.svg
 	rm -rf $(INSTALLDIR)/www/images/edit_hover.svg
 	rm -rf $(INSTALLDIR)/www/images/edit_active.svg
-ifneq ($(RTCONFIG_PARENTALCTRL),y)
-	rm -rf $(INSTALLDIR)/www/blocking.asp
-endif
 	rm -rf $(INSTALLDIR)/www/getTraffic.asp
 	rm -rf $(INSTALLDIR)/www/getWebHistory.asp
 	rm -rf $(INSTALLDIR)/www/getDBList.asp
@@ -535,11 +588,7 @@ endif
 	rm -rf $(INSTALLDIR)/www/getIPSDetailEvent.asp
 	rm -rf $(INSTALLDIR)/www/getIPSEvent.asp
 	rm -rf $(INSTALLDIR)/www/getNonIPSChart.asp
-	rm -rf $(INSTALLDIR)/www/tm_eula.htm
-	rm -rf $(INSTALLDIR)/www/js/Chart.js
-	rm -rf $(INSTALLDIR)/www/images/New_ui/HomeProtection.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/TimeLimits.png
-	rm -rf $(INSTALLDIR)/www/images/New_ui/Web_Apps_Restriction.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/AiProtection_01.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/AiProtection_02.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/AiProtection_03.png
@@ -548,11 +597,20 @@ endif
 	rm -rf $(INSTALLDIR)/www/images/New_ui/TrendMirco_logo.svg
 	rm -rf $(INSTALLDIR)/www/images/New_ui/tm_logo_1.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/app_icons
-ifneq ($(RTCONFIG_ROG_UI),y)
-	rm -rf $(INSTALLDIR)/www/images/New_ui/indicator.png
-	rm -rf $(INSTALLDIR)/www/images/New_ui/speedmeter.png
 endif
 endif
+endif
+ifneq ($(RTCONFIG_GTBOOSTER),y)
+ifneq ($(RTCONFIG_BWDPI)$(RTCONFIG_BWDPI_DEP),y)
+ifneq ($(RTCONFIG_HNS),y)
+	rm -rf $(INSTALLDIR)/www/AiProtection_HomeProtection.asp
+	rm -rf $(INSTALLDIR)/www/images/New_ui/HomeProtection.png
+	rm -rf $(INSTALLDIR)/www/images/New_ui/Web_Apps_Restriction.png
+endif
+endif
+	rm -rf $(INSTALLDIR)/www/AiProtection_ContentFilter.asp
+endif
+
 ifneq ($(RTCONFIG_ADBLOCK),y)
 	rm -rf $(INSTALLDIR)/www/AiProtection_AdBlock.asp
 endif
@@ -631,10 +689,6 @@ ifneq ($(RTCONFIG_WTFAST), y)
 	rm -rf $(INSTALLDIR)/www/images/wtfast_back_hover.svg
 	rm -rf $(INSTALLDIR)/www/images/wtfast_device.svg
 	rm -rf $(INSTALLDIR)/www/images/wtfast_point.gif
-ifneq ($(RTCONFIG_BWDPI)$(RTCONFIG_BWDPI_DEP),y)
-	rm -rf $(INSTALLDIR)/www/images/New_ui/delete.svg
-	rm -rf $(INSTALLDIR)/www/images/New_ui/delete_hover.svg
-endif
 #	rm -rf $(INSTALLDIR)/www/images/New_ui/disable_hover.svg
 #	rm -rf $(INSTALLDIR)/www/images/New_ui/enable.svg
 #	rm -rf $(INSTALLDIR)/www/images/New_ui/enable_hover.svg
@@ -738,17 +792,7 @@ else
 	rm -rf $(INSTALLDIR)/www/nt_content.json
 endif
 
-ifeq ($(BUILD_NAME),RT-AC68A)
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_RTAC68A.js modules/menuTree.js
-else ifeq ($(BUILD_NAME),RT-AC85U)
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_RT-AC85U.js modules/menuTree.js
-else ifeq ($(BUILD_NAME),RT-ACRH26)
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_RT-ACRH26.js modules/menuTree.js
-else ifeq ($(BUILD_NAME),RT-AC65U)
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_RT-AC65U.js modules/menuTree.js
-else ifeq ($(BUILD_NAME),GT-AXY16000)
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_ROG_AXY16000.js modules/menuTree.js
-else ifeq ($(RTCONFIG_ROG_UI),y)
+ifeq ($(RTCONFIG_ROG_UI),y)
 	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_ROG.js modules/menuTree.js
 else ifeq ($(BUILD_NAME),BRT-AC828)
 	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_BRTAC828.js modules/menuTree.js
@@ -765,13 +809,15 @@ else ifeq ($(RTCONFIG_TUF_UI), y)
 else ifeq ($(RTCONFIG_BWDPI),y)
 ifeq ($(findstring $(BUILD_NAME),$(MODELS_HAVE_TRAFFIC_ANALYZER)),)
 	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_bwdpi_no_traffic_analyzer.js modules/menuTree.js
-else
+	else
 	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_bwdpi_traffic_analyzer.js modules/menuTree.js
 endif
 else
-	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree_no_bwdpi.js modules/menuTree.js
+	cd $(INSTALLDIR)/www/require && mv menuTrees/menuTree.js modules/menuTree.js
 endif
+
 	rm -rf $(INSTALLDIR)/www/require/menuTrees
+
 ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), BRT-AC828))
 	rm -rf $(INSTALLDIR)/www/images/New_ui/networkmap/M2.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/networkmap/M2_default.png
@@ -843,14 +889,16 @@ ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME),  GT-AX11000 GT-AC2900 GT-AXY16000 G
 endif
 
 ifneq ($(RTCONFIG_UUPLUGIN), y)
-	rm -rf $(INSTALLDIR)/www/images/uu_accelerator.png
+	rm -rf $(INSTALLDIR)/www/images/UU_Logo_RGB.svg
 	rm -rf $(INSTALLDIR)/www/images/New_ui/icon_UU.png
 endif
 
 ifneq ($(RTCONFIG_ROG_UI),y)
-ifneq ($(BUILD_NAME), $(filter $(BUILD_NAME), TUF-AX3000 TUF-AX3000_V2 TUF-AX4200 TUF-AX5400 TUF-AX6000))
+ifneq ($(RTCONFIG_TUF_UI),y)
+ifneq ($(BUILD_NAME), $(filter $(BUILD_NAME), TUF-AX4200 TUF-AX6000))
 	rm -rf $(INSTALLDIR)/www/fonts/xolonium.regular.otf
 	rm -rf $(INSTALLDIR)/www/fonts/xolonium.regular.woff
+endif
 endif
 	rm -rf $(INSTALLDIR)/www/images/triLvGameAcceleration
 	rm -rf $(INSTALLDIR)/www/css/triLvGameAcceleration.css
@@ -1008,10 +1056,19 @@ endif
 
 ifneq ($(RTCONFIG_DNSQUERY_INTERCEPT),y)
 	rm -rf $(INSTALLDIR)/www/app_client_stats_page.html
-	rm -rf $(INSTALLDIR)/www/datatables
 	rm -rf $(INSTALLDIR)/www/getWanTraffic_Dns.asp
 	rm -rf $(INSTALLDIR)/www/getAppTraffic_Dns.asp
 endif
+
+	rm -rf $(INSTALLDIR)/www/dashboard
+
+# Legacy files no longer used by Asuswrt-Merlin
+	rm -rf $(INSTALLDIR)/www/tm.svg
+	rm -rf $(INSTALLDIR)/www/tmcal.js
+	rm -rf $(INSTALLDIR)/www/tmhist.js
+	rm -rf $(INSTALLDIR)/www/tmmenu.css
+	rm -rf $(INSTALLDIR)/www/tmmenu.js
+# End legacy files
 
 update:
 	wget http://nw-dlcdnet.asus.com/plugin/js/tz_db.json -O ajax/tz_db.json
@@ -1022,10 +1079,3 @@ update:
 	wget http://nw-dlcdnet.asus.com/plugin/js/pppIspList_V2.json -O ajax/pppIspList_V2.json
 	wget http://nw-dlcdnet.asus.com/plugin/js/DNS_List.json -O ajax/DNS_List.json
 
-# Legacy files no longer used by Asuswrt-Merlin
-	rm -rf $(INSTALLDIR)/www/tm.svg
-	rm -rf $(INSTALLDIR)/www/tmcal.js
-	rm -rf $(INSTALLDIR)/www/tmhist.js
-	rm -rf $(INSTALLDIR)/www/tmmenu.css
-	rm -rf $(INSTALLDIR)/www/tmmenu.js
-# End legacy files

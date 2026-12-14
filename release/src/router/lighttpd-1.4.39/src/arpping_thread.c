@@ -585,6 +585,20 @@ void query_one_hostname(void)
 			continue;
 		}
 		
+		//- hostname is whatever a LAN host's own smbd answers with over
+		//- NetBIOS - untrusted. save_arpping_list() serializes this list
+		//- with '<'/'>' as field delimiters (name<ip<mac<online>), and
+		//- sambaname2ip() parses it back apart with strtok_r(str, "<>",
+		//- ...) treating both characters as one delimiter class. A name
+		//- containing either character shifts every subsequent token
+		//- boundary for this and later entries, and an unguarded strtok_r
+		//- result further down that chain can end up NULL - reject such a
+		//- name here rather than let it corrupt the shared list.
+		if (hostname!=NULL && (strchr(hostname, '<') || strchr(hostname, '>'))) {
+			free((char*) hostname);
+			hostname = NULL;
+		}
+
 		if(hostname==NULL){
 			if(p->online==1){
 				p->online = 0;
@@ -592,13 +606,13 @@ void query_one_hostname(void)
 				//Cdbg(DBE, "Can't query samba server name, set ip=[%s] offline", p->ip->ptr);
 			}
 		}
-		else{			
+		else{
 			p->online = 1;
 			buffer_reset(p->name);
 			buffer_copy_string(p->name, hostname);
 			bchange = 1;
-			//Cdbg(DBE, "query samba server name[%s], set ip=[%s] online", hostname, p->ip->ptr );			
-		}	
+			//Cdbg(DBE, "query samba server name[%s], set ip=[%s] online", hostname, p->ip->ptr );
+		}
 
 		if(bchange==1)
 			save_arpping_list();

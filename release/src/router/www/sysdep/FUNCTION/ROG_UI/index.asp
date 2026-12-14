@@ -1577,7 +1577,7 @@ function select_image(type){
 	document.getElementById('client_image').style.backgroundSize = "";
 	document.getElementById('client_image').className = "clientIcon_no_hover " + type;
 	if(verderIcon != "" && type == "type0" && !downsize_4m_support) {
-		var venderIconClassName = getVenderIconClassName(verderIcon.toLowerCase());
+		var venderIconClassName = getVendorIconClassName(verderIcon.toLowerCase());
 		if(venderIconClassName != "") {
 			document.getElementById('client_image').className = "venderIcon_no_hover " + venderIconClassName;
 			document.getElementById('client_image').style.backgroundSize = "180%";

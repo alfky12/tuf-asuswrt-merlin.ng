@@ -328,7 +328,7 @@ function gen_gntable_tr(unit, gn_array, slicesb){
 	if(sw_mode != "3"){
 			htmlcode += '<tr><th align="left" style="width:20%;height:28px;"><#Access_Intranet#></th></tr>';
 	}
-	htmlcode += '<tr><th align="left" style="height:40px;"></th></tr>';
+	htmlcode += '<tr><th align="left" style="height:40px;"></th></tr>';		
 	htmlcode += '<tr><th align="left" style="height:40px;"></th></tr>';		
 	htmlcode += '</table></th>';
 	
@@ -1276,7 +1276,7 @@ function show_wl_maclist_x(){
 					code += '<div id="' + clientIconID + '" class="clientIcon type' + deviceType + '"></div>';
 				}
 				else if(deviceVender != "" ) {
-					var venderIconClassName = getVenderIconClassName(deviceVender.toLowerCase());
+					var venderIconClassName = getVendorIconClassName(deviceVender.toLowerCase());
 					if(venderIconClassName != "" && !downsize_4m_support) {
 						code += '<div id="' + clientIconID + '" class="venderIcon ' + venderIconClassName + '"></div>';
 					}

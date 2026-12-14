@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,  user-scalable=no"/>
+
+    <style>
+        :root {
+            --color-start: #005eff; /* radar-fill */
+            --color-end: #08faff; /* radar-fill */
+            --color-stroke-start: #4E91FB; /* radar-stroke */
+            --color-stroke-end: #6DF6FA; /* radar-stroke */
+            --slider-fill-start: #4E91FB; /* 已滑過的區域 */
+            --slider-fill-end: #6DF6FA; /* 已滑過的區域 */
+            --slider-track: #e5e7eb; /* 未滑過的區域 */
+            --slider-thumb: #dc2626; /* 拖曳圓點 */
+            --progress: 50%;
+
+            /* Bandwidth row 專屬語意 token */
+            --bandwidth-row-bg: rgba(255, 255, 255, 0.4); /* white-alpha40 */
+            --bandwidth-row-border: var(--neutral-30, #fff);
+            --bandwidth-cell-divider: var(--cell-stroke);
+            --bandwidth-divider-gap: 16px;
+            --toggle-radius: 14px;
+            --toggle-thumb-radius: 50%;
+            --tab-navigation-active-text: var(--black-alpha-100);
+            --tab-navigation-active-primary: var(--primary-60, #C00);
+            --radius-none: 0;
+            --tab-navigation-bg-color: var(--body-bg-color, #ededed);
+            --tab-navigation-hover-bg: var(--black-alpha-3);
+            --tab-navigation-text-color: var(--black-alpha-100);
+            --setting-row-bg: var(--bandwidth-row-bg, #fff);
+            --table-row-text-color: var(--body-text-color);
+            --setting-row-border: var(--bandwidth-row-border);
+            --cell-divider-border: var(--bandwidth-row-border);
+            --divide-stroke-color-default: var(--white-alpha-60);
+            --divider-strong: var(--white-alpha-100);
+            --divider-weak: var(--black-alpha-3);
+            --divider-default: var(--neutral-30);
+        }
+
+        [data-asuswrt-color="dark"] {
+            --tab-navigation-bg-color: var(--body-bg-color, #181818);
+            --tab-navigation-active-text: var(--white-alpha-100);
+            --tab-navigation-active-primary: var(--primary-50, #F00);
+            --tab-navigation-hover-bg: var(--white-alpha-5);
+            --tab-navigation-text-color: var(--white-alpha-100);
+            --setting-row-bg: rgba(24, 24, 24, 0.4);
+            --bandwidth-row-bg: rgba(24, 24, 24, 0.4);
+            --table-row-text-color: var(--white-alpha-100);
+            --bandwidth-row-border: var(--neutral-90, #333);
+            --setting-row-border: var(--bandwidth-row-border);
+            --cell-divider-border: var(--bandwidth-row-border);
+            --divide-stroke-color-default: var(--white-alpha-10);
+            --divider-strong: var(--white-alpha-10);
+            --divider-weak: var(--white-alpha-5);
+            --divider-default: var(--neutral-90);
+        }
+
+        #parentalcontrolTabList::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(to right, transparent, var(--tab-navigation-bg-color));
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #parentalcontrolTabList.scrollable::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-chrome-pin-slot">
+<div class="page-chrome" id="parentalcontrolTabList" role="tablist">
+    <nav class="tab-navigation wrt-nav-tabs--track" role="tablist">
+        <button class="tab-navigation__item active" data-tab="AiProtection_WebProtector"><#AiProtection_filter#>
+        </button>
+        <button class="tab-navigation__item " data-tab="parentalControl"><#Time_Scheduling#></button>
+        <button class="tab-navigation__item adguard_menu" data-tab="adGuard_DNS">AdGuard</button>
+        <button class="tab-navigation__item" data-tab="webHistory"><#Adaptive_History#></button>
+    </nav>
+</div>
+</div>
+<div class="container">
+    <!-- display:block：iframe 預設 inline，margin:0 auto 置不了中 -->
+    <iframe id="settingsWindow" style="
+        display: block;
+        width: 100%;
+        height: 100vh;
+        border: 0;
+    " src=""></iframe>
+</div>
+</body>
+
+<script>
+    (() => {
+        window.webWrapper = true;
+        window.wrtWaitForBusinessStyles = true;
+
+        const urlParameters = new URLSearchParams(window.location.search);
+        const view = urlParameters.get("view") || "overview";
+
+        var webFilterPathname = isSupport("ark_iam") ? "/AiProtection_ContentFilter.asp" : "/AiProtection_WebProtector.asp";
+
+        const ARK_LOG_PAGE = "/pages/ark_log.html";
+        // A measurement below this is ark_log mid-render (its table arrives by ajax,
+        // after the frame's load event), not a real page — sizing to it would collapse
+        // the frame for a moment. Legacy .asp pages report a settled height instead.
+        const FRAME_MIN_HEIGHT = 200;
+        const FRAME_GAP = 16;
+        // The frame keeps settling after load (table data, fonts, images), and its load
+        // event can fire either side of that, so re-fit a few times before relying on
+        // the observer alone.
+        const FRAME_SETTLE_DELAYS = [0, 300, 1000, 2000];
+        // Guards against a 1px inner scrollbar from sub-pixel content heights.
+        const FRAME_SLACK = 2;
+
+        // The frame is sized to what the embedded page actually needs: never taller
+        // (the shell would scroll into empty space, and inside the APP — where the
+        // whole page is the frame — it shows up as blank space under the content),
+        // never shorter (the embedded page would grow a second scrollbar).
+        //
+        // The height is measured from the embedded document (always same origin) rather
+        // than taken from its resize message: ark_log.html never sends one, and the
+        // legacy .asp pages send theirs unreliably — ParentalControl.asp sometimes not
+        // within seconds of load, adGuard_DNS.asp only before its own inner iframe
+        // finishes growing. The message is kept as an extra trigger and a lower bound.
+        let reportedContentHeight = 0;
+        let frameObserver = null;
+
+        function isArkLogLoaded() {
+            return ($("#settingsWindow").attr("src") || "").indexOf("ark_log.html") > -1;
+        }
+
+        function frameFooterHeight() {
+            return (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
+        }
+
+        function measuredContentHeight(iframe) {
+            const doc = iframe.contentDocument;
+            const body = doc && doc.body;
+            if (!body) return 0;
+
+            // Bottom edge of the body box: unlike scrollHeight it keeps the offset a
+            // collapsed top margin (.container-fluid.mt-3) adds above the content.
+            const bottom = body.getBoundingClientRect().bottom
+                + (doc.documentElement.scrollTop || 0);
+
+            return Math.ceil(Math.max(body.scrollHeight, bottom));
+        }
+
+        // Space the frame can take without pushing the shell into a scrollbar,
+        // measured inside the scroll container so it stays correct whatever the shell
+        // header, tab bar and APP chrome currently occupy.
+        function availableFrameHeight(iframe) {
+            const scroller = document.querySelector(".main-content") || document.scrollingElement;
+            if (!scroller) return 0;
+
+            // Offset inside the scroll container, independent of the current scroll position.
+            const offsetTop = iframe.getBoundingClientRect().top
+                - scroller.getBoundingClientRect().top
+                + scroller.scrollTop;
+
+            return scroller.clientHeight - offsetTop - FRAME_GAP;
+        }
+
+        function fitSettingsWindow() {
+            const iframe = document.getElementById("settingsWindow");
+            if (!iframe) return;
+
+            const content = measuredContentHeight(iframe);
+            // Still rendering (ark_log fetches its table after load, adGuard_DNS.asp
+            // reports ~15px mid-layout): keep the height set when the page was loaded.
+            if (content < FRAME_MIN_HEIGHT) return;
+
+            if (isArkLogLoaded()) {
+                // Capped at the screen: a taller frame would scroll into blank space
+                // and would centre ark_log's own position:fixed dialogs (erase confirm)
+                // in the frame box instead of the screen, i.e. off screen. Past the cap
+                // ark_log scrolls its own content.
+                iframe.style.height = `${Math.min(content + FRAME_SLACK, availableFrameHeight(iframe))}px`;
+                return;
+            }
+
+            // Legacy .asp: expand fully and let the shell scroll, which is what these
+            // pages were built for. The footer allowance is the one the resize message
+            // carries, so the frame matches what the page expects to have.
+            const footer = frameFooterHeight();
+            iframe.style.height = `${Math.max(content + footer, reportedContentHeight)}px`;
+        }
+
+        // Embedded pages keep changing height after load — ark_log on paging, filtering
+        // and when the date picker opens, the .asp pages as their tables and client
+        // lists fill in — so follow the document instead of measuring once.
+        function observeFrameHeight() {
+            const iframe = document.getElementById("settingsWindow");
+            const body = iframe && iframe.contentDocument && iframe.contentDocument.body;
+            if (!body || typeof ResizeObserver === "undefined") return;
+
+            frameObserver = new ResizeObserver(() => fitSettingsWindow());
+            frameObserver.observe(body);
+        }
+
+        function setSettingsWindowSrc(src) {
+            // Re-selecting the tab that is already showing: assigning the same src does
+            // not reload the frame, so nothing would report a height again and resetting
+            // it here would leave the frame stuck at its loading size.
+            if ($("#settingsWindow").attr("src") === src) return;
+
+            // The previous page's height must not size the next one.
+            reportedContentHeight = 0;
+            if (frameObserver) {
+                frameObserver.disconnect();
+                frameObserver = null;
+            }
+
+            const iframe = document.getElementById("settingsWindow");
+            if (iframe) {
+                // Start at the space the shell has: the page being loaded neither
+                // scrolls the shell nor collapses before it reports its real height.
+                const available = availableFrameHeight(iframe);
+                iframe.style.height = available > 0 ? `${available}px` : "100vh";
+            }
+
+            $("#settingsWindow").attr({src: src});
+        }
+
+        if (view === "ark_log") {
+            document.getElementById("parentalcontrolTabList").style.display = "none";
+            setSettingsWindowSrc(ARK_LOG_PAGE);
+        } else {
+            setSettingsWindowSrc(webFilterPathname);
+        }
+
+        window.addEventListener("resize", fitSettingsWindow);
+
+        var findColorAndReplace = function (styleSheet, oldColor, newColor) {
+            function hexToRgb(hex) {
+                var result;
+
+                result = /([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                var retData = result ? [
+                    parseInt(result[1], 16),
+                    parseInt(result[2], 16),
+                    parseInt(result[3], 16)
+                ] : null;
+
+                return retData ? retData.join(", ") : false;
+            }
+
+            $("#settingsWindow").contents().find('*').filter(function () {
+                var getElement = $(this).css(styleSheet) || "";
+
+                if (getElement.indexOf(hexToRgb(oldColor)) != -1) {
+                    var targetStyleSheet = {}
+                    var originStyle = $(this).css(styleSheet);
+
+                    if (originStyle) {
+                        targetStyleSheet[styleSheet] = (newColor != "transparent") ? originStyle.replace(hexToRgb(oldColor), hexToRgb(newColor)) : "transparent";
+                    }
+
+                    $(this).css(targetStyleSheet)
+                }
+            })
+        }
+
+        function setupWrapper() {
+            var iframe = $("#settingsWindow").contents();
+
+            // top banner
+            iframe.find("#TopBanner").hide()
+            iframe.find("#mainMenu").hide()
+            iframe.find("#mainMenu").parent().hide()
+
+            // menutree
+            iframe.find(".menu_Split").hide()
+            iframe.find("#QIS_wizard_menu").remove()
+            iframe.find("#index_menu").remove()
+            iframe.find("#index_menu").remove()
+            iframe.find("#SDN_menu").remove()
+            iframe.find("#AiMesh_menu").remove()
+            iframe.find("#cloud_main_menu").remove()
+            iframe.find("#AiProtection_HomeProtection_menu").remove()
+            iframe.find("#TrafficAnalyzer_Statistic_menu").remove()
+            iframe.find("#Guest_network_menu").remove()
+            iframe.find("#Advanced_Smart_Home_Alexa_menu").remove()
+            iframe.find("#Advanced_VPNServer_Content_menu").remove()
+
+            // submenu
+            iframe.find("#tabMenu").parent().css({
+                "text-align": "center"
+            })
+
+            iframe.find("#tabMenu table").css({
+                "width": "100%"
+            })
+
+            iframe.find("#mainTable_table").css({
+                "background": "var(--wrt-table-bg)",
+                "opacity": "0.9"
+            })
+            setTimeout(function () {
+                iframe.find("#mainTable_table").css({
+                    "background": "var(--wrt-table-bg)",
+                    "opacity": "0.9"
+                })
+            }, 100)
+
+            iframe.find(".tab").parent().css({
+                "border-bottom": "solid 3px var(--wrt-tabs-border-color)"
+            })
+
+            iframe.find(".tabClicked").parent().css({
+                "border-bottom": "solid 3px var(--wrt-tabs-border-color)"
+            })
+
+            iframe.find("#tabMenu").hide();
+
+            // content
+            iframe.find("#FormTitle")
+                .parent().parent().parent().parent().wrap("<div style='display:inline-block;width:100%;'></div>")
+
+            iframe.find("#FormTitle").attr({
+                "width": "100%"
+            })
+
+            iframe.find(".aimesh_introduction").css({
+                "display": "none"
+            })
+            iframe.find(".formfonttitle").hide()
+            iframe.find(".splitLine").hide()
+            iframe.find(".button_gen_dis").removeClass("button_gen_dis").addClass("button_gen")
+            iframe.find(".hint-color").removeClass("hint-color").addClass("warning_desc")
+
+            // footer
+            iframe.find("#footer").hide();
+            iframe.find("body").addClass("scaleBodyAiMesh");
+        }
+
+        window.onBusinessUIStyleError = function (childWindow, childDocument, error) {
+            var frame = document.getElementById("settingsWindow");
+            if (childDocument && frame.contentDocument !== childDocument) return;
+            var doc = childDocument || frame.contentDocument;
+            var pending = doc && doc.getElementById("wrt-business-ui-pending-style");
+            if (pending) pending.remove();
+            // An older business-white.css can still hide the body after the guard is removed.
+            if (doc && doc.body) doc.body.style.setProperty("visibility", "visible", "important");
+            var notice = document.getElementById("parental-style-error");
+            if (!notice) {
+                notice = document.createElement("div");
+                notice.id = "parental-style-error";
+                notice.className = "alert alert-danger";
+                notice.setAttribute("role", "alert");
+                notice.textContent = "Page styles could not be loaded.";
+                frame.parentNode.insertBefore(notice, frame);
+            }
+            if (window.console) console.error("[parental stylesheet]", error);
+            if (top.loader) { top.loader.hide(); top.loader = null; }
+        };
+
+        window.setupBusinessUI = function (childWindow, childDocument) {
+            var frame = document.getElementById("settingsWindow");
+            var doc = childDocument || frame.contentDocument;
+            if (!doc || frame.contentDocument !== doc || doc.documentElement.dataset.wrtBusinessUiSetup) return;
+            doc.documentElement.dataset.wrtBusinessUiSetup = "1";
+            var notice = document.getElementById("parental-style-error");
+            if (notice) notice.remove();
+            findColorAndReplace("color", "FFCC00", "006CE1");
+            findColorAndReplace("background-color", "475A5F", "transparent");
+            findColorAndReplace("background-color", "4D595D", "transparent");
+
+            setupWrapper();
+
+            // content
+            $("#settingsWindow").contents().find("#FormTitle").parent().parent().parent().parent()
+                .wrap("<div id='whiteThemeWrapper'></div>")
+
+            setTimeout(function () {
+                if (frame.contentDocument !== doc) return;
+                var body = $("#settingsWindow").contents().find("body").hide().css("visibility", "visible");
+                // Modern child pages may never call show_menu(), so clear its loading guard here.
+                var pending = doc.getElementById("wrt-business-ui-pending-style");
+                if (pending) pending.remove();
+                body.fadeIn();
+            }, 100);
+        }
+
+        document.getElementById('settingsWindow').onload = function () {
+            var frame = this;
+            var frameWindow = this.contentWindow;
+            var frameDocument = this.contentDocument;
+            var finish = function () {
+                if (frame.contentDocument !== frameDocument) return;
+                if (top.loader) { top.loader.hide(); top.loader = null; }
+            };
+            if (frameWindow && typeof frameWindow.wrtBusinessStylesReady === "function" && typeof frameWindow.isSupport === "function" && frameWindow.isSupport("UI4")) {
+                frameWindow.wrtBusinessStylesReady().then(function () {
+                    window.setupBusinessUI(frameWindow, frameDocument);
+                    finish();
+                }).catch(function (error) {
+                    window.onBusinessUIStyleError(frameWindow, frameDocument, error);
+                    finish();
+                });
+            }
+            else finish();
+            observeFrameHeight();
+            FRAME_SETTLE_DELAYS.forEach(delay => setTimeout(fitSettingsWindow, delay));
+        }
+
+        window.addEventListener('message', event => {
+            if (event.data.type === 'resize') {
+                if (isArkLogLoaded()) return;
+
+                const height = event.data.height + frameFooterHeight();
+
+                // adGuard_DNS.asp reports ~15px while its own inner iframe re-lays-out.
+                // Sizing to that collapses the frame, so keep the last settled height.
+                if (height >= FRAME_MIN_HEIGHT) reportedContentHeight = height;
+
+                fitSettingsWindow();
+            }
+        });
+
+        function onTabShown(tab) {
+            if (tab == "adGuard_DNS") {
+                setSettingsWindowSrc("/adguard_dns.html?current_theme=WHITE");
+            } else if (tab == "parentalControl") {
+                setSettingsWindowSrc("/ParentalControl.asp");
+            } else if (tab == "webHistory") {
+                setSettingsWindowSrc(isSupport("ark_iam") ? ARK_LOG_PAGE : "/AdaptiveQoS_WebHistory.asp");
+            } else {
+                setSettingsWindowSrc(webFilterPathname);
+            }
+
+            Session.set("parentalcontrol-lastPage", tab);
+        }
+
+        document.querySelectorAll("button.tab-navigation__item").forEach(button => {
+            button.addEventListener("click", (e) => {
+                if (window.tabDragTime && (Date.now() - window.tabDragTime < 150)) {
+                    e.preventDefault();
+                    return;
+                }
+
+                document.querySelectorAll("button.tab-navigation__item").forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+                const tab = button.getAttribute("data-tab");
+
+                onTabShown(tab);
+            });
+        });
+
+        if (!isSupport("adguard_dns")) {
+            $(".adguard_menu").hide();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(function () {
+                    if (view !== "ark_log") initializeLastPage();
+                    initTabScrolling();
+                }, 500);
+            });
+        } else {
+            setTimeout(function () {
+                if (view !== "ark_log") initializeLastPage();
+                initTabScrolling();
+            }, 100);
+        }
+
+        function initTabScrolling() {
+            function checkScrollable() {
+                const tabContainer = document.getElementById('parentalcontrolTabList');
+                const tabNavigation = tabContainer?.querySelector('.tab-navigation');
+                if (tabNavigation && tabContainer) {
+                    const isScrollable = tabNavigation.scrollWidth > tabNavigation.clientWidth;
+                    tabContainer.classList.toggle('scrollable', isScrollable);
+                }
+            }
+
+            setTimeout(checkScrollable, 100);
+
+            let isMouseDown = false, hasMoved = false, dragStartTime = 0;
+            let startX = 0, startScrollLeft = 0;
+
+            const tabNavigation = document.querySelector('.tab-navigation');
+            if (!tabNavigation) return;
+
+            const setTabNavStyle = (cursor, userSelect = '') => {
+                tabNavigation.style.cursor = cursor;
+                tabNavigation.style.userSelect = userSelect;
+                tabNavigation.style.webkitUserSelect = userSelect;
+                tabNavigation.style.mozUserSelect = userSelect;
+                tabNavigation.style.msUserSelect = userSelect;
+            };
+
+            tabNavigation.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                this.scrollLeft += (e.deltaY || e.deltaX) * 1.5;
+            });
+
+            tabNavigation.addEventListener('touchstart', function (e) {
+                hasMoved = false;
+                dragStartTime = Date.now();
+                startX = e.touches[0].clientX;
+                startScrollLeft = this.scrollLeft;
+            });
+
+            tabNavigation.addEventListener('mousedown', function (e) {
+                if (e.which !== 1) return;
+
+                isMouseDown = true;
+                hasMoved = false;
+                dragStartTime = Date.now();
+                startX = e.clientX;
+                startScrollLeft = this.scrollLeft;
+
+                setTabNavStyle('grabbing', 'none');
+                e.preventDefault();
+            });
+
+            const tabButtons = document.querySelectorAll('.tab-navigation__item');
+            tabButtons.forEach((button) => {
+                button.addEventListener('mousedown', function (e) {
+                    e.stopPropagation();
+
+                    if (e.which !== 1) return;
+
+                    isMouseDown = true;
+                    hasMoved = false;
+                    dragStartTime = Date.now();
+                    startX = e.clientX;
+                    startScrollLeft = tabNavigation.scrollLeft;
+
+                    setTabNavStyle('grabbing', 'none');
+                    e.preventDefault();
+                });
+            });
+
+            tabNavigation.addEventListener('touchmove', function (e) {
+                const clientX = e.touches[0].clientX;
+                const diff = startX - clientX;
+
+                if (Math.abs(diff) > 2) hasMoved = true;
+
+                this.scrollLeft = startScrollLeft + diff * 1.5;
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', function (e) {
+                if (!isMouseDown) return;
+
+                const diff = startX - e.clientX;
+
+                if (Math.abs(diff) > 2) hasMoved = true;
+
+                tabNavigation.scrollLeft = startScrollLeft + diff * 1.5;
+                e.preventDefault();
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (isMouseDown) {
+                    isMouseDown = false;
+                    setTabNavStyle('grab');
+                    if (hasMoved) {
+                        window.tabDragTime = Date.now();
+                    }
+                    setTimeout(() => hasMoved = false, 50);
+                }
+            });
+
+            tabNavigation.addEventListener('touchend', function () {
+                if (hasMoved) {
+                    window.tabDragTime = Date.now();
+                }
+                setTimeout(() => hasMoved = false, 50);
+            });
+
+            tabNavigation.addEventListener('mouseenter', function () {
+                if (!isMouseDown) setTabNavStyle('grab');
+            });
+
+            tabNavigation.addEventListener('mouseleave', function () {
+                if (!isMouseDown) setTabNavStyle('default');
+            });
+
+            window.addEventListener('resize', () => {
+                checkScrollable();
+            });
+        }
+
+        function initializeLastPage() {
+            let lastPage = Session.get("parentalcontrol-lastPage") || "AiProtection_WebProtector";
+            if (
+                lastPage == "AiProtection_WebProtector" ||
+                lastPage == "parentalControl" ||
+                lastPage == "adGuard_DNS" ||
+                lastPage == "webHistory"
+            ) {
+                document.querySelectorAll("button.tab-navigation__item").forEach(btn => btn.classList.remove("active"));
+                const targetButton = document.querySelector(`button[data-tab="${lastPage}"]`);
+                if (targetButton) {
+                    targetButton.classList.add("active");
+                }
+
+                onTabShown(lastPage);
+            }
+        }
+    })();
+</script>
+</html>

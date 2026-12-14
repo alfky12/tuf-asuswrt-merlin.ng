@@ -6290,6 +6290,26 @@ ej_nat_accel_status(int eid, webs_t wp, int argc, char_t **argv)
 	return retval;
 }
 
+int
+ej_hw_accel_status(int eid, webs_t wp, int argc, char_t **argv)
+{
+	int hw_accel = 1;
+
+	/*
+	 * hnd_nat_ac_init() always derives Broadcom hw acceleration state from
+	 * fc_disable and runner_disable, but the backend differs by platform:
+	 * - RTCONFIG_HND_ROUTER_AX / RTCONFIG_HND_ROUTER_BE_4916: runner_disable
+	 *   controls runner enable/disable.
+	 * - RTCONFIG_HND_ROUTER_AX_675X: runner_disable maps to
+	 *   "fc config --hw-accel".
+	 * Report enabled only when both effective knobs remain active.
+	 */
+	if (nvram_get_int("fc_disable") || nvram_get_int("runner_disable"))
+		hw_accel = 0;
+
+	return websWrite(wp, "%d", hw_accel);
+}
+
 static int
 wl_scan(int eid, webs_t wp, int argc, char_t **argv, int unit)
 {

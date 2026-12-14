@@ -370,14 +370,14 @@ var notification = {
 		var header_info = [<% get_header_info(); %>];
 		location.href = header_info[0].current_page;
 	},
-	redirectHint:function(){location.reload();},
+	redirectHint:function(){location.replace(location.href);},
 	clickCallBack: [],
 	pppoe_tw: 0,
 	ie_legacy: 0,
 	s46_ports: 0,
 	notiClick: function(){
 		// stop flashing after the event is checked.
-		cookie.set("notification_history", [notification.upgrade, notification.wifi_2g ,notification.wifi_5g ,notification.wifi_5g2 ,notification.ftp ,notification.samba ,notification.loss_sync ,notification.experience_FB ,notification.notif_hint, notification.mobile_traffic, 
+		cookie.set("notification_history", [notification.upgrade, notification.wifi_2g ,notification.wifi_5g, notification.wifi_5g2, notification.ftp ,notification.samba ,notification.loss_sync ,notification.experience_FB ,notification.notif_hint, notification.mobile_traffic, 
 											notification.send_debug_log, notification.sim_record, notification.pppoe_tw, notification.pppoe_tw_static, notification.ie_legacy, notification.low_nvram, notification.low_jffs, notification.s46_ports].join(), 1000);
 		clearInterval(notification.flashTimer);
 		document.getElementById("notification_status").className = "notification_on";
@@ -688,7 +688,7 @@ var notification = {
 			notification.clickCallBack[17] = "location.href = 'Tools_Sysinfo.asp';"
 		}else
 			notification.low_nvram = 0;
-
+		
 		// Low JFFS
 		var jffs_free = "<% sysinfo("jffs.free"); %>";
 		if(jffs_free < 3){

@@ -491,13 +491,13 @@ function show_APN_list(){
 		}
 	}
 
-	if(document.form.modem_country.value != ""){
-		document.form.modem_enable.value = protolist[isp_order];
-		switch_modem_mode(document.form.modem_enable.value);
-	}
 }
 
 function applyRule(){
+	//submit the value shown on the Tele. Standards list
+	if(!document.form.modem_enable_option.disabled)
+		document.form.modem_enable.value = document.form.modem_enable_option.value;
+
 	var mode = document.form.modem_enable.value;
 	
 	//check pin code

@@ -1,0 +1,33 @@
+@charset "UTF-8";
+.page-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--page-title-color, var(--wrt-text-color));
+    padding-left: 0; /* 左緣走 architecture --wrt-page-inset；勿再墊 24／13 */
+}
+.card-header {
+    font-size: 14px;
+    font-weight: bolder;
+    background-color: transparent;
+}
+.chart-client-value {
+    color: var(--wrt-card-text-color);
+    font-size: 16px;
+    font-weight: 400;
+    height: 28px;
+}
+
+.card-body .card-body-block {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    background: var(--wrt-card-content-emphasis-bg);
+    padding: var(--wrt-card-content-padding-y) var(--wrt-card-content-padding-x);
+    gap: var(--wrt-card-section-gap-y);
+}
+
+@media (min-width: 768px) {
+    .page-title {
+        padding-left: 0;
+    }
+}

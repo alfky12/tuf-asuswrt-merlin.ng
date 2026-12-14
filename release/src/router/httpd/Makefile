@@ -358,6 +358,11 @@ endif
 CFLAGS += -I$(TOP)/libwebapi
 LIBS += -L$(TOP)/libwebapi -lwebapi
 
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+CFLAGS += -I$(TOP)/ark
+LIBS += -L$(TOP)/ark -lark_db
+endif
+
 all: httpd #test_apps
 
 #test_apps: apps.c

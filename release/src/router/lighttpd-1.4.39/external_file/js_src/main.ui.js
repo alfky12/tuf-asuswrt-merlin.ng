@@ -720,8 +720,8 @@ function createClassificationView(content, type){
 			html += '<div class="menu-anchor"></div>';
 			html += '</div>';
 			html += '<div class="details">';
-			html += '<div class="title tooltip fade-out">' + title + '</div>';
-			html += '<div class="sub-title tooltip fade-out" data-type="ar" data-id="' + id + '">' + artist + '</div>';
+			html += '<div class="title tooltip fade-out">' + escapeHtml(title) + '</div>';
+			html += '<div class="sub-title tooltip fade-out" data-type="ar" data-id="' + id + '">' + escapeHtml(artist) + '</div>';
 			html += '</div>';
 			html += '</div>';							
 		}						

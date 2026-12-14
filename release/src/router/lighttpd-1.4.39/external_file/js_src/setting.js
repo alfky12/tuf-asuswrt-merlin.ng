@@ -294,7 +294,7 @@ function refreshShareLinkList() {
 					table_html += "<td fid='check' align='center'><input type='checkbox' id='check_del' name='check_del' class='check_del' link=\"" + $(this).attr("url") + "\"></td>";
 
 					table_html += "<td fid='filename' align='center'><div style='overflow:hidden;padding:5px;white-space:normal;word-break:break-all;text-align:left;'>";
-					table_html += "<a class='share_link_url' uhref=\"" + url + "\" href='#' title=\"" + filetitle + "\">" + filetitle + "</a>";
+					table_html += "<a class='share_link_url' uhref=\"" + url + "\" href='#' title=\"" + escapeHtml(filetitle) + "\">" + escapeHtml(filetitle) + "</a>";
 					table_html += "</div></td>";
 					table_html += "<td fid='createtime' align='center'>" + createtime + "</td>";
 					if (expiretime == 0) {
@@ -325,7 +325,12 @@ function refreshShareLinkList() {
 			table_html += "<span>刪除選取連結</span>";
 			table_html += "</div>";
 
-			$("#tab2").html(encodeSafeString(table_html));
+			//- encodeSafeString() only blacklists the literal substring
+			//- "<script" / "script>" and "&" - it does not escape "<", ">",
+			//- or '"', so it does not protect against the filetitle-based
+			//- XSS this table can carry (now escaped at the source above,
+			//- via escapeHtml(), instead of relying on this filter).
+			$("#tab2").html(table_html);
 
 			$("div.delcheck_block").css("visibility", "hidden");
 

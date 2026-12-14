@@ -167,7 +167,7 @@ function drawClientList(tab){
 			clientHtmlTd += '</div>';
 		}
 		else if(clientObj.vendor != "") {
-			var venderIconClassName = getVenderIconClassName(clientObj.vendor.toLowerCase());
+			var venderIconClassName = getVendorIconClassName(clientObj.vendor.toLowerCase());
 			if(venderIconClassName != "" && !downsize_4m_support) {
 				clientHtmlTd += '<div class="venderIcon ';
 				clientHtmlTd += venderIconClassName;
@@ -400,7 +400,7 @@ function ajaxCallJsonp(target){
     data.success(function(msg){
     	parent.retObj = msg;
 		parent.db("Success!");
-    });
+			});
 
     data.error(function(msg){
 		parent.db("Error on fetch data!")

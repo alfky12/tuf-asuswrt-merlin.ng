@@ -162,11 +162,14 @@ function createThumbView(container, query_type, parent_url, folder_array, file_a
 	
 	//- Folder List
 	for(var i=0; i<folder_array.length; i++){
-		var this_title = m.getString("table_filename") + ": " + folder_array[i].name; 
-		
+		//- folder_array[i].name is a filesystem-supplied filename (decoded
+		//- from the PROPFIND response) - escape before concatenating into
+		//- HTML, both as attribute value and as element text below.
+		var this_title = m.getString("table_filename") + ": " + escapeHtml(folder_array[i].name);
+
 		if(folder_array[i].time!="")
 			this_title += "\n" + m.getString("table_time") + ": " + folder_array[i].time;
-		                 							
+
 		html += '<div class="albumDiv fcb wcb" ';
 		html += ' title="';
 		html += this_title;
@@ -175,7 +178,7 @@ function createThumbView(container, query_type, parent_url, folder_array, file_a
 		html += '" isParent="0" isdir="1" uhref="';
 		html += folder_array[i].furl;
 		html += '" data-name="';
-		html += folder_array[i].name;
+		html += escapeHtml(folder_array[i].name);
 		html += '" data-thumb="';
 		html += folder_array[i].thumb;
 		html += '" online="';
@@ -246,8 +249,8 @@ function createThumbView(container, query_type, parent_url, folder_array, file_a
 		html += '<div class="albuminfo">';
 		html += '<a id="list_item">';
 		
-		html += folder_array[i].shortname;
-								
+		html += escapeHtml(folder_array[i].shortname);
+
 		if(folder_array[i].online == "0" && query_type == "2")
 			html += "(" + m.getString("title_offline") + ")";
 									
@@ -284,17 +287,20 @@ function createThumbView(container, query_type, parent_url, folder_array, file_a
 	
 	//- File List
 	for(var i=0; i<file_array.length; i++){
-		var this_title = m.getString("table_filename") + ": " + file_array[i].name + "\n" + 
-		                 m.getString("table_time") + ": " + file_array[i].time + "\n" + 
+		//- file_array[i].name is a filesystem-supplied filename (decoded
+		//- from the PROPFIND response) - escape before concatenating into
+		//- HTML, both as attribute value and as element text below.
+		var this_title = m.getString("table_filename") + ": " + escapeHtml(file_array[i].name) + "\n" +
+		                 m.getString("table_time") + ": " + file_array[i].time + "\n" +
 		                 m.getString("table_size") + ": " + file_array[i].size;
-		
+
 		html += '<div class="albumDiv fcb wcb"';
 		html += ' title="';
-		html += this_title;		
+		html += this_title;
 		html += '" qtype="1" isParent="1" isdir="0" uhref="';
 		html += file_array[i].furl;
 		html += '" data-name="';
-		html += file_array[i].name;
+		html += escapeHtml(file_array[i].name);
 		html += '" matadatatitle="';
 		html += file_array[i].matadatatitle;
 		html += '" uid="';
@@ -383,13 +389,13 @@ function createThumbView(container, query_type, parent_url, folder_array, file_a
 		html += file_array[i].fhidden;
 		html += '">';
 		*/
-		html += file_array[i].shortname;
+		html += escapeHtml(file_array[i].shortname);
 		html += '</a>';
 		html += '</div>';
 		html += '</td></tr>';
 		html += '</tbody>';
 		html += '</table>';
-		
+
 		//if(query_type == "0"){
 			html += '<div class="item-check ui-icon"></div>';
 			html += '<div class="item-menu ui-icon"></div>';
@@ -453,7 +459,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 		html += '" isdir="1" uhref="';
 		html += folder_array[i].furl;
 		html += '" title="';
-		html += folder_array[i].name;
+		html += escapeHtml(folder_array[i].name);
 		html += '" online="';
 		html += folder_array[i].online;
 		html += '" ip="" mac="';
@@ -467,7 +473,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 		html += '" data-thumb="';
 		html += folder_array[i].thumb;
 		html += '" data-name="';
-		html += folder_array[i].name;
+		html += escapeHtml(folder_array[i].name);
 		if(folder_array[i].type == "usbdisk") html += '" isusb="1"';
 		else html += '" isusb="0"';
 		html += '">';
@@ -498,7 +504,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 		}
 		html += '</td>';
 		
-		html += '<td field="filename" align="left">' + folder_array[i].name + '</td>';
+		html += '<td field="filename" align="left">' + escapeHtml(folder_array[i].name) + '</td>';
 		html += '<td field="time" align="left">' + folder_array[i].time + '</td>';
 		html += '<td field="size" align="left"></td>';
 		html += '<td field="option" align="left">';
@@ -523,7 +529,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 		html += ' id="list_item" qtype="1" isdir="0" uhref="';
 		html += file_array[i].furl;
 		html += '" title="';
-		html += file_array[i].name;
+		html += escapeHtml(file_array[i].name);
 		html += '" matadatatitle="';
 		html += file_array[i].matadatatitle;
 		html += '" uid="';
@@ -537,7 +543,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 		html += '" data-thumb="';
 		html += file_array[i].thumb;
 		html += '" data-name="';
-		html += file_array[i].name;
+		html += escapeHtml(file_array[i].name);
 		if(file_array[i].type == "usbdisk") html += '" isusb="1"';
 		else html += '" isusb="0"';
 		html += '">';
@@ -575,7 +581,7 @@ function createListView(container, query_type, parent_url, folder_array, file_ar
 			
 		html += '</td>';
 		
-		html += '<td field="filename" align="left">' + file_array[i].name + '</td>';		
+		html += '<td field="filename" align="left">' + escapeHtml(file_array[i].name) + '</td>';
 		html += '<td field="time" align="left">' + file_array[i].time + '</td>';
 		html += '<td field="size" align="left">' + file_array[i].size + '</td>';
 		html += '<td field="option" align="left">';

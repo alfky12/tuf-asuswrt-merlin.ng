@@ -6,7 +6,7 @@
 <meta HTTP-EQUIV="Expires" CONTENT="-1">
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <title><#Web_Title#> - <#traffic_monitor#> : <#menu4_2_2#></title>
-<link rel="stylesheet" type="text/css" href="index_style.css">
+<link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="icon" href="images/favicon.png">
@@ -159,7 +159,7 @@ function init_data_object(){
 
 		if (ifname == "INTERNET")	// Always insert at the top
 			document.getElementById("graph_content").insertAdjacentHTML("afterbegin", htmldata);
-		else
+	else
 			document.getElementById("graph_content").insertAdjacentHTML("beforeend", htmldata);
 
 /* Chart objects */
@@ -167,7 +167,7 @@ function init_data_object(){
 	}
 }
 
-
+		
 function update_traffic(){
 	$.ajax({
 		url: '/update.cgi',
@@ -180,12 +180,12 @@ function update_traffic(){
 			if (typeof(speed_history) == 'undefined') {
 				setTimeout("update_traffic()", 1000);
 				return;
-			}
+}
 
 			if (Object.keys(chartObj).length === 0) {
 				document.getElementById("pageloading").style.display = "none";
 				init_data_object();
-			}
+}
 
 			for (var ifname in speed_history) {
 				var ifdata = speed_history[ifname];
@@ -395,59 +395,59 @@ function drawGraph(ifname){
 	  <div id="mainMenu"></div>
 	  <div id="subMenu"></div>
 	</td>
-
-	<td valign="top">
-		<div id="tabMenu" class="submenuBlock"></div>
-		<!--===================================Beginning of Main Content===========================================-->
-		<table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
-			<tr>
-				<td align="left"  valign="top">
-					<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">
-						<tbody>
+		
+    <td valign="top">
+	<div id="tabMenu" class="submenuBlock"></div>
+<!--===================================Beginning of Main Content===========================================-->
+      <table width="98%" border="0" align="left" cellpadding="0" cellspacing="0">
+      	<tr>
+          		<td align="left"  valign="top" >         
+            		<table width="100%" border="0" cellpadding="4" cellspacing="0" class="FormTitle" id="FormTitle">		
+            		<tbody>	
+	      		<tr>
+					<td bgcolor="#4D595D" valign="top"  >
+		  				<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="TMTable">
+        			<tr>
+						<td>
+						<table width="100%" >
 							<tr>
-								<td bgcolor="#4D595D" valign="top">
-									<table width="740px" border="0" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="TMTable">
-										<tr>
-											<td>
-												<table width="100%">
-													<tr>
-														<td  class="formfonttitle" align="left">
-															<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
-														</td>
-														<td>
-															<div align="right">
+							<td  class="formfonttitle" align="left">								
+										<div id="content_title" style="margin-top:5px;"><#Menu_TrafficManager#> - <#traffic_monitor#></div>
+									</td>
+							<td>
+     						<div align="right">
 																<select id="page_select" onchange="tm_switchPage(this.options[this.selectedIndex].value, '2')" class="input_option" style="margin-top:8px;">
-																	<option value="1"><#menu4_2_1#></option>
-																	<option value="2" selected><#menu4_2_2#></option>
-																	<option value="3"><#menu4_2_3#></option>
+									<option value="1"><#menu4_2_1#></option>
+									<option value="2" selected><#menu4_2_2#></option>
+									<option value="3"><#menu4_2_3#></option>
 																	<option value="4">Monthly</option>
 																	<option value="5">Settings</option>
-																</select>
-															</div>
-												</td></tr></table>
-											</td>
-										</tr>
-										<tr>
+								</select>	
+							</div>
+							</td></tr></table>
+						</td>
+        			</tr>
+        			<tr>
 											<td><div style="margin:10px 0 10px 5px;" class="splitLine"></div>
 												<div class="formfontdesc">The charts can be zoomed in and panned for closer inspection of a specific period of time.</div>
-											</td>
-										</tr>
-										<tr>
+          				</td>
+        			</tr>
+        			<tr>
 											<td id="graph_content">
 												<div class="spinner-container">
 													<div id="pageloading" class="spinner"></div>
 												</div>
-											</td>
-										</tr>
-									</table>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</td>
-			</tr>
-		</table>
-	</td>
+          				</td>
+					</tr>
+						</table>
+					</td>
+				</tr>
+			</tbody>		
+			</table>	
+		</td>
+	</tr>
+	</table>				
+	</td>   	 
 	</tr>
 </table>
 

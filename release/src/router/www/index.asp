@@ -566,7 +566,7 @@ function show_smart_connect_status(){
 
 function show_ddns_status(){
 	var ddns_enable = '<% nvram_get("ddns_enable_x"); %>';
-	var ddns_server_x = '<% nvram_get("ddns_server_x"); %>';
+	var ddns_server_x = '<% nvram_get("ddns_server_x");%>';
 	var ddnsName;
 	var ddns_hostname_x = '<% nvram_get("ddns_hostname_x"); %>';
 	var ddns_username_x = '<% nvram_get("ddns_username_x"); %>';
@@ -1550,7 +1550,7 @@ function select_image(type){
 	document.getElementById('client_image').style.backgroundSize = "";
 	document.getElementById('client_image').className = "clientIcon_no_hover " + type;
 	if(verderIcon != "" && type == "type0" && !downsize_4m_support) {
-		var venderIconClassName = getVenderIconClassName(verderIcon.toLowerCase());
+		var venderIconClassName = getVendorIconClassName(verderIcon.toLowerCase());
 		if(venderIconClassName != "") {
 			document.getElementById('client_image').className = "venderIcon_no_hover " + venderIconClassName;
 			document.getElementById('client_image').style.backgroundSize = "180%";

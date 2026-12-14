@@ -107,12 +107,19 @@ $(document).ready(function(){
 						share_link = media_hostName + share_link;
 						
 						on_query = false;
-						
+
+						//- this_file_name was already decoded once, by
+						//- getUrlVar("alist") when audio_list was read - a
+						//- second mydecodeURI() (itself just decodeURIComponent)
+						//- here re-decodes any %-encoded sequence that survived
+						//- getUrlVar()'s sanitizeInput()/encodeSafeString() pass
+						//- untouched (those filters only match literal
+						//- characters, not %-encoded ones).
 						var obj = [];
-						obj['name'] = mydecodeURI(this_file_name);
+						obj['name'] = this_file_name;
 						obj['mp3'] = share_link;
 						g_audio_playlist.push(obj);
-						
+
 						current_query_index++;
 					}
 				});
@@ -125,13 +132,15 @@ $(document).ready(function(){
 			var this_file_name = this_audio.substring( this_audio.lastIndexOf("/")+1, this_audio.length );
 			var this_url = this_audio.substring(0, this_audio.lastIndexOf('/'));
 				
+			//- see the comment above the other obj['name'] assignment in
+			//- this file - this_file_name is already decoded once.
 			var obj = [];
-			obj['name'] = mydecodeURI(this_file_name);
+			obj['name'] = this_file_name;
 			obj['mp3'] = this_audio;
 			g_audio_playlist.push(obj);
 		}
-		
-		initJPlayer();	
+
+		initJPlayer();
 	}
 });
 
@@ -184,7 +193,7 @@ function initJPlayer(){
       		for (i=0; i < this.playlist.length; i++) {
       			var filename = this.playlist[i].name;
       			var listItem = (i === this.playlist.length-1) ? "<li class='jp-playlist-last'>" : "<li>";
-        		listItem += "<a href='#' id='" + this.cssId.playlist + this.instance + "_item_" + i +"' tabindex='1'>"+ filename +"</a>";
+        		listItem += "<a href='#' id='" + this.cssId.playlist + this.instance + "_item_" + i +"' tabindex='1'>"+ escapeHtml(filename) +"</a>";
 
         		// Associate playlist items with their media
         		$(this.cssSelector.playlist + " ul").append(listItem);

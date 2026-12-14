@@ -5,6 +5,7 @@
 */
 
 #include <rc.h>
+#include <shutils.h>
 
 #ifdef RTCONFIG_PERMISSION_MANAGEMENT
 #include <PMS_DBAPIs.h>
@@ -1106,9 +1107,6 @@ void stop_usb_program(int mode)
 
 #ifdef RTCONFIG_WEBDAV
 	stop_webdav();
-#else
-	if(f_exists("/opt/etc/init.d/S50aicloud"))
-		system("sh /opt/etc/init.d/S50aicloud scan");
 #endif
 
 #ifdef RTCONFIG_USB_PRINTER
@@ -1827,7 +1825,7 @@ int umount_mountpoint(struct mntent *mnt, uint flags)
 			foreach_62(word, b, next_word){
 				switch(count){
 					case 0: // type
-						type = atoi(word);
+						type = safe_atoi(word);
 						break;
 				}
 				++count;
@@ -1846,7 +1844,7 @@ int umount_mountpoint(struct mntent *mnt, uint flags)
 							strncpy(sync_dir, next_word, PATH_MAX);
 							break;
 						case 6: // enable
-							enable = atoi(next_word);
+							enable = safe_atoi(next_word);
 							break;
 					}
 				}
@@ -2320,7 +2318,7 @@ _dprintf("usb_path: 4. don't set %s.\n", tmp);
 				foreach_62(word, b, next_word){
 					switch(count){
 						case 0: // type
-							type = atoi(word);
+							type = safe_atoi(word);
 							break;
 					}
 					++count;
@@ -2339,7 +2337,7 @@ _dprintf("usb_path: 4. don't set %s.\n", tmp);
 					for(count = 0, next_word = strsep(&b_bak, ">"); next_word != NULL; ++count, next_word = strsep(&b_bak, ">")){
 						switch(count){
 							case 0: // type
-								type = atoi(next_word);
+								type = safe_atoi(next_word);
 								break;
 							case 1: // username
 								memset(username, 0, 64);
@@ -2354,14 +2352,14 @@ _dprintf("usb_path: 4. don't set %s.\n", tmp);
 								strncpy(url, next_word, PATH_MAX);
 								break;
 							case 4: // rule
-								rule = atoi(next_word);
+								rule = safe_atoi(next_word);
 								break;
 							case 5: // dir
 								memset(sync_dir, 0, PATH_MAX);
 								strncpy(sync_dir, next_word, PATH_MAX);
 								break;
 							case 6: // enable
-								enable = atoi(next_word);
+								enable = safe_atoi(next_word);
 								break;
 						}
 					}
@@ -2853,8 +2851,8 @@ void write_ftpd_conf()
 		}
 	}
 	fprintf(fp, "tcp_wrappers=NO\n");
-	strcpy(maxuser, nvram_safe_get("st_max_user"));
-	if ((atoi(maxuser)) > 0)
+	snprintf(maxuser, sizeof(maxuser), "%s", nvram_safe_get("st_max_user"));
+	if ((safe_atoi(maxuser)) > 0)
 		fprintf(fp, "max_clients=%s\n", maxuser);
 	else
 		fprintf(fp, "max_clients=%s\n", "10");
@@ -3339,7 +3337,6 @@ void
 start_samba(void)
 {
 	int acc_num;
-	char cmd[256];
 #if defined(SMP)
 	char cpu_list[4];
 #if defined(RTCONFIG_BCMARM) || defined(RTCONFIG_SOC_IPQ8064) || defined(RTCONFIG_SOC_IPQ8074)
@@ -3439,11 +3436,10 @@ start_samba(void)
 #if defined(RTCONFIG_SAMBA36X)
 		// use samba-3.6.x_opwrt to replace from samba-3.6.x
 		//snprintf(cmd, sizeof(cmd), "echo -e \"%s\n%s\n\"  |/usr/sbin/smbpasswd -s -a \"%s\"", suit_passwd, suit_passwd, suit_user);
-		snprintf(cmd, sizeof(cmd), "/usr/sbin/smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
+		safe_do_system("/usr/sbin/smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
 #else
-		snprintf(cmd, sizeof(cmd), "smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
+		safe_do_system("smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
 #endif
-		system(cmd);
 	}
 
 	PMS_FreeAccInfo(&account_list, &group_list);
@@ -3483,11 +3479,10 @@ start_samba(void)
 #if defined(RTCONFIG_SAMBA36X)
 			// use samba-3.6.x_opwrt to replace from samba-3.6.x
 			//snprintf(cmd, sizeof(cmd), "echo -e \"%s\n%s\n\"  |/usr/sbin/smbpasswd -s -a \"%s\"", suit_passwd, suit_passwd, suit_user);
-			snprintf(cmd, sizeof(cmd), "/usr/sbin/smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
+			safe_do_system("/usr/sbin/smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
 #else
-			snprintf(cmd, sizeof(cmd), "smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
+			safe_do_system("smbpasswd \"%s\" \"%s\"", suit_user, suit_passwd);
 #endif
-			system(cmd);
 
 			if(++i >= acc_num)
 				break;
@@ -3847,7 +3842,7 @@ void start_dms(void)
 
 			nv = nvram_safe_get("dms_sort");
 			if (!*nv || isdigit(*nv))
-				nv = (!*nv || atoi(nv)) ? "+upnp:class,+upnp:originalTrackNumber,+dc:title" : NULL;
+				nv = (!*nv || safe_atoi(nv)) ? "+upnp:class,+upnp:originalTrackNumber,+dc:title" : NULL;
 			if (nv)
 				fprintf(f, "force_sort_criteria=%s\n", nv);
 
@@ -3946,6 +3941,7 @@ write_mt_daapd_conf(char *servername)
 	fprintf(fp, "web_root /etc/web\n");
 	fprintf(fp, "port 3689\n");
 	fprintf(fp, "admin_pw %s\n", http_passwd);
+	fprintf(fp, "password %s\n", http_passwd);
 	fprintf(fp, "db_dir %s\n", ptr);
 	fprintf(fp, "mp3_dir %s\n", dmsdir);
 	fprintf(fp, "servername %s\n", servername);
@@ -4161,11 +4157,7 @@ void start_webdav(void)	// added by Vanic
 		notify_rc("start_webdav");
 		return;
 	}
-/*
-#ifndef RTCONFIG_WEBDAV
-	system("sh /opt/etc/init.d/S50aicloud scan");
-#else
-*/
+
 	if (nvram_get_int("webdav_aidisk") || nvram_get_int("webdav_proxy"))
 		nvram_set("enable_webdav", "1");
 	else if (!nvram_get_int("webdav_aidisk") && !nvram_get_int("webdav_proxy") && nvram_get_int("enable_webdav"))
@@ -4183,10 +4175,7 @@ ifdef RTCONFIG_TUNNEL
 	start_mastiff();
 #endif*/
 
-#ifndef RTCONFIG_WEBDAV
-	if(f_exists("/opt/etc/init.d/S50aicloud"))
-		system("sh /opt/etc/init.d/S50aicloud scan");
-#else
+#ifdef RTCONFIG_WEBDAV
 	/* WebDav directory */
 	mkdir_if_none("/tmp/lighttpd");
 	mkdir_if_none("/tmp/lighttpd/uploads");
@@ -4232,10 +4221,7 @@ void stop_webdav(void)
 		return;
 	}
 
-#ifndef RTCONFIG_WEBDAV
-	if(f_exists("/opt/etc/init.d/S50aicloud"))
-		system("sh /opt/etc/init.d/S50aicloud scan");
-#else
+#ifdef RTCONFIG_WEBDAV
 	if (pids("lighttpd-monitor")){
 		kill_pidfile_tk("/tmp/lighttpd/lighttpd-monitor.pid");
 		unlink("/tmp/lighttpd/lighttpd-monitor.pid");
@@ -4822,9 +4808,6 @@ void start_nas_services(int force)
 #ifdef RTCONFIG_WEBDAV
 		// webdav still needed if no disk is mounted
 		start_webdav();
-#else
-		if(f_exists("/opt/etc/init.d/S50aicloud"))
-			system("sh /opt/etc/init.d/S50aicloud scan");
 #endif
 #ifdef RTCONFIG_SAMBASRV
 		if (nvram_get_int("smbd_master") || nvram_get_int("smbd_wins")) {
@@ -4936,9 +4919,6 @@ void restart_sambaftp(int stop, int start)
 #endif
 #ifdef RTCONFIG_WEBDAV
 		stop_webdav();
-#else
-		if(f_exists("/opt/etc/init.d/S50aicloud"))
-			system("sh /opt/etc/init.d/S50aicloud scan");
 #endif
 	}
 
@@ -4955,9 +4935,6 @@ void restart_sambaftp(int stop, int start)
 #endif
 #ifdef RTCONFIG_WEBDAV
 		start_webdav();
-#else
-		if(f_exists("/opt/etc/init.d/S50aicloud"))
-			system("sh /opt/etc/init.d/S50aicloud scan");
 #endif
 	}
 	file_unlock(fd);
@@ -5058,7 +5035,7 @@ int __ejusb_main(const char *port_path, int unplug)
 		return -1;
 	}
 
-	all_disk = (atoi(port_path) == -1)? 1 : 0;
+	all_disk = (safe_atoi(port_path) == -1)? 1 : 0;
 	for(disk_info = disk_list; disk_info != NULL; disk_info = disk_info->next){
 		/* If hub port number is not specified in port_path,
 		 * don't compare it with hub port number in disk_info->port.
@@ -5111,13 +5088,13 @@ int ejusb_main(int argc, char *argv[])
 	}
 
 	ports_str = argv[1];
-	ports = atoi(argv[1]);
+	ports = safe_atoi(argv[1]);
 	if(ports != -1 && (ports < 1 || ports > 3)) {
 		ejusb_usage();
 		return -1;
 	}
 	if (argc == 3 && isdigit(*argv[2])) {
-		restart_nasapps = atoi(argv[2]);
+		restart_nasapps = safe_atoi(argv[2]);
 		argc -= 2;
 		argv += 2;
 	} else {
@@ -5128,7 +5105,7 @@ int ejusb_main(int argc, char *argv[])
 	while ((opt = getopt(argc, argv, "u:")) != -1) {
 		switch (opt) {
 		case 'u':
-			unplug = !!atoi(optarg);
+			unplug = !!safe_atoi(optarg);
 			break;
 		}
 	}
@@ -5202,7 +5179,7 @@ static void start_diskformat(char *port_path)
 	strlcpy(disk_label, nvram_safe_get("diskformat_label"), sizeof(disk_label));
 	strlcpy(usbport, nvram_safe_get("diskmon_usbport"), sizeof(usbport));
 
-	if(atoi(port_path) == -1)
+	if(safe_atoi(port_path) == -1)
 		ptr_path = usbport;
 	else
 		ptr_path = port_path;
@@ -5376,7 +5353,7 @@ static void start_diskscan(char *port_path)
 	snprintf(monpart, sizeof(monpart), "%s", nvram_safe_get("diskmon_part"));
 	snprintf(usbport, sizeof(usbport), "%s", nvram_safe_get("diskmon_usbport"));
 
-	if(atoi(port_path) == -1)
+	if(safe_atoi(port_path) == -1)
 		ptr_path = usbport;
 	else
 		ptr_path = port_path;
@@ -5586,11 +5563,11 @@ int diskmon_main(int argc, char *argv[])
 			continue;
 		}
 
-		val_hour[port_num] = atoi(set_hour);
+		val_hour[port_num] = safe_atoi(set_hour);
 		if(diskmon_freq == DISKMON_FREQ_MONTH)
-			val_day[port_num] = atoi(set_day);
+			val_day[port_num] = safe_atoi(set_day);
 		else if(diskmon_freq == DISKMON_FREQ_WEEK)
-			val_day[port_num] = atoi(set_week);
+			val_day[port_num] = safe_atoi(set_week);
 		else if(diskmon_freq == DISKMON_FREQ_DAY)
 			val_day[port_num] = -1;
 cprintf("disk_monitor: Port %d: val_day=%d, val_hour=%d.\n", port_num, val_day[port_num], val_hour[port_num]);
@@ -5847,7 +5824,7 @@ void usb_notify(){
 
 		f_read_string(target, buf, 16);
 
-		killall(entry->d_name, atoi(buf));
+		killall(entry->d_name, safe_atoi(buf));
 	}
 	closedir(dp);
 }

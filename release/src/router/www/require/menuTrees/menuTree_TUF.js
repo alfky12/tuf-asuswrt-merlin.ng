@@ -63,7 +63,7 @@ define(function(){
 			},
 			{
 				menuName: "<#AiProtection_title#>",
-				index: "menu_AiProtection", 
+				index: "menu_AiProtection",
 				tab: [
 					{url: "AiProtection_HomeProtection.asp", tabName: "<#AiProtection_Home#>"},
 					{url: "AiProtection_MaliciousSitesBlocking.asp", tabName: "<#AiProtection_sites_blocking#>"},
@@ -72,23 +72,25 @@ define(function(){
 					{url: "AiProtection_AdBlock.asp", tabName: "Ad Blocking"},
 					{url: "AiProtection_Key_Guard.asp", tabName: "Key Guard"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 			{
 				menuName: "<#Parental_Control#>",
-				index: "menu_ParentalControl", 
+				index: "menu_ParentalControl",
 				tab: [
 					{url: "AiProtection_WebProtector.asp", tabName: "<#AiProtection_filter#>"},
+					{url: "AiProtection_ContentFilter.asp", tabName: "<#AiProtection_filter#>"},
 					{url: "ParentalControl.asp", tabName: "<#Time_Scheduling#>"},
 					{url: "YandexDNS.asp", tabName: "<#YandexDNS#>"},
+					{url: "Ark_WebHistory_Content.asp", tabName: "<#Adaptive_History#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 			{
-				menuName: "网易UU加速器",
+				menuName: "<#UU_Accelerator#>",
 				index: "menu_UU",
 				tab: [
-						{url: "UUAccelerator.asp", tabName: "网易UU加速器"},
+						{url: "UUAccelerator.asp", tabName: "<#UU_Accelerator#>"},
 						{url: "NULL", tabName: "__INHERIT__"}
 				]
 			},
@@ -110,29 +112,27 @@ define(function(){
 			},
 			{
 				menuName: "Open NAT",
-				index: "menu_GameProfile", 
+				index: "menu_GameProfile",
 				tab: [
 					{url: "GameProfile.asp", tabName: "Open NAT"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 			{
 				menuName: "<#Adaptive_QoS#>",
 				index: "menu_BandwidthMonitor",
 				tab: [
 						{url: "AdaptiveQoS_Bandwidth_Monitor.asp", tabName: "<#Bandwidth_monitor#>"},
-						{url: "QoS_EZQoS.asp", tabName: "<#menu5_3_2#>"},
+						{url: "QoS_EZQoS.asp", tabName: "<#Adaptive_QoS#>"},
 						{url: "AdaptiveQoS_WebHistory.asp", tabName: "<#Adaptive_History#>"},
 						{url: "AdaptiveQoS_ROG.asp", tabName: "<table style='margin-top:-7px;'><tr><td><img src='/images/ROG_Logo.png' style='border:0px;width:32px;'></td><td>ROG First</td></tr></table>"},
 						{url: "Main_Spectrum_Content.asp", tabName: "<#Spectrum_title#>"},
 						{url: "Advanced_QOSUserPrio_Content.asp", tabName: "__INHERIT__"},
 						{url: "Advanced_QOSUserRules_Content.asp", tabName: "__INHERIT__"},
-						{url: "AdaptiveQoS_Adaptive.asp", tabName: "__INHERIT__"},
 						{url: "AdaptiveQoS_InternetSpeed.asp", tabName: "<#InternetSpeed#>"},
 						{url: "NULL", tabName: "__INHERIT__"}
 				]
 			},
-			
 			{
 				menuName: "<#Traffic_Analyzer#>",
 				index: "menu_TrafficAnalyzer",
@@ -144,10 +144,10 @@ define(function(){
 						{url: "AdaptiveQoS_TrafficLimiter.asp", tabName: "Traffic Limiter"},
 						{url: "NULL", tabName: "__INHERIT__"}
 				]
-			},			
+			},
 			{
 				menuName: "<#Menu_usb_application#>",
-				index: "menu_APP", 
+				index: "menu_APP",
 				tab: [
 					{url: "APP_Installation.asp", tabName: "__HIDE__"},
 					{url: "aidisk.asp", tabName: "__INHERIT__"},
@@ -159,11 +159,11 @@ define(function(){
 					{url: "Advanced_TimeMachine.asp", tabName: "__INHERIT__"},
 					{url: "fileflex.asp", tabName: "__INHERIT__"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 			{
 				menuName: "<#AiCloud_Title#>",
-				index: "menu_AiCloud", 
+				index: "menu_AiCloud",
 				tab: [
 					{url: "cloud_main.asp", tabName: "AiCloud 2.0"},
 					{url: "cloud_sync.asp", tabName: "<#smart_sync#>"},
@@ -188,7 +188,7 @@ define(function(){
 				index: "menu_Split",
 				tab: [
 					{url: "NULL", tabName: "__HIDE__"}
-				] 
+				]
 			},
 			{
 				menuName: "<#menu5_1#>",
@@ -203,9 +203,9 @@ define(function(){
 					{url: "Advanced_WProxy_Content.asp", tabName: "<#WiFi_Proxy_item#>"},
 					{url: "Advanced_Roaming_Block_Content.asp", tabName: "<#WiFi_Roaming_Block_List#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
-			
+
 			{
 				menuName: "<#menu5_2#>",
 				index: "menu_LAN",
@@ -218,7 +218,7 @@ define(function(){
 					{url: "Advanced_IPTV_Content.asp", tabName: "IPTV"},
 					{url: "Advanced_SwitchCtrl_Content.asp", tabName: "<#Switch_itemname#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
-				] 
+				]
 			},
 			{
 				menuName: "<#menu5_3#>",
@@ -237,8 +237,6 @@ define(function(){
 					{url: "NULL", tabName: "__INHERIT__"}
 				]
 			},
-			
-			
 			{
 				menuName: "Alexa & IFTTT",
 				index: "menu_Alexa_IFTTT",
@@ -259,7 +257,7 @@ define(function(){
 			},
 			{
 				menuName: "VPN",
-				index: "menu_VPN", 
+				index: "menu_VPN",
 				tab: [
 					{url: "Advanced_VPNServer_Content.asp", tabName: "<#BOP_isp_heart_item#>"},
 					{url: "Advanced_VPNClient_Content.asp", tabName: (vpn_fusion_support) ? "<#VPN_Fusion#>" : "<#vpnc_title#>"},
@@ -275,7 +273,7 @@ define(function(){
 					{url: "Advanced_BasicFirewall_Content.asp", tabName: "<#menu5_1_1#>"},
 					{url: "Advanced_URLFilter_Content.asp", tabName: "<#menu5_5_2#>"},
 					{url: "Advanced_KeywordFilter_Content.asp", tabName: "<#menu5_5_5#>"},
-					{url: "Advanced_Firewall_Content.asp", tabName: "<#menu5_5_4#>"},			
+					{url: "Advanced_Firewall_Content.asp", tabName: "<#menu5_5_4#>"},
 					{url: "NULL", tabName: "__INHERIT__"}
 				]
 			},
@@ -345,18 +343,13 @@ define(function(){
 					retArray.push("menu_GuestNetwork");
 				}
 
-				if(!bwdpi_support){
+				if (!isSupport("dpi_mals") && !isSupport("dpi_cc") && !isSupport("dpi_vp") &&
+					!isSupport("ark_mals") && !isSupport("ark_tracker") && !isSupport("ark_adblock") && !isSupport("ark_ids")) {
 					retArray.push("menu_AiProtection");
-					retArray.push("menu_TrafficAnalyzer");
-					retArray.push("menu_BandwidthMonitor");
 				}
 
-				if(!adaptiveqos_support){	
-					for(i=0; i<menuTree.list.length; i++){
-						if(menuTree.list[i].menuName == '<#Adaptive_QoS#>'){
-							menuTree.list[i].menuName = '<#menu5_3_2#>';
-						}
-					}
+				if(!isSupport("traffic_analyzer") && !isSupport("dns_dpi")){
+					retArray.push("menu_TrafficAnalyzer");
 				}
 
 				if(!usb_support){
@@ -378,7 +371,7 @@ define(function(){
 				if(!networkTool_support){
 					retArray.push("menu_NekworkTool");
 				}
-				
+
 				if(!pptpd_support && !openvpnd_support && !vpnc_support){
 					retArray.push("menu_VPN");
 				}
@@ -483,24 +476,78 @@ define(function(){
 				var retArray = [];
 
 				/* By RC Support */
-				if(!bwdpi_support){
-					retArray.push("AdaptiveQoS_Bandwidth_Monitor.asp");
-					retArray.push("AdaptiveQoS_WebHistory.asp");
-					retArray.push("AdaptiveQoS_Adaptive.asp");
-					retArray.push("AiProtection_HomeSecurity.asp");
-					retArray.push("AiProtection_HomeProtection.asp");
+
+				if(isSupport("ark_iam")){
+					retArray.push("AiProtection_MaliciousSitesBlocking.asp");
+					retArray.push("AiProtection_InfectedDevicePreventBlock.asp");
+					retArray.push("AiProtection_IntrusionPreventionSystem.asp");
+				}
+
+				if(!isSupport("dpi_mals")){
+					retArray.push("AiProtection_MaliciousSitesBlocking.asp");
+				}
+
+				if(!isSupport("dpi_cc")){
+					retArray.push("AiProtection_InfectedDevicePreventBlock.asp");
+				}
+
+				if(!isSupport("dpi_vp")){
+					retArray.push("AiProtection_IntrusionPreventionSystem.asp");
+				}
+
+				if(!isSupport("webs_filter")){
 					retArray.push("AiProtection_WebProtector.asp");
-					retArray.push("AiProtection_AdBlock.asp");
-					retArray.push("AiProtection_Key_Guard.asp");
-					retArray.push("AiProtection_AdBlock.asp");
+					var index = -1;
+					for(i=0;i<menuTree.list.length;i++){
+						if(menuTree.list[i].menuName == '<#AiProtection_title#>'){
+							for(j=0;j<menuTree.list[i].tab.length;j++){
+								if(menuTree.list[i].tab[j].url == 'AiProtection_WebProtector.asp'){
+									index = j;
+								}
+
+								if(menuTree.list[i].tab[j].url == 'ParentalControl.asp'){
+									menuTree.list[i].tab[j].tabName = '<#Parental_Control#>';
+									break;
+								}
+							}
+
+							menuTree.list[i].tab.splice(index, 1);
+						}
+					}
 				}
 
-				if(!traffic_analyzer_support && !dns_dpi_support){
-					retArray.push("TrafficAnalyzer_Statistic.asp");		
+				if(!isSupport("web_history")){
+					retArray.push("AdaptiveQoS_WebHistory.asp");
 				}
 
-				if(!traffic_limiter_support){
-					retArray.push("AdaptiveQoS_TrafficLimiter.asp");		
+				if(!isSupport("bandwidth_monitor") && !isSupport("dns_dpi")){
+					retArray.push("AdaptiveQoS_Bandwidth_Monitor.asp");
+				}
+
+				if(!isSupport("traffic_analyzer") && !isSupport("dns_dpi") && !isSupport("ark_qoe")){
+					retArray.push("TrafficAnalyzer_Statistic.asp");
+
+					for(i=0;i<menuTree.list.length;i++){
+						if(menuTree.list[i].menuName == '<#Adaptive_QoS#>'){
+							menuTree.list[i].menuName = '<#Menu_TrafficManager#>';
+							var index = menuTree.list[i].tab.length-1;
+							menuTree.list[i].tab[index] = {url: "Main_TrafficMonitor_realtime.asp", tabName: "<#traffic_monitor#>"};
+							menuTree.list[i].tab.push({url: "Main_TrafficMonitor_last24.asp", tabName: "__INHERIT__"});
+							menuTree.list[i].tab.push({url: "Main_TrafficMonitor_daily.asp", tabName: "__INHERIT__"});
+							menuTree.list[i].tab.push({url: "NULL", tabName: "__INHERIT__"});
+						}
+						else if(menuTree.list[i].menuName == '<#menu5_3_2#>'){
+							var index = menuTree.list[i].tab.length-1;
+							menuTree.list[i].tab[index] = {url: "Main_TrafficMonitor_realtime.asp", tabName: "<#traffic_monitor#>"};
+							menuTree.list[i].tab.push({url: "Main_TrafficMonitor_last24.asp", tabName: "__INHERIT__"});
+							menuTree.list[i].tab.push({url: "Main_TrafficMonitor_daily.asp", tabName: "__INHERIT__"});
+							menuTree.list[i].tab.push({url: "NULL", tabName: "__INHERIT__"});
+						}
+					}
+				}
+
+				if(!isSupport("traffic_limiter")){
+					retArray.push("AdaptiveQoS_TrafficLimiter.asp");
 				}
 
 				if(downsize_4m_support){
@@ -535,7 +582,7 @@ define(function(){
 				if(noftp_support){
 					retArray.push("Advanced_AiDisk_ftp.asp");
 				}
-				
+
 				if(!dualWAN_support){
 					retArray.push("Advanced_WANPort_Content.asp");
 					retArray.push("Advanced_Modem_Content.asp");
@@ -556,7 +603,7 @@ define(function(){
 				}
 
 				if(!SwitchCtrl_support){
-					retArray.push("Advanced_SwitchCtrl_Content.asp");		
+					retArray.push("Advanced_SwitchCtrl_Content.asp");
 				}
 
 				if(!tr069_support){
@@ -574,7 +621,7 @@ define(function(){
 				if((!smart_connect_support && !smart_connect_v2_support) || Qcawifi_support || Rawifi_support){
 					retArray.push("Advanced_Smart_Connect.asp");
 				}
-				
+
 				if(!adBlock_support){
 					retArray.push("AiProtection_AdBlock.asp");
 				}
@@ -594,13 +641,13 @@ define(function(){
 				}
 				else{
 					retArray.push("Advanced_WAN_Content.asp");
-					retArray.push("Advanced_OperationMode_Content.asp");			
+					retArray.push("Advanced_OperationMode_Content.asp");
 					if(!spectrum_support)
 						retArray.push("Main_Spectrum_Content.asp");
 				}
 
 				if(hwmodeSwitch_support){
-					retArray.push("Advanced_OperationMode_Content.asp");		
+					retArray.push("Advanced_OperationMode_Content.asp");
 				}
 
 				if(noiptv_support){
@@ -645,7 +692,7 @@ define(function(){
 				if(!wifiproxy_support || !concurrep_support || !isSwMode("re")){
 					retArray.push("Advanced_WProxy_Content.asp");
 				}
-				
+
 				if(!captivePortal_support) {
 					retArray.push("Captive_Portal.asp");
 					retArray.push("Captive_Portal_Advanced.asp");
@@ -706,7 +753,7 @@ define(function(){
 				}
 				else if(isSwMode("ap")){
 					retArray.push("GameBoost_ROG.asp");
-					retArray.push("TrafficAnalyzer_Statistic.asp");	
+					retArray.push("TrafficAnalyzer_Statistic.asp");
 					if(!dhcp_override_support){
 						retArray.push("Advanced_DHCP_Content.asp");
 					}
@@ -743,6 +790,22 @@ define(function(){
 
 				}
 
+				if(isSupport("ark_qoe")){
+					for (i = 0; i < menuTree.list.length; i++) {
+						if (menuTree.list[i].menuName == '<#Adaptive_QoS#>') {
+							menuTree.list[i].menuName = '<#Adaptive_QoE#>';
+						}
+					}
+					replaceTabNameByUrl("menu_BandwidthMonitor", "QoS_EZQoS.asp", "<#Adaptive_QoE#>");
+				}
+
+				if (isSupport("ark_iam")) {
+					retArray.push("AiProtection_WebProtector.asp");
+				} else {
+					retArray.push("AiProtection_ContentFilter.asp");
+					retArray.push("Ark_WebHistory_Content.asp");
+				}
+
 				/* System Status Changed */
 				// --
 
@@ -769,7 +832,20 @@ define(function(){
 					retArray.push("AdaptiveQoS_InternetSpeed.asp");
 				}
 
+
 				return retArray;
+			}
+		}
+	}
+
+	function replaceTabNameByUrl(idx, url, tabName){
+		for(var i in menuTree.list){
+			if(menuTree.list[i].index == idx){
+				for(var j in menuTree.list[i].tab){
+					if(menuTree.list[i].tab[j].url == url){
+						menuTree.list[i].tab[j].tabName = tabName;
+					}
+				}
 			}
 		}
 	}

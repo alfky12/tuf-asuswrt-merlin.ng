@@ -392,7 +392,7 @@ function refreshShareLinkList() {
 				var minute = parseInt(lefttime % 3600 / 60);
 
 				table_html = "<li><a href='#' data-icon='delete'>";
-				table_html += "<h3>" + filetitle + "</h3>";
+				table_html += "<h3>" + escapeHtml(filetitle) + "</h3>";
 				//table_html += "<a id='rescan' data-role='button'>test</a>";
 
 				table_html += "<p class='ui-li-desc'>";

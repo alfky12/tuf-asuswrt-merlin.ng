@@ -146,6 +146,9 @@ OBJS += bwdpi_utils.o
 OBJS += bwdpi_utils.o
 OBJS += mac_name_tbl.o
 OBJS += stun.o
+ifeq ($(RTCONFIG_GTBOOSTER),y)
+OBJS += $(if $(wildcard ark_utils.c),ark_utils.o,prebuild/ark_utils.o)
+endif
 OBJS += scripts.o
 ifeq ($(RTCONFIG_AHS),y)
 OBJS += $(if $(wildcard notify_ahs.c),notify_ahs.o,prebuild/notify_ahs.o)

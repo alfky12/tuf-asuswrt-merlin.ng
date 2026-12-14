@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0,  user-scalable=no" />
+    </head>
+
+    <body>
+        <div class="row justify-content-center">
+            <div class="col-12 mb-3">
+                <div class="page-title"><#GuestNetwork_SDN_title#></div>
+            </div>
+        </div>
+		<div class="container">
+			<iframe id="settingsWindow" style="
+				display: block;
+				width: 100%;
+				height: 100vh;
+				margin: 0 auto;
+				border: 0;
+			" src=""></iframe>
+		</div>
+
+		<script>
+		</script>	
+	</body>
+
+	<script>
+        if (typeof menuSDNNaming === 'undefined') {
+            const menuSDNNaming = (() => {
+                if (isSupport("sdn_mwl")) return `<#Network#>`;
+                if (!isSupport("mtlancfg")) return `<#Guest_Network#>`;
+                if (isSupport("BUSINESS")) return `<#GuestNetwork_SDN_title#>`;
+                if (isSupport("SMART_HOME_MASTER_UI")) return `<#Guest_Network#>`;
+                return `<#GuestNetwork_PRO_title#>`;
+            })();
+            document.querySelector('.page-title').textContent = menuSDNNaming;
+        } else {
+            document.querySelector('.page-title').textContent = menuSDNNaming;
+        }
+		var webWrapper = true;
+		$("#settingsWindow")
+			.attr({src: `${rootPath}/SDN/sdn.html?current_theme=${theme}`})
+			.on("load", function(){
+                const sendThemeColorMessage = () => {
+                    const theme = top.document.documentElement.getAttribute("data-asuswrt-theme");
+                    const color = top.document.documentElement.getAttribute("data-asuswrt-color");
+                    const style = top.document.documentElement.getAttribute("data-asuswrt-style");
+                    const iframe = document.getElementById("settingsWindow");
+                    if (iframe) {
+                        iframe.contentWindow.postMessage({theme, color, style}, "*");
+
+                        const iFrameAdguard = iframe.contentDocument.getElementById("adguard_iframe");
+                        if (iFrameAdguard) {
+                            iFrameAdguard.contentWindow.postMessage({theme, color, style}, "*");
+                        }
+                    }
+                    window.parent.postMessage({theme, color, style}, "*");
+                }
+                sendThemeColorMessage();
+                const themeObserver = new MutationObserver(sendThemeColorMessage);
+                themeObserver.observe(top.document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ["data-asuswrt-color", "data-asuswrt-theme", "data-asuswrt-style"]
+                });
+			})
+
+		window.addEventListener('message', event => {
+			if (event.data.type === 'resize') {
+				const iframe = document.getElementById('settingsWindow');
+				if (iframe) {
+                    const footer = (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
+                    const iframeHeight = event.data.height + footer;
+                    let headerHeight = 0;
+                    if (document.querySelector('header')) {
+                        headerHeight = document.querySelector('header').scrollHeight;
+                    }
+                    const windowHeight = top.window.innerHeight - headerHeight * 2 - footer;
+                    iframe.style.height = `${Math.max(iframeHeight, windowHeight * 1.13)}px`
+				}
+			}
+		});
+	</script>
+</html>

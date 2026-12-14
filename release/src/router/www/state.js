@@ -1,4 +1,303 @@
-﻿document.write('<script type="text/javascript" src="/require/require.min.js"></script>');
+﻿if (!isSupport("UI4")) {
+	document.documentElement.setAttribute('data-asuswrt-color', 'dark');
+}
+
+if(window.self !== window.top) {
+	if(top.document.documentElement.getAttribute("data-asuswrt-color") !== null) {
+		document.documentElement.setAttribute("data-asuswrt-color", top.document.documentElement.getAttribute("data-asuswrt-color"));
+	}
+	if(top.document.documentElement.getAttribute("data-asuswrt-theme") !== null) {
+		document.documentElement.setAttribute("data-asuswrt-theme", top.document.documentElement.getAttribute("data-asuswrt-theme"));
+	}
+	if(top.document.documentElement.getAttribute("data-asuswrt-style") !== null) {
+		document.documentElement.setAttribute("data-asuswrt-style", top.document.documentElement.getAttribute("data-asuswrt-style"));
+	}
+	window.addEventListener("message", (event) => {
+		if (typeof event.data.color !== "undefined") {
+			document.documentElement.setAttribute("data-asuswrt-color", event.data.color);
+		}
+		if (typeof event.data.theme !== "undefined") {
+			document.documentElement.setAttribute("data-asuswrt-theme", event.data.theme);
+		}
+		if (typeof event.data.style !== "undefined") {
+			document.documentElement.setAttribute("data-asuswrt-style", event.data.style);
+		}
+	});
+	if (isSupport("UI4")) {
+		["/css/color-table.css", "/css/wrt-ui-alias-tokens.css", "/css/bootstrap-customize.css"].forEach(function(href) {
+			var file = href.split("/").pop();
+			if (document.querySelector('link[href*="' + file + '"]')) return;
+			var link = document.createElement("link");
+			link.rel = "stylesheet";
+			link.type = "text/css";
+			link.href = href;
+			document.head.appendChild(link);
+		});
+	}
+}
+
+var pathSegments = location.pathname.split("/").filter(Boolean);
+var isValidPath = (segment) => {
+	const excludedPaths = [
+		"aidisk", "aimesh", "calendar", "dashboard", "device-map", "js", "require", "mobile", "pages", "AURA", "LEDG", "multifuncbtn", "SDN", "VPN"
+	];
+	return !excludedPaths.includes(segment) && !segment.includes(".");
+};
+var rootPath = pathSegments.length > 0 && isValidPath(pathSegments[0]) ? `/${pathSegments[0]}` : "";
+
+var wrtCriticalStyleMarkers = {
+	"/css/color-table.css": "--wrt-color-table-ready",
+	"/css/wrt-ui-alias-tokens.css": "--wrt-ui-alias-tokens-ready",
+	"/css/bootstrap-customize.css": "--wrt-bootstrap-customize-ready",
+	"/css/svg-icon.css": "--wrt-svg-icon-ready",
+	"/css/business-white.css": "--wrt-business-ui-ready"
+};
+var wrtStyleLoads = Object.create(null);
+
+function wrtStylePath(href) {
+	try { return new URL(href, window.location.href).pathname; }
+	catch (error) { return ""; }
+}
+
+function wrtCriticalStyleMarker(path) {
+	var cssAt = path.lastIndexOf("/css/");
+	return wrtCriticalStyleMarkers[cssAt >= 0 ? path.slice(cssAt) : path] || "";
+}
+
+function wrtStyleRuleReady(link, marker) {
+	try {
+		var rules = link && link.sheet && link.sheet.cssRules;
+		if (!rules) return false;
+		if (!marker) return rules.length > 0;
+		for (var i = rules.length - 1; i >= 0; i--) {
+			if (rules[i].style && rules[i].style.getPropertyValue(marker).trim() === "1") return true;
+		}
+	}
+	catch (error) {}
+	return false;
+}
+
+function wrtFindStyles(path) {
+	var links = document.querySelectorAll('link[rel="stylesheet"]');
+	var matches = [];
+	for (var i = 0; i < links.length; i++) {
+		if (wrtStylePath(links[i].href) === path) matches.push(links[i]);
+	}
+	return matches;
+}
+
+/* Share each in-flight load. A parsed CSS prefix is not ready until its final marker exists. */
+function wrtStylesheetReady(options) {
+	options = options || {};
+	var path = wrtStylePath(options.href);
+	if (!path) return Promise.reject(new Error("Stylesheet href is required"));
+	var marker = options.marker || wrtCriticalStyleMarker(path);
+	var candidates = wrtFindStyles(path);
+	var initial = candidates[0] || null;
+	function readyCandidate() {
+		for (var i = 0; i < candidates.length; i++) {
+			if (candidates[i].parentNode && wrtStyleRuleReady(candidates[i], marker)) return candidates[i];
+		}
+		return null;
+	}
+	var ready = readyCandidate();
+	if (ready) return Promise.resolve(finish(ready));
+	if (wrtStyleLoads[path]) return wrtStyleLoads[path];
+
+	function waitForRule(link) {
+		return new Promise(function (resolve, reject) {
+			var settled = false;
+			var poll;
+			var timeout;
+			function done(error, ready) {
+				if (settled) return;
+				settled = true;
+				clearInterval(poll);
+				clearTimeout(timeout);
+				link.removeEventListener("load", check);
+				link.removeEventListener("error", fail);
+				if (error) reject(error);
+				else resolve(ready);
+			}
+			function check() {
+				var ready = readyCandidate();
+				if (ready) done(null, ready);
+			}
+			function fail() {
+				check();
+				if (!settled) done(new Error("Stylesheet failed: " + link.href));
+			}
+			link.addEventListener("load", check);
+			link.addEventListener("error", fail);
+			poll = setInterval(check, 50);
+			timeout = setTimeout(function () {
+				check();
+				if (!settled) done(new Error("Stylesheet readiness timeout: " + link.href));
+			}, 2500);
+			check();
+		});
+	}
+
+	function finish(ready) {
+		candidates.forEach(function (candidate) {
+			if (candidate !== ready && candidate.parentNode) candidate.parentNode.removeChild(candidate);
+		});
+		if (options.id) ready.id = options.id;
+		return ready;
+	}
+
+	function attempt(number, previous) {
+		var ready = readyCandidate();
+		if (ready) return Promise.resolve(finish(ready));
+		var link = number === 0 && initial ? initial : document.createElement("link");
+		if (link !== initial) {
+			var url = new URL(options.href, window.location.href);
+			if (number > 0) url.searchParams.set("wrt_css_retry", number + "_" + Date.now());
+			link.rel = "stylesheet";
+			link.href = url.href;
+			if (previous && previous.id) {
+				link.id = previous.id;
+				previous.removeAttribute("id");
+			}
+			else if (options.id) link.id = options.id;
+			var before = options.beforeId && document.getElementById(options.beforeId);
+			if (before && before.parentNode) before.parentNode.insertBefore(link, before);
+			else if (previous && previous.parentNode) previous.parentNode.insertBefore(link, previous.nextSibling);
+			else document.head.appendChild(link);
+			candidates.push(link);
+		}
+		else if (options.id && !link.id) link.id = options.id;
+
+		return waitForRule(link).then(function (ready) {
+			return finish(ready);
+		}).catch(function (error) {
+			var ready = readyCandidate();
+			if (ready) return finish(ready);
+			if (number >= 2) throw error;
+			return new Promise(function (resolve) {
+				setTimeout(resolve, number === 0 ? 150 : 500);
+			}).then(function () { return attempt(number + 1, link); });
+		});
+	}
+
+	wrtStyleLoads[path] = attempt(0, null).then(function (link) {
+		delete wrtStyleLoads[path];
+		return link;
+	}, function (error) {
+		delete wrtStyleLoads[path];
+		throw error;
+	});
+	return wrtStyleLoads[path];
+}
+
+var wrtBusinessStylesPromise;
+function wrtBusinessStylesReady() {
+	if (wrtBusinessStylesPromise) return wrtBusinessStylesPromise;
+	var dependencies = [
+		"/css/color-table.css",
+		"/css/wrt-ui-alias-tokens.css",
+		"/css/bootstrap-customize.css",
+		"/css/svg-icon.css"
+	];
+	wrtBusinessStylesPromise = Promise.all(dependencies.map(function (href) {
+		return wrtStylesheetReady({ href: href, beforeId: "wrt-business-ui-style" });
+	})).then(function () {
+		return wrtStylesheetReady({
+			href: rootPath + "/css/business-white.css",
+			id: "wrt-business-ui-style"
+		});
+	}).catch(function (error) {
+		wrtBusinessStylesPromise = null;
+		throw error;
+	});
+	return wrtBusinessStylesPromise;
+}
+
+window.wrtStylesheetReady = wrtStylesheetReady;
+window.wrtBusinessStylesReady = wrtBusinessStylesReady;
+
+function resolveWebWrapperHost(){
+	var wrapperCandidates = [window.parent, window.top];
+
+	for(var i = 0; i < wrapperCandidates.length; i++){
+		try{
+			var candidate = wrapperCandidates[i];
+			if(candidate && candidate !== window && candidate.webWrapper)
+				return candidate;
+		}
+		catch(error){
+			// Ignore cross-frame access errors and continue.
+		}
+	}
+
+	return null;
+}
+
+var wrtBusinessSetupStarted = false;
+function callWebWrapperSetupBusinessUI(delayMs){
+	if(!webWrapperHost || typeof webWrapperHost.setupBusinessUI !== "function" || wrtBusinessSetupStarted)
+		return;
+	wrtBusinessSetupStarted = true;
+	var run = function(){
+		if (!isSupport("UI4") || !webWrapperHost.wrtWaitForBusinessStyles) {
+			webWrapperHost.setupBusinessUI(window, document);
+			return;
+		}
+		wrtBusinessStylesReady().then(function(){
+			webWrapperHost.setupBusinessUI(window, document);
+			var pending = document.getElementById("wrt-business-ui-pending-style");
+			if (pending) pending.remove();
+		}).catch(function(error){
+			var pending = document.getElementById("wrt-business-ui-pending-style");
+			if (pending) pending.remove();
+			if(typeof webWrapperHost.onBusinessUIStyleError === "function")
+				webWrapperHost.onBusinessUIStyleError(window, document, error);
+			else {
+				if (document.body) document.body.style.visibility = "visible";
+				if(window.console) console.error("[business-ui stylesheet]", error);
+			}
+		});
+	};
+	if(typeof delayMs === "number" && delayMs > 0) setTimeout(run, delayMs);
+	else run();
+}
+
+var webWrapperHost = resolveWebWrapperHost();
+var isWebWrapper = !!webWrapperHost;
+var bootstrapHeadAssets = [];
+
+if(isWebWrapper){
+	if (isSupport("UI4") && webWrapperHost.wrtWaitForBusinessStyles)
+		bootstrapHeadAssets.push('<style id="wrt-business-ui-pending-style">body{visibility:hidden!important;}</style>');
+	else bootstrapHeadAssets.push(`<link rel="stylesheet" type="text/css" href="${rootPath}/css/business-white.css"></link>`);
+}
+
+bootstrapHeadAssets.push(`<script type="text/javascript" src="${rootPath}/require/require.min.js"></script>`);
+bootstrapHeadAssets.push(`<script type="text/javascript" src="${rootPath}/js/support_site.js"></script>`);
+document.write(bootstrapHeadAssets.join(""));
+
+var CoBrand = '<% nvram_get("CoBrand"); %>';
+var productid = '<#Web_Title2#>';
+var based_modelid = '<% nvram_get("productid"); %>';
+var odmpid = '<% nvram_get("odmpid"); %>';
+var support_site_modelid = (odmpid == "")? based_modelid : odmpid;
+
+if(isSupport("TS_UI") || (based_modelid=="GS7" && CoBrand =="18")) {
+    document.write('<link rel="stylesheet" type="text/css" href="/css/difference.css"></link>');
+}
+if (!isSupport("UI4") && isSupport("gtbooster")) {
+    let theme = 'rt';
+    if (isSupport("ROG_UI") || isSupport("rog")) {
+        theme = "rog";
+    } else if (isSupport("TS_UI")) {
+        theme = "ts";
+    } else if (isSupport("TUF_UI")) {
+        theme = "tuf";
+    }
+    document.documentElement.setAttribute('data-asuswrt-theme', theme);
+}
+
+document.write('<script type="text/javascript" src="/require/require.min.js"></script>');
 document.write('<script type="text/javascript" src="/js/support_site.js"></script>');
 document.write('<script type="text/javascript" src="/notification.js"></script>');
 document.write('<link rel="stylesheet" type="text/css" href="/notification.css"></link>');
@@ -164,13 +463,13 @@ var cookie = {
 };
 
 var Session = Session || (function(){
- 	var win = window.top || window;
+	var win = window.top || window;
 	try{
 		var store = (win.name ? JSON.parse(win.name) : {});
 		function Save() {
 			win.name = JSON.stringify(store);
 		}
-
+		
 		if (window.addEventListener) window.addEventListener("unload", Save, false);
 		else if (window.attachEvent) window.attachEvent("onunload", Save);
 		else window.onunload = Save;
@@ -261,11 +560,11 @@ var wlc_triBand = '<% nvram_get("wlc_triBand"); %>';
 /*Media Bridge mode
 Broadcom: sw_mode = 3 & wlc_psta = 1, sw_mode = 3 & wlc_psta = 3
 MTK/QCA: sw_mode = 2 & wlc_psta = 1
-*/ 
+*/
 if(((sw_mode == 2 || sw_mode == 3) && '<% nvram_get("wlc_psta"); %>' == 1) || (sw_mode == 3 && '<% nvram_get("wlc_psta"); %>' == 3))
 	sw_mode = 4;
 //for Broadcom New Repeater mode reference by Media Bridge mode
-var new_repeater = false;	
+var new_repeater = false;
 if(sw_mode == 3 && '<% nvram_get("wlc_psta"); %>' == 2){
 	sw_mode = 2;
 	new_repeater = true;
@@ -279,7 +578,7 @@ var isSwMode = function(mode){
 
 	if(((sw_mode == '2' && wlc_psta == '0') || (sw_mode == '3' && wlc_psta == '2')) && wlc_express == '0'){	// Repeater
 		ui_sw_mode = "re";
-	} 
+	}
 	else if((sw_mode == '3' && wlc_psta == '0') || (sw_mode == '3' && wlc_psta == '')){	// Access Point
 		ui_sw_mode = "ap";
 	}
@@ -293,7 +592,7 @@ var isSwMode = function(mode){
 		ui_sw_mode = "ew5";
 	}
 	else if(sw_mode == '5'){	// Hotspot
-		ui_sw_mode = 'hs'; 
+		ui_sw_mode = 'hs';
 	}
 	else ui_sw_mode = "rt"; // Router
 
@@ -424,7 +723,7 @@ var wl_info = {
 				return true;
 			else
 				return false;
-	})(),		
+	})(),
 	band60g_support:(function(){
 				if(band60g_count > 0)
 					return true;
@@ -487,10 +786,16 @@ var wisp_support = isSupport("wisp");
 var wl6_support = isSupport("wl6");
 var no_finiwl_support = isSupport("no_finiwl");
 var Bcmwifi_support = isSupport("bcmwifi");
+// deprecated
 var Rawifi_support = isSupport("rawifi");
+// deprecated
 var Qcawifi_support = isSupport("qcawifi");
 var Rtkwifi_support = isSupport("rtkwifi");
 var lantiq_support = isSupport("lantiq");
+// for MTK platform, this will be to replace Rawifi_support in the future
+var mtk_support = isSupport("mtk") || isSupport("rawifi");
+// for QCA platform, this will be to replace Qcawifi_support in the future
+var qca_support = isSupport("qca") || isSupport("qcawifi");
 var wifi_logo_support = isSupport("wifilogo");
 var vht80_80_support = isSupport("vht80_80");
 var vht160_support = is_ID_sku ? false : isSupport("vht160");
@@ -584,7 +889,8 @@ var bwdpi_vp_support = isSupport("dpi_vp");
 var bwdpi_webFilter_support = isSupport("webs_filter");
 var bwdpi_webHistory_support = isSupport("web_history");
 var bwdpi_bwMonitor_support = isSupport("bandwidth_monitor");
-var adaptiveqos_support = isSupport("adaptive_qos");
+var ark_qoe_support = isSupport("ark_qoe");
+var adaptiveqos_support = (ark_qoe_support > 0) ? 0 : isSupport("adaptive_qos");
 var ipsec_srv_support = isSupport("ipsec_srv");
 var ipsec_cli_support = isSupport("ipsec_cli");
 //var traffic_analyzer_support = isSupport("traffic_analyzer");
@@ -758,7 +1064,7 @@ if(nt_center_support)
 	QISWIZARD = "MobileQIS_Login.asp";*/
 
 //T-Mobile, force redirect to Mobile QIS page if client is mobile devices
-if(tmo_support && isMobile()){	
+if(tmo_support && isMobile()){
 	if(location.pathname != "/MobileQIS_Login.asp")
 		location.href = "MobileQIS_Login.asp";
 }
@@ -890,7 +1196,7 @@ var radioHintIgnored = false;
 var blockAllDeviceHintIgnored = false;
 (function(){
 	var array = document.cookie.split(';');
-	
+
 	for(var i=0; i<array.length; i++){
 		var _temp = array[i].trim();
 		if(_temp == 'radioAllDisableHint=ignore'){
@@ -907,7 +1213,7 @@ var radio_all_disabled = (function(){
 	 && (wlan2_radio_flag == '' || wlan2_radio_flag == '0')){
 		return true;
 	 }
-
+	
 	 return false;
 })();
 var block_all_device = (function(){
@@ -1095,7 +1401,7 @@ function show_banner(L3){// L3 = The third Level of Menu
 	}
 
 
- 	if(rog_support && current_url.indexOf("GameDashboard") != -1){
+	if(rog_support && current_url.indexOf("GameDashboard") != -1){
  		banner_code +='<td valign="center" class="titledown" width="auto" style="visibility: hidden">';
  	}
  	else{
@@ -1115,7 +1421,7 @@ function show_banner(L3){// L3 = The third Level of Menu
 		banner_code +='<span onclick="change_wl_unit_status(2)" id="elliptic_ssid_5g_2" class="title_link"></span>\n';
 	if(based_modelid === 'GT-AXE16000'){
 		banner_code +='<span onclick="change_wl_unit_status(3)" id="elliptic_ssid_6g" class="title_link"></span>\n';
-	}	
+	}
 	banner_code +='</span></td>\n';
 
 	if(dblog_support)
@@ -1125,17 +1431,17 @@ function show_banner(L3){// L3 = The third Level of Menu
 		banner_code +='<td width="30" id="notification_status_td"><div><div id="noti_event_count" style="display:none"><div id="noti_event_num"></div></div><div id="notification_status"></div></div><div id="notification_desc"></div></td>\n';
 	else
 		banner_code +='<td width="30" id="notification_status1" class="notificationOn"><div id="notification_status" class="notificationOn"></div><div id="notification_desc" class=""></div></td>\n';
-	
+
 	if(bwdpi_support && isSwMode('rt') && qos_enable_flag && qos_type_flag == "1")
-		banner_code +='<td width="30"><div id="bwdpi_status" class=""></div></td>\n';	
-		
+		banner_code +='<td width="30"><div id="bwdpi_status" class=""></div></td>\n';
+
 //	if(wifi_hw_sw_support && !downsize_8m_support && !downsize_4m_support){
 			banner_code +='<td width="30"><div id="wifi_hw_sw_status" class="wifihwswstatusoff"></div></td>\n';
 //	}
 
 	if(0 && cooler_support)
 		banner_code +='<td width="30"><div id="cooler_status" class="" style="display:none;"></div></td>\n';
-	
+
 	if (multissid_support && !isSwMode('mb') && !isSwMode('re'))
 		banner_code +='<td width="30"><div id="guestnetwork_status" style="width:30px;" class="guestnetworkstatusoff"></div></td>\n';
 
@@ -1147,7 +1453,7 @@ function show_banner(L3){// L3 = The third Level of Menu
 
 	if(usb_support)
 		banner_code +='<td width="30"><div id="usb_status"></div></td>\n';
-	
+
 	if(rog_support || tuf_support){
 		banner_code +='<td><div id="reboot_status" class="reboot_status" onclick="reboot();"></div></td>\n';
 	}
@@ -1158,14 +1464,14 @@ function show_banner(L3){// L3 = The third Level of Menu
 	/* Cherry Cho added in 2014/8/22. */
 	if(((modem_support && hadPlugged("modem") && !nomodem_support) || gobi_support) && (usb_index != -1) && (sim_state != "")){
 		banner_code +='<td width="30"><div id="sim_status" class="simnone"></div></td>\n';
-	}	
+	}
 
 	if(gobi_support && (usb_index != -1) && (sim_state != "")){
 		banner_code +='<td width="30"><div id="simsignal" class="simsignalno"><div class="img_wrap"><div id="signalsys" class="signalsysimg"></div></div></div></td>\n';
 		if(roaming == "1")
-			banner_code +='<td width="30"><div id="simroaming_status" class="simroamingoff"></div></td>\n';		
+			banner_code +='<td width="30"><div id="simroaming_status" class="simroamingoff"></div></td>\n';
 	}
-	
+
 	banner_code +='<td width="17"></td>\n';
 	banner_code +='</tr></tbody></table></td></tr></table>\n';
 
@@ -1419,7 +1725,7 @@ function show_menu(){
 		Session.set("menuList", menuList);
 		Session.set("menuExclude", menuExclude);
 		showMenuTree(menuList, menuExclude);
-		
+
 	});
 
 	if(nt_center_support){
@@ -1437,7 +1743,7 @@ function show_menu(){
 			cookie.set("lyra_wireless_hint", "1", 1);
 			create_wireless_notice();
 		}
-	}	
+	}
 }
 
 function create_wireless_notice(){
@@ -1530,7 +1836,7 @@ function showMenuTree(menuList, menuExclude){
 							menu_code += (i == clickedItem_menuWAN) ? ' menuClicked' : '';	//show WAN menu css as class 'menuClicked'
 						}
 						else{
-							menu_code += (i == clickedItem.menu) ? ' menuClicked' : '';	
+							menu_code += (i == clickedItem.menu) ? ' menuClicked' : '';
 						}
 						//-------Fine tune Menu icon end----------
 
@@ -1585,7 +1891,7 @@ function showMenuTree(menuList, menuExclude){
 				if( dsl_support && (current_url.indexOf("Advanced_DSL_Content") == 0 || current_url.indexOf("Advanced_VDSL_Content") == 0 || current_url.indexOf("Advanced_WAN_Content") == 0 || current_url.indexOf("Advanced_Modem_Content") == 0)){
 					tab_code += (j == 1 || j == 3) ? 'tabClicked' : 'tab';	//show 1st tab css as class 'tabClicked'
 				}
-				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0){
+				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0) {
 					tab_code += (j == 0 || j == 3) ? 'tabClicked' : 'tab';	// Show fist tab css as class 'tabClicked'
 				}
 				else if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0) {
@@ -1661,7 +1967,7 @@ function showMenuTree(menuList, menuExclude){
 					if(curMenu.tab[j].url.indexOf("Advanced_WireguardClient_Content.asp") == 0) {
 						clickedItem.tab = clickedItem_tabVPNC;
 					} else {
-						clickedItem.tab = (curMenu.tab[cookie.get("clickedItem_tab")]) ? parseInt(cookie.get("clickedItem_tab")) : 0;
+					clickedItem.tab = (curMenu.tab[cookie.get("clickedItem_tab")]) ? parseInt(cookie.get("clickedItem_tab")) : 0;
 					}
 				}
 				cookie.set("clickedItem_tab", clickedItem.tab);
@@ -1778,7 +2084,7 @@ function showMenuTree(menuList, menuExclude){
 		for (var i=0; i<els.length; i++) {
 			els[i].style.wordBreak = "break-all";
 		}
-	}	
+	}
 }
 
 function set_NM_height(table_height){
@@ -2048,21 +2354,21 @@ function browser_compatibility(){
 			}
 		}
 		else{
-		$('<div>')
-			.css({"margin-top":"-140px"})
-			.append($container.children())
-			.appendTo($container)
-	}
+			$('<div>')
+				.css({"margin-top":"-140px"})
+				.append($container.children())
+				.appendTo($container)
+		}	
 	}
 	catch(e){
 		var container = document.getElementById('tabMenu').parentNode;
-		var newDiv = document.createElement('div');	
+		var newDiv = document.createElement('div');
 		if(top_banner_hint > 0){
 			var newDiv_marginTop = -110 + ((top_banner_hint - 1) * 20);
 			newDiv.style.marginTop = newDiv_marginTop + "px";
 		}
 		else{
-		newDiv.style.marginTop = "-140px";
+			newDiv.style.marginTop = "-140px";
 		}
 		
 		for(var i=0; i<container.children.length; i++){
@@ -2158,12 +2464,12 @@ function show_top_status(){
 			else if(wlc_express == '3'){
 				if(wl_info.band5g_2_support || wl_info.band6g_support)
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
-				
+
 				if(based_modelid === 'GT-AXE16000'){
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 			}
-		}	
+		}
 		else if(wlc_band == '0')
 			ssid_status_2g =  htmlEnDeCode.htmlEncode(decodeURIComponent('<% nvram_char_to_ascii("WLANConfig11b", "wl0.1_ssid"); %>'));
 		else if(wlc_band == '2'){
@@ -2184,13 +2490,13 @@ function show_top_status(){
 
 		if(wl_info.band5g_2_support){
 			document.getElementById('elliptic_ssid_5g_2').style.textDecoration="none";
-			document.getElementById('elliptic_ssid_5g_2').style.cursor="auto";	
+			document.getElementById('elliptic_ssid_5g_2').style.cursor="auto";
 			document.getElementById('elliptic_ssid_5g_2').onclick = null;
 		}
 
 		if(based_modelid === 'GT-AXE16000'){
 			document.getElementById('elliptic_ssid_6g').style.textDecoration="none";
-			document.getElementById('elliptic_ssid_6g').style.cursor="auto";	
+			document.getElementById('elliptic_ssid_6g').style.cursor="auto";
 			document.getElementById('elliptic_ssid_6g').onclick = null;
 		}
 	}
@@ -2211,7 +2517,7 @@ function show_top_status(){
 			document.getElementById('elliptic_ssid_2g').innerHTML = ssid_status_2g;
 		}
 	}
-	
+
 
 	if(wifison_ready != "1")
 		document.getElementById('elliptic_ssid_2g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
@@ -2231,7 +2537,7 @@ function show_top_status(){
 		else{
 			document.getElementById('elliptic_ssid_5g').innerHTML = ssid_status_5g;
 		}
-	}	
+	}
 
 	document.getElementById('elliptic_ssid_5g').title = "5 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
 
@@ -2252,13 +2558,13 @@ function show_top_status(){
 				document.getElementById('elliptic_ssid_5g_2').innerHTML = ssid_status_5g_2;
 			}
 		}
-	
+
 		if(band6g_support){
 			document.getElementById('elliptic_ssid_5g_2').title = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
 		}
 		else{
 			document.getElementById('elliptic_ssid_5g_2').title = "5 GHz-2: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
-		}		
+		}
 	}
 
 	if(based_modelid === 'GT-AXE16000'){
@@ -2270,7 +2576,7 @@ function show_top_status(){
 		}
 
 		document.getElementById('elliptic_ssid_6g').title = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_6g);
-	
+
 	}
 
 	if(smart_connect_support){
@@ -2285,26 +2591,26 @@ function show_top_status(){
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '14'){
-					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);	
-					document.getElementById('elliptic_ssid_5g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);			
+					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
+					document.getElementById('elliptic_ssid_5g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '13'){
-					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);		
+					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
 					document.getElementById('elliptic_ssid_5g').style.display = "5 GHz-1: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '11'){
 					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
-					document.getElementById('elliptic_ssid_5g').style.display = "none";	
+					document.getElementById('elliptic_ssid_5g').style.display = "none";
 					document.getElementById('elliptic_ssid_5g_2').style.display = "5 GHz-2: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '7'){
 					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
-					document.getElementById('elliptic_ssid_5g').style.display = "none";	
+					document.getElementById('elliptic_ssid_5g').style.display = "none";
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
 					document.getElementById('elliptic_ssid_6g').style.display = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
 				}
@@ -2312,7 +2618,7 @@ function show_top_status(){
 					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
 					document.getElementById('elliptic_ssid_5g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
 					document.getElementById('elliptic_ssid_5g_2').title = "5 GHz-1: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
-					document.getElementById('elliptic_ssid_6g').style.display = "none";	
+					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '10'){
 					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
@@ -2327,19 +2633,19 @@ function show_top_status(){
 					document.getElementById('elliptic_ssid_6g').style.display = "none";
 				}
 				else if(smart_connect_selif_x == '6'){
-					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);	
-					document.getElementById('elliptic_ssid_5g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);					
+					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
+					document.getElementById('elliptic_ssid_5g').title = "2.4 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
 					document.getElementById('elliptic_ssid_6g').style.display = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_6g);
 				}
 				else if(smart_connect_selif_x == '5'){
 					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
-					document.getElementById('elliptic_ssid_5g').title = "5 GHz-1: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);					
+					document.getElementById('elliptic_ssid_5g').title = "5 GHz-1: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g);
 					document.getElementById('elliptic_ssid_5g_2').style.display = "none";
 					document.getElementById('elliptic_ssid_6g').style.display = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_6g);
 				}
 				else if(smart_connect_selif_x == '3'){
-					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);			
+					document.getElementById('elliptic_ssid_2g').title = "Smart Connect: \n"+ htmlEnDeCode.htmlDecode(ssid_status_2g);
 					document.getElementById('elliptic_ssid_5g').style.display = "none";
 					document.getElementById('elliptic_ssid_5g_2').style.display = "5 GHz-2: \n"+ htmlEnDeCode.htmlDecode(ssid_status_5g_2);
 					document.getElementById('elliptic_ssid_6g').style.display = "6 GHz: \n"+ htmlEnDeCode.htmlDecode(ssid_status_6g);
@@ -2353,7 +2659,7 @@ function show_top_status(){
 				document.getElementById('elliptic_ssid_5g').style.display = "";
 				if(wl_info.band5g_2_support || wl_info.band6g_support)
 					document.getElementById('elliptic_ssid_5g_2').style.display = "";
-				
+
 				document.getElementById('elliptic_ssid_6g').style.display = "";
 			}
 		}
@@ -2383,14 +2689,14 @@ function show_top_status(){
 				if(wl_info.band5g_2_support || wl_info.band6g_support)
 					document.getElementById('elliptic_ssid_5g_2').style.display = "";
 			}
-		}		
+		}
 	}
 	if(isSupport("triband") && dwb_info.mode) {
 		if(dwb_info.guest != "1"){
 			var ssid_list = ["elliptic_ssid_2g", "elliptic_ssid_5g", "elliptic_ssid_5g_2"];
 			document.getElementById(ssid_list[dwb_info.band]).style.textDecoration = "none";
 			document.getElementById(ssid_list[dwb_info.band]).style.cursor = "auto";
-			document.getElementById(ssid_list[dwb_info.band]).onclick = null;	
+			document.getElementById(ssid_list[dwb_info.band]).onclick = null;
 		}
 	}
 
@@ -2412,10 +2718,10 @@ function show_top_status(){
 			FWString += '_swisscom';
 		showtext(document.getElementById("firmver"), FWString);
 	}
-	else{
+  	else{
 		showtext(document.getElementById("firmver"), swpjverno + '_' + extendno);
-	}
-
+ 	}
+	
 	// no_op_mode
 	if ((!dsl_support || support_site_modelid=="DSL-AX82U") && !lyra_hide_support){
 
@@ -2434,7 +2740,7 @@ function show_top_status(){
 		else if(sw_mode == "4")
 			document.getElementById("sw_mode_span").innerHTML = "<#OP_MB_item#>";
 		else
-			document.getElementById("sw_mode_span").innerHTML = "Unknown";	
+			document.getElementById("sw_mode_span").innerHTML = "Unknown";
 
 		if(hwmodeSwitch_support){	
 			document.getElementById("op_link").innerHTML = document.getElementById("sw_mode_span").innerHTML;	
@@ -2701,7 +3007,7 @@ function refreshpage(seconds){
 	if(typeof(seconds) == "number")
 		setTimeout("refreshpage()", seconds*1000);
 	else
-		location.reload();
+		location.replace(location.href);
 }
 
 function hideLinkTag(){
@@ -2797,8 +3103,8 @@ function inputCtrl(obj, flag){
 			}
 	}
 	else{
-		obj.disabled = false;		
-		if((obj.type == "radio" || obj.type == "checkbox") && !rog_support && !tuf_support) 
+		obj.disabled = false;
+		if((obj.type == "radio" || obj.type == "checkbox") && !rog_support && !tuf_support)
 			obj.style.backgroundColor = "#475A5F";
 		if(obj.type == "text" || obj.type == "password"){
 			if(!rog_support && !tuf_support){
@@ -3025,7 +3331,7 @@ function refreshStatus(xhr){
 	modem_act_provider = simState[9].firstChild.nodeValue.replace("modem_act_provider=", "");
 	rx_bytes = parseFloat(simState[10].firstChild.nodeValue.replace("rx_bytes=", ""));
 	tx_bytes = parseFloat(simState[11].firstChild.nodeValue.replace("tx_bytes=", ""));
-	modem_sim_order = parseFloat(simState[12].firstChild.nodeValue.replace("modem_sim_order=", ""));	
+	modem_sim_order = parseFloat(simState[12].firstChild.nodeValue.replace("modem_sim_order=", ""));
 
 	var dhcpState = devicemapXML[0].getElementsByTagName("dhcp");
 	dnsqmode = dhcpState[0].firstChild.nodeValue.replace("dnsqmode=", "");
@@ -3281,7 +3587,7 @@ function refreshStatus(xhr){
 					else if(NM_connect_status.secondary.hasInternet){
 						var connect_state = NM_connect_status.secondary.hint
 					}
-				
+
 					$("#wan_state").html(connect_state);
 					if(NM_connect_status.primary.hasInternet || NM_connect_status.secondary.hasInternet){
 						if(!odm_support && !isGundam　&& !isKimetsu && !isEva){
@@ -3512,24 +3818,24 @@ function refreshStatus(xhr){
 				}
 		}	
 		else if(wl_info.band5g_support || wl_info.band6g_support){
-			if(wlan0_radio_flag == "0" && wlan1_radio_flag == "0"){
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
-			else{
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
+				if(wlan0_radio_flag == "0" && wlan1_radio_flag == "0"){
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
+				else{
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
 		}
 		else{
 				if(wl_info.wlan0_radio_flag == "0"){
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
-			else{
-					document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
-					document.getElementById("wifi_hw_sw_status").onclick = function(){}
-			}
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
+				else{
+						document.getElementById("wifi_hw_sw_status").className = "wifihwswstatuson";
+						document.getElementById("wifi_hw_sw_status").onclick = function(){}
+				}
 		}
 	}
 	else	// No HW switch - reflect actual radio states
@@ -3559,9 +3865,9 @@ function refreshStatus(xhr){
 			document.getElementById("wifi_hw_sw_status").className = "wifihwswstatusoff"; 
 			document.getElementById("wifi_hw_sw_status").onclick = function(){}
 		}
- 		document.getElementById("wifi_hw_sw_status").onmouseover = function(){overHint(8);}
-		document.getElementById("wifi_hw_sw_status").onmouseout = function(){nd();}
-	}
+		document.getElementById("wifi_hw_sw_status").onmouseover = function(){overHint(8);}
+		document.getElementById("wifi_hw_sw_status").onmouseout = function(){nd();}		
+	}	
 
 	// usb.storage
 	if(usb_support){
@@ -3588,20 +3894,20 @@ function refreshStatus(xhr){
 			}
 
 			if(find_nonprinter){
-				document.getElementById("usb_status").className = "usbstatuson";		
+				document.getElementById("usb_status").className = "usbstatuson";
 			}
 			else{
-				document.getElementById("usb_status").className = "usbstatusoff";		
+				document.getElementById("usb_status").className = "usbstatusoff";
 			}
 
 			if(find_storage){
-				document.getElementById("usb_status").onclick = function(){openHint(24,2);}				
+				document.getElementById("usb_status").onclick = function(){openHint(24,2);}
 			}
 			else if(modem_support && find_modem && !nomodem_support){
-				document.getElementById("usb_status").onclick = function(){openHint(24,7);}	
-			}			
+				document.getElementById("usb_status").onclick = function(){openHint(24,7);}
+			}
 			else{
-				document.getElementById("usb_status").onclick = function(){overHint(2);}			
+				document.getElementById("usb_status").onclick = function(){overHint(2);}
 			}
 
 			document.getElementById("usb_status").onmouseover = function(){overHint(2);}
@@ -4252,12 +4558,12 @@ function regen_band(obj_name){
 			band_desc.push("5 GHz");
 		else{
 			band_desc.push("5 GHz-"+i);
-		}			
+		}
 	}
 	for(i=1;i<wl_info.band6g_total+1;i++){
 		if(wl_info.band6g_total == 1){
 			band_desc.push("6 GHz");
-		}			
+		}
 	}
 	for(i=1;i<wl_info.band60g_total+1;i++){
 		if(wl_info.band60g_total == 1)
@@ -4417,7 +4723,7 @@ var sort_by = function(field, reverse, primer){
 
 var dwb_info = {
 	mode: (function(){
-		if(amesh_support 
+		if(amesh_support
 			&& (isSwMode("rt") || isSwMode("ap"))
 			&& (isSupport("triband") || isSupport("dualband") || isSupport("quadband"))) {
 			var dwb_mode = '<% nvram_get("dwb_mode"); %>';
@@ -4665,31 +4971,82 @@ function plainPasswordSwitch(obj, event){
 }
 
 function checkPolicy() {
-	const policyStatus = PolicyStatus()
-		.then(data => {
-			if (data.EULA == "0") {
-				const policyModal = new PolicyUpdateModalComponent({
-					policyStatus: data,
-					securityUpdate: 1,
-					websUpdate: 1,
-				});
-				policyModal.show();
-			} else if (data.EULA == 1 && ((data.PP == 1 && data.PP_time != "") || (data.PP == 0 && data.PP_time == ""))) {
-				const policyModal = new PolicyModalComponent({
-					policyStatus: data,
-					policy: 'PP',
-					securityUpdate: 1,
-					websUpdate: 1,
-				});
-				policyModal.show();
-			} else if (data.TM == 1 && data.TM_time == '') {
-				const policyModal = new PolicyModalComponent({
-					policyStatus: data,
-					policy: "TM"
-				});
-				policyModal.show();
-			}
-		});
+    var arkMigrationPromise;
+    if (isSupport("gtbooster") >= 2) {
+        arkMigrationPromise = fetch('/get_ark_migration_done.cgi')
+            .then(function (response) {
+                return response.json();
+            })
+            .catch(function () {
+                return {};
+            });
+    }
+
+    PolicyStatus()
+        .then(data => {
+            if (data.isFetchDone) {
+                if (data.EULA_read === 0 && data.EULA_force_sign === 1) {
+                    const policyModal = new PolicyUpdateModalComponent({
+                        policyStatus: data,
+                        securityUpdate: 1,
+                        websUpdate: 1,
+                    });
+                    policyModal.show();
+                } else if (data.EULA_read === 1 && data.PP_read === 0 && (data.PP === "" || (data.PP >= 0 && data.PP_force_sign === 1))) {
+                    const policyModal = new PolicyModalComponent({
+                        policyStatus: data,
+                        policy: 'PP',
+                        securityUpdate: 1,
+                        websUpdate: 1,
+						signPPVersion: (data.ASUS_PP_support >= 5) ? data.ASUS_PP_support : 0,
+                    });
+                    policyModal.show();
+                } else if (data.TM == 1 && data.TM_time == '') {
+                    const policyModal = new PolicyModalComponent({
+                        policyStatus: data,
+                        policy: "TM"
+                    });
+                    policyModal.show();
+                }
+            }
+            if (typeof arkMigrationPromise !== 'undefined') {
+                showArkMigrationNotification(arkMigrationPromise);
+            }
+        });
+}
+
+function showArkMigrationNotification(arkMigrationPromise) {
+    arkMigrationPromise.then(function(data) {
+        if (data.ark_migration_done != 2) return;
+
+        const policyModal = top.document.querySelector('#policy_popup_modal');
+        if (policyModal) {
+            var observer = new MutationObserver(function() {
+                if (!top.document.querySelector('#policy_popup_modal')) {
+                    observer.disconnect();
+                    showArkMigrationNotification(Promise.resolve(data));
+                }
+            });
+            observer.observe(top.document.body, { childList: true, subtree: true });
+        } else if (isSupport("ai_support") == 1) {
+            fetch('/set_ark_migration_done.cgi').catch(function() {});
+        } else {
+            const functionList = [`<#AiProtection_filter#> (Web)`, `<#FamilyContentBlock#> (App)`, `<#Adaptive_QoS#>`];
+            if (gameMode_support) {
+                functionList.push(`<#Gear_Accelerator#> (Web)`);
+            }
+            functionList.push(`<#GB_mobile#> (App)`, `<#Adaptive_History#> (Web & App)`);
+            var notification = new NotificationModalComponent({
+                id: 'ark_migration_notification',
+                title: '<#Notice#>',
+                message: `<div class="d-flex flex-column gap-1"><div><#ArkMigrationNote_1#></div><div>[<#ArkMigrationNote#>] <#ArkMigrationNote_2#></div></div>`.replace('%@', functionList.join(' / ')),
+                closeCallback: function() {
+                    fetch('/set_ark_migration_done.cgi').catch(function() {});
+                },
+            });
+            notification.show();
+        }
+    });
 }
 if (
     !(window.appInterface || // from Android app
@@ -4705,7 +5062,7 @@ if (
 				if (re_mode != 1) {
 					if (typeof ASUS_POLICY === 'undefined') {
 						const policy_script = document.createElement('script');
-						policy_script.src = '/js/asus_policy.js';
+						policy_script.src = '/js/asus_policy.js?v=5';
 						document.head.appendChild(policy_script);
 						policy_script.onload = () => {
 							checkPolicy();
@@ -4719,7 +5076,7 @@ if (
 			if (re_mode != 1) {
 				if (typeof ASUS_POLICY === 'undefined') {
 					const policy_script = document.createElement('script');
-                    policy_script.src = '/js/asus_policy.js';
+                    policy_script.src = '/js/asus_policy.js?v=5';
                     document.head.appendChild(policy_script);
                     policy_script.onload = () => {
                         checkPolicy();

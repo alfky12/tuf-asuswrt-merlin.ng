@@ -1,0 +1,1863 @@
+@charset "UTF-8";
+@import "/css/color-table.css";
+@import "/css/wrt-ui-alias-tokens.css";
+
+/* Map Bootstrap CSS variables to project color-table variables */
+/* 這份文件為管理BS覆蓋與bridge color-table variables的對應關係/20251113 Roxanne */
+
+:root, [data-asuswrt-theme="asus"] {
+  /* 1) Color system - palette (bridge to color-table) */
+  --bs-blue: var(--primary-60);
+  --bs-indigo: var(--secondary-80, #0A5EDB);
+  --bs-purple: var(--purple-60);
+  --bs-pink: var(--pink-50);
+  --bs-red: var(--red-50);
+  --bs-orange: var(--orange-60);
+  --bs-yellow: var(--yellow-50);
+  --bs-green: var(--green-60);
+  --bs-teal: var(--teal-60);
+  --bs-cyan: var(--secondary-50, #0091FF);
+  --bs-black: var(--black-alpha-100);
+  --bs-white: var(--white-alpha-100);
+
+  /* Helpers for rgba(...) usage */
+  --bs-white-rgb: var(--white-rgb);
+  --bs-black-rgb: var(--black-rgb);
+
+  /* Grayscale mapped to neutral */
+  --bs-gray-100: var(--neutral-10);
+  --bs-gray-200: var(--neutral-20);
+  --bs-gray-300: var(--neutral-30);
+  --bs-gray-400: var(--neutral-40);
+  --bs-gray-500: var(--neutral-50);
+  --bs-gray-600: var(--neutral-60);
+  --bs-gray-700: var(--neutral-70);
+  --bs-gray-800: var(--neutral-80);
+  --bs-gray-900: var(--neutral-90);
+  --bs-gray: var(--neutral-60);
+  --bs-gray-dark: var(--neutral-80);
+
+  /* 2) Brand roles */
+  --bs-primary: var(--brand-color);
+  --bs-secondary: var(--secondary-60, var(--neutral-60));
+  --bs-success: var(--green-60);
+  --bs-info: var(--teal-60);
+  --bs-warning: var(--orange-60);
+  --bs-danger: var(--red-50);
+  --bs-light: var(--white-alpha-100);
+  --bs-dark: var(--neutral-100);
+  /* Brand roles - rgb triplets (used by rgba(var(--bs-*-rgb), a)) */
+  --bs-primary-rgb: var(--primary-60-rgb);   /* #006CE1 */
+  --bs-secondary-rgb: var(--neutral-60-rgb); /* ~ neutral-60 #818181 */
+  --bs-success-rgb: var(--green-60-rgb);   /* #1A821C */
+  --bs-info-rgb: var(--teal-60-rgb);     /* #1DA5A0 */
+  --bs-warning-rgb: var(--orange-60-rgb);    /* #C74200 */
+  --bs-danger-rgb: var(--red-50-rgb);    /* #E75B4B */
+  --bs-light-rgb: var(--white-rgb);   /* #FFFFFF */
+  --bs-dark-rgb: var(--neutral-100-rgb);       /* #181818 */
+
+  /* 3) Body & text */
+  --bs-body-bg: var(--body-bg-color);
+  --bs-body-color: var(--body-text-color);
+  --bs-heading-color: var(--text-highlight-color);
+  --bs-body-bg-rgb: var(--neutral-10-rgb); /* fallback rgb for rgba() compositions */
+  --bs-body-color-rgb: var(--neutral-100-rgb); /* fallback rgb for rgba() compositions */
+  --bs-emphasis-color: var(--text-highlight-color);
+  --bs-emphasis-color-rgb: var(--black-rgb); /* fallback rgb for light mode */
+
+  /* 4) Links */
+  --bs-link-color: var(--text-hyperlink-default-color);
+  --bs-link-hover-color: var(--text-hyperlink-hover-color);
+  --bs-link-decoration: underline;
+  --bs-link-color-rgb: var(--primary-50-rgb); /* ~ var(--primary-50) */
+  --bs-link-hover-color-rgb: var(--primary-20-rgb); /* ~ var(--primary-20) */
+
+  /* 5) Borders & dividers */
+  --bs-border-width: 1px;
+  --bs-border-style: solid;
+  --bs-border-color: var(--divide-stroke-color-default);
+  --bs-border-color-translucent: var(--black-alpha-20);
+
+  /* 6) Radius (mapped to design tokens) */
+  --bs-border-radius: var(--radius-sm);
+  --bs-border-radius-sm: var(--radius-xs);
+  --bs-border-radius-lg: var(--radius-md);
+  --bs-border-radius-xl: var(--radius-lg);
+  --bs-border-radius-xxl: var(--radius-lg);
+  --bs-border-radius-2xl: var(--radius-lg);
+  --bs-border-radius-pill: var(--radius-pill);
+
+
+  /* 7) Focus & form states */
+  --bs-focus-ring-width: 0.25rem;
+  --bs-focus-ring-opacity: 1;
+  --bs-focus-ring-color: var(--primary-50-alpha-40);
+  --bs-form-valid-color: var(--green-60);
+  --bs-form-valid-border-color: var(--green-60);
+  --bs-form-invalid-color: var(--red-50);
+  --bs-form-invalid-border-color: var(--red-50);
+
+  /* 8) Shadows */
+  --bs-box-shadow-sm: var(--shadow-elevation10);
+  --bs-box-shadow: var(--shadow-elevation20);
+  --bs-box-shadow-lg: var(--shadow-elevation30);
+  --bs-box-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.075);
+
+  /* 9) Emphasis/subtle roles */
+  --bs-secondary-color: var(--text-info-02-color);
+  --bs-secondary-bg: var(--panel-bg-color);
+  --bs-tertiary-color: var(--text-caption-color);
+  --bs-tertiary-bg: var(--card-bg-color);
+  --bs-code-color: var(--pink-50);
+  --bs-highlight-color: var(--body-text-color);
+  --bs-highlight-bg: var(--status-warning-light);
+  --bs-primary-text-emphasis: var(--primary-80, #003A7A);
+  --bs-secondary-text-emphasis: var(--neutral-80);
+  --bs-success-text-emphasis: var(--green-80);
+  --bs-info-text-emphasis: var(--teal-60);
+  --bs-warning-text-emphasis: var(--orange-60);
+  --bs-danger-text-emphasis: var(--red-60);
+  --bs-light-text-emphasis: var(--neutral-50);
+  --bs-dark-text-emphasis: var(--neutral-70);
+  --bs-primary-bg-subtle: var(--primary-20);
+  --bs-secondary-bg-subtle: var(--neutral-20);
+  --bs-success-bg-subtle: var(--green-30);
+  --bs-info-bg-subtle: var(--teal-50);
+  --bs-warning-bg-subtle: var(--yellow-10);
+  --bs-danger-bg-subtle: var(--red-10);
+  --bs-light-bg-subtle: var(--white-alpha-100);
+  --bs-dark-bg-subtle: var(--neutral-30);
+  --bs-primary-border-subtle: var(--primary-40);
+  --bs-secondary-border-subtle: var(--neutral-40);
+  --bs-success-border-subtle: var(--green-50);
+  --bs-info-border-subtle: var(--teal-50);
+  --bs-warning-border-subtle: var(--yellow-50);
+  --bs-danger-border-subtle: var(--red-50);
+  --bs-light-border-subtle: var(--neutral-20);
+  --bs-dark-border-subtle: var(--neutral-50);
+
+  /* 10) Typography */
+  --bs-font-sans-serif: var(--global-font-style, system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji");
+  --bs-font-monospace: SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --bs-body-font-family: var(--global-font-style);
+  --bs-body-font-size: 1rem;
+  --bs-body-font-weight: 400;
+  --bs-body-line-height: 1.5;
+  --bs-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+
+  /* 11) Layout helpers */
+  --bs-gutter-x: 0.75rem;
+  --bs-gutter-y: 0;
+  --bs-breakpoint-xs: 0;
+  --bs-breakpoint-sm: 576px;
+  --bs-breakpoint-md: 768px;
+  --bs-breakpoint-lg: 992px;
+  --bs-breakpoint-xl: 1200px;
+
+  /* 12) Buttons bridge → WRT alias tokens */
+  --bs-btn-border-radius: var(--wrt-btn-radius, var(--radius-sm));
+  --bs-btn-padding-y: var(--wrt-btn-padding-y, .5rem);
+  --bs-btn-padding-x: var(--wrt-btn-padding-x, 1rem);
+  --bs-btn-font-size: var(--wrt-btn-font-size, 1rem);
+
+  /* .btn-primary 對應 --wrt-btn-primary-* */
+  --bs-btn-bg: var(--wrt-btn-primary-bg, var(--brand-primary));
+  --bs-btn-color: var(--wrt-btn-primary-color, var(--white-alpha-100));
+  --bs-btn-border-color: var(--wrt-btn-primary-border, var(--brand-primary));
+  --bs-btn-hover-bg: var(--wrt-btn-primary-hover-bg, var(--brand-primary));
+  --bs-btn-hover-border-color: var(--wrt-btn-primary-hover-border, var(--brand-primary));
+  --bs-btn-active-bg: var(--wrt-btn-primary-active-bg, var(--brand-primary));
+  --bs-btn-active-border-color: var(--wrt-btn-primary-active-border, var(--brand-primary));
+  --bs-btn-disabled-bg: var(--wrt-btn-primary-disabled-bg, var(--neutral-50));
+  --bs-btn-disabled-border-color: var(--wrt-btn-primary-disabled-border, var(--neutral-50));
+  --bs-btn-disabled-color: var(--wrt-btn-primary-disabled-color, var(--white-alpha-100));
+  --bs-btn-focus-shadow-rgb: var(--focus-ring-rgb);
+
+  /* 13) Badges bridge → WRT alias tokens (default: neutral/ordinary message) */
+  --bs-badge-font-size: var(--wrt-badge-font-size, var(--font-size-12));
+  --bs-badge-font-weight: 500;
+  --bs-badge-color: var(--wrt-badge-neutral-color, var(--text-primary));
+  --bs-badge-bg: var(--wrt-badge-neutral-bg, rgba(var(--text-primary-rgb), 0.06));
+  --bs-badge-border-radius: var(--wrt-badge-radius, var(--radius-pill));
+  --bs-badge-padding-x: var(--wrt-badge-padding-x, .5rem);
+  --bs-badge-padding-y: var(--wrt-badge-padding-y, .125rem);
+}
+
+/* Theme brand overrides */
+[data-asuswrt-theme="rog"] {
+  /* Primary derived from primary-60 (#F02934) */
+  --bs-primary-rgb: 240,41,52;
+  /* Secondary derived from secondary-60 (#0083FF) */
+  --bs-secondary-rgb: 0,131,255;
+  /* Links from rog light overrides: default secondary-80 (#0A5EDB), hover secondary-70 (#0070EE) */
+  --bs-link-color-rgb: 10,94,219;
+  --bs-link-hover-color-rgb: 0,112,238;
+}
+
+[data-asuswrt-theme="tuf"] {
+  /* Primary derived from primary-60 (#FF9E1B) */
+  --bs-primary-rgb: 255,158,27;
+  /* Secondary derived from secondary-60 (#0083FF) */
+  --bs-secondary-rgb: 0,131,255;
+  /* Links inherit light defaults: primary-50 (#FFAA32), hover primary-40 (#FFBA55) */
+  --bs-link-color-rgb: 255,170,50;
+  --bs-link-hover-color-rgb: 255,186,85;
+}
+
+[data-asuswrt-theme="proart"] {
+  /* Primary derived from primary-60 (#9A7A59) */
+  --bs-primary-rgb: 154,122,89;
+  /* Secondary derived from secondary-60 (#0083FF) */
+  --bs-secondary-rgb: 0,131,255;
+  /* Links inherit light defaults: primary-50 (#CDAC83), hover primary-40 (#E6C59B) */
+  --bs-link-color-rgb: 205,172,131;
+  --bs-link-hover-color-rgb: 230,197,155;
+}
+
+/* Dark color overrides per theme */
+[data-asuswrt-color="dark"][data-asuswrt-theme="rog"] {
+  /* Primary moves to primary-50 (#FF3535) in dark usage */
+  --bs-primary-rgb: 255,53,53;
+  /* Secondary prefers 50 in dark contexts (#0091FF) */
+  --bs-secondary-rgb: 0,145,255;
+  /* Links: default secondary-50, hover secondary-60 */
+  --bs-link-color-rgb: 0,145,255;
+  --bs-link-hover-color-rgb: 0,131,255;
+}
+
+[data-asuswrt-color="dark"][data-asuswrt-theme="tuf"] {
+  /* Primary moves to primary-50 (#FFAA32) */
+  --bs-primary-rgb: 255,170,50;
+  /* Secondary prefers 50 in dark contexts (#0091FF) */
+  --bs-secondary-rgb: 0,145,255;
+  /* Links follow primary shades */
+  --bs-link-color-rgb: 255,170,50;
+  --bs-link-hover-color-rgb: 255,186,85; /* primary-40 */
+}
+
+[data-asuswrt-color="dark"][data-asuswrt-theme="proart"] {
+  /* Primary moves to primary-50 (#CDAC83) */
+  --bs-primary-rgb: 205,172,131;
+  /* Secondary prefers 50 in dark contexts (#0091FF) */
+  --bs-secondary-rgb: 0,145,255;
+  /* Links follow primary shades */
+  --bs-link-color-rgb: 205,172,131;
+  --bs-link-hover-color-rgb: 230,197,155; /* primary-40 */
+}
+
+
+body {
+    font-family: var(--global-font-style);
+    color: var(--body-text-color);
+    background-color: var(--surface-body);
+}
+
+h1 {
+    font-family: var(--page-title-font-style);
+}
+a {
+    color: var(--link-color);
+}
+a:hover {
+    color: var(--link-hover-color);
+}
+.border{
+    border: 1px solid var(--wrt-card-border) !important;
+}
+.progress {
+    --bs-progress-bg: var(--wrt-progress-track-bg);
+    --bs-progress-box-shadow: var(--progress-track-shadow, inset 0 1px 2px rgba(0, 0, 0, 0.08));
+}
+.progress-bar {
+    background-color: var(--bg-loader-color);
+}
+
+.card-footer {
+    border-color: var(--wrt-card-divider-color);
+}
+
+.form-control,
+.form-select,
+.form-date {
+    color: var(--text-regular-color);
+    background-color: var(--wrt-input-bg);
+    border-color: var(--wrt-input-border);
+    border-radius: var(--wrt-input-radius);
+    padding: var(--wrt-input-padding-y) var(--wrt-input-padding-x);
+    font-size: var(--wrt-input-font-size);
+    line-height: var(--wrt-input-line-height);
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    color: var(--wrt-input-color);
+    border-color: var(--wrt-input-focus-border);
+    background-color: var(--wrt-input-focus-bg);
+    box-shadow: var(--wrt-input-focus-shadow);
+}
+.form-select::before {
+    display: none;
+    content: none;
+}
+.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 38px;
+    min-width: 10rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    border-radius: var(--global-radius);
+    background-image: none;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+/* B0 · form-select-sm · 蓋過上則 height:38px，對齊 CDUI #/forms-select sm */
+.form-select.form-select-sm {
+    height: auto;
+    min-width: 0;
+    min-height: var(--wrt-input-min-height, auto);
+    padding-top: var(--wrt-form-size-sm-padding-y, 0.25rem);
+    padding-bottom: var(--wrt-form-size-sm-padding-y, 0.25rem);
+    padding-left: var(--wrt-form-size-sm-padding-x, 0.5rem);
+    padding-right: var(--wrt-form-select-padding-end, 1.75rem);
+    font-size: var(--wrt-form-size-sm-font-size, 0.75rem);
+    line-height: var(--wrt-form-size-sm-line-height, 1.35);
+    border-radius: var(--wrt-form-size-sm-radius, var(--global-radius));
+}
+
+/* B0 · CDUI #/forms-select：箭頭在 .wrt-form-select::after（裸 select 不渲染偽元素） */
+.wrt-form-select {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+.wrt-form-select > .form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    background-image: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+    padding-right: var(--wrt-form-select-padding-end, 1.75rem);
+}
+.wrt-form-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--wrt-form-select-arrow-offset, 0.625rem);
+    width: var(--wrt-form-select-arrow-size, 0.875rem);
+    height: var(--wrt-form-select-arrow-size, 0.875rem);
+    pointer-events: none;
+    transform: translateY(-50%) rotate(180deg);
+    background-color: var(--wrt-form-select-arrow-color, var(--text-primary));
+    background-image: none;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M39.47 32.5299L24 17.0599L8.52997 32.5299L7.46997 31.4699L23.47 15.4699C23.76 15.1799 24.24 15.1799 24.53 15.4699L40.53 31.4699L39.47 32.5299Z' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M39.47 32.5299L24 17.0599L8.52997 32.5299L7.46997 31.4699L23.47 15.4699C23.76 15.1799 24.24 15.1799 24.53 15.4699L40.53 31.4699L39.47 32.5299Z' fill='%23000'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    z-index: 1;
+}
+.wrt-form-select:has(> .form-select:focus)::after {
+    transform: translateY(-50%) rotate(0deg);
+}
+
+.form-select:focus {
+    color: var(--wrt-input-color);
+    border-color: var(--wrt-input-focus-border);
+    background-color: var(--wrt-input-focus-bg);
+    box-shadow: 0 0 0 3px var(--wrt-input-focus-ring);
+}
+
+.form-select option {
+    background: var(--dropdown-bg-color);
+    box-shadow: var(--shadow-elevation20);
+    border-radius: var(--global-radius);
+}
+
+.form-check-large {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.125rem;
+}
+
+.form-switch-large {
+    width: 46px !important;
+    height: 22px;
+}
+
+.form-check-input:checked {
+    background-color: var(--wrt-btn-primary-active-bg);
+    border-color: var(--wrt-btn-primary-active-border);
+}
+
+/* B0 · form-switch · 對齊 CDUI #/forms-checks-radios（thumb＝height−2×border−2×inset） */
+.form-switch .form-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: var(--wrt-form-switch-width, 46px);
+    height: var(--wrt-form-switch-height, 22px);
+    margin-top: 0;
+    border: 1px solid var(--wrt-form-switch-track-off-border, var(--border-strong, var(--border-subtle)));
+    border-radius: var(--wrt-form-switch-radius, 11px);
+    background-color: var(--wrt-form-switch-track-off-bg, transparent);
+    background-image: none;
+    cursor: pointer;
+    outline: 0;
+    box-sizing: border-box;
+    --wrt-form-switch-border-width: 1px;
+    --wrt-form-switch-thumb-size: calc(
+        var(--wrt-form-switch-height, 22px)
+        - (2 * var(--wrt-form-switch-border-width, 1px))
+        - (2 * var(--wrt-form-switch-inset, 2px))
+    );
+    --wrt-form-switch-thumb-travel: calc(
+        var(--wrt-form-switch-width, 46px)
+        - (2 * var(--wrt-form-switch-border-width, 1px))
+        - (2 * var(--wrt-form-switch-inset, 2px))
+        - var(--wrt-form-switch-thumb-size, 16px)
+    );
+}
+.form-switch .form-check-input::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: var(--wrt-form-switch-inset, 2px);
+    width: var(--wrt-form-switch-thumb-size, 16px);
+    height: var(--wrt-form-switch-thumb-size, 16px);
+    border-radius: 50%;
+    background-color: var(--wrt-form-switch-thumb-off, #73747b);
+    transform: translateY(-50%) translateX(0);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+.form-switch .form-check-input:checked {
+    background-color: var(--brand-color);
+    border-color: var(--brand-color);
+    background-image: none;
+}
+.form-switch .form-check-input:checked::before {
+    transform: translateY(-50%) translateX(var(--wrt-form-switch-thumb-travel, 24px));
+    background-color: var(--wrt-form-switch-thumb-on, var(--text-on-brand, #fff));
+}
+.form-switch[data-switch-apply="instant"] .form-check-input {
+    width: 52px;
+}
+.form-switch[data-switch-apply="instant"] .form-check-input:checked::before {
+    transform: translateY(-50%) translateX(30px);
+}
+.form-switch[data-switch-apply="instant"] .form-check-input::after {
+    content: "OFF";
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: absolute;
+    inset: 0;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    pointer-events: none;
+    z-index: 0;
+}
+.form-switch[data-switch-apply="instant"] .form-check-input:checked::after {
+    content: "ON";
+    justify-content: flex-start;
+    color: var(--text-on-brand, #fff);
+}
+
+/* B0 · ROG／TUF gaming switch（preview `_form-switch-gaming` · Figma 50:6136）
+   方角 52px＋內嵌 ON/OFF；勿吃 L0 pill 46px／11px。 */
+[data-asuswrt-theme="asus"] .form-switch .form-check-input::after,
+[data-asuswrt-theme="proart"] .form-switch .form-check-input::after {
+    content: none;
+    display: none;
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input {
+    width: 52px !important;
+    height: var(--wrt-form-switch-height, 22px);
+    border-radius: 0 !important;
+    --form-switch-thumb-travel: calc(
+        52px
+        - (2 * var(--wrt-form-switch-border-width, 1px))
+        - (2 * var(--wrt-form-switch-inset, 2px))
+        - var(--wrt-form-switch-thumb-size, 16px)
+    );
+    background-color: var(--wrt-form-switch-track-off-bg, transparent);
+    border-color: var(--wrt-form-switch-track-off-border, var(--border-strong));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input::after,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input::after {
+    content: "OFF";
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: absolute;
+    inset: 0;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    font-family: var(--global-font-style, "Roboto Condensed"), system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--wrt-form-switch-caption-off, var(--text-primary));
+    pointer-events: none;
+    z-index: 0;
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input::before,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input::before {
+    content: "";
+    display: block;
+    top: 50%;
+    left: var(--wrt-form-switch-inset, 2px);
+    width: var(--wrt-form-switch-thumb-size, 16px);
+    height: var(--wrt-form-switch-thumb-size, 16px);
+    border-radius: 0 !important;
+    background-color: var(--wrt-form-switch-thumb-off, #ffffff);
+    transform: translateY(-50%) translateX(0);
+    z-index: 1;
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:checked,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:checked {
+    background-color: var(--wrt-form-switch-track-on, var(--brand-primary, var(--brand-color)));
+    border-color: var(--wrt-form-switch-track-on-border, var(--wrt-form-switch-track-on, var(--brand-primary, var(--brand-color))));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:checked::after,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:checked::after {
+    content: "ON";
+    justify-content: flex-start;
+    color: var(--wrt-form-switch-caption-on, var(--text-on-brand, #ffffff));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:checked::before,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:checked::before {
+    transform: translateY(-50%) translateX(var(--form-switch-thumb-travel, 30px));
+    background-color: var(--wrt-form-switch-thumb-on, var(--text-on-brand, #ffffff));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:hover:not(:disabled):not(:checked),
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:hover:not(:disabled):not(:checked) {
+    border-color: var(--wrt-form-switch-track-off-hover-border, var(--border-strong));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:hover:not(:disabled):checked,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:hover:not(:disabled):checked {
+    background-color: var(--wrt-form-switch-track-on-hover-bg, var(--wrt-form-switch-track-on));
+    border-color: var(--wrt-form-switch-track-on-hover-border, var(--wrt-form-switch-track-on-hover-bg));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:focus,
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:focus-visible,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:focus,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:focus-visible {
+    border-color: var(--wrt-form-switch-track-off-border, var(--border-strong));
+    box-shadow:
+        0 0 0 1px var(--surface-body, #000),
+        0 0 0 3px var(--wrt-form-switch-focus-ring, var(--brand-focus-ring, var(--brand-color)));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:focus:checked,
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:focus-visible:checked,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:focus:checked,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:focus-visible:checked {
+    border-color: var(--wrt-form-switch-track-on-border, var(--wrt-form-switch-track-on));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled {
+    background-color: var(--wrt-form-switch-disabled-off-bg, var(--wrt-form-check-disabled-bg));
+    border-color: var(--wrt-form-switch-disabled-border, var(--wrt-form-check-disabled-border));
+    opacity: var(--wrt-form-switch-disabled-opacity, 1);
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled::after,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled::after {
+    content: "OFF";
+    justify-content: flex-end;
+    color: var(--wrt-form-switch-caption-disabled, var(--text-muted));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled::before,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled::before {
+    background-color: var(--wrt-form-switch-thumb-disabled-off, var(--text-muted));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled:checked,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled:checked {
+    background-color: var(--wrt-form-switch-disabled-on-bg, var(--wrt-form-switch-disabled-off-bg));
+    border-color: var(--wrt-form-switch-disabled-border, var(--wrt-form-check-disabled-border));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled:checked::after,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled:checked::after {
+    content: "ON";
+    justify-content: flex-start;
+    color: var(--wrt-form-switch-caption-disabled-on, var(--wrt-form-switch-thumb-disabled-on, #282829));
+}
+[data-asuswrt-theme="rog"] .form-switch .form-check-input:disabled:checked::before,
+[data-asuswrt-theme="tuf"] .form-switch .form-check-input:disabled:checked::before {
+    transform: translateY(-50%) translateX(var(--form-switch-thumb-travel, 30px));
+    background-color: var(--wrt-form-switch-thumb-disabled-on, var(--wrt-form-switch-thumb-disabled-off));
+}
+
+/* Fallback accent color for native checkboxes without specific classes */
+input[type="checkbox"] {
+    accent-color: var(--brand-primary);
+}
+
+.table {
+    color: var(--wrt-table-color) !important;
+    border-color: var(--wrt-table-border-color) !important;
+}
+
+.fs-7 {
+    font-size: 0.75rem;
+}
+
+.spinner-border-lg {
+    width: 48px;
+    height: 48px;
+}
+
+caption {
+    color: var(--text-title-color);
+}
+
+.btn {
+    border-radius: var(--global-radius);
+    font-size: var(--font-size-14);
+}
+
+.btn:hover:not(.btn-outline-secondary):not(.btn-primary) {
+    color: var(--primary-btn-hover-fill);
+}
+
+.btn-check:focus + .btn, .btn:focus {
+    box-shadow: none;
+}
+
+.bg-primary {
+    background-color: var(--primary-60) !important;
+}
+
+.text-primary {
+    color: var(--primary-60);
+}
+
+.btn-primary {
+    background: var(--primary-btn-normal-fill, var(--wrt-btn-primary-bg));
+    color: var(--wrt-btn-primary-color);
+    border-color: var(--primary-btn-normal-stroke, var(--wrt-btn-primary-border));
+    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.22s ease;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--neutral-text-btn-normal);
+}
+
+/* B0 · CDUI #/buttons primary hover：填色＋邊＋光暈；勿 background-color（吃不下 gradient） */
+.btn-primary:hover {
+    color: var(--primary-btn-text-color-hover, var(--wrt-btn-primary-hover-color));
+    background: var(--primary-btn-hover-fill, var(--wrt-btn-primary-hover-bg));
+    border-color: var(--primary-btn-stroke-hover, var(--wrt-btn-primary-hover-border));
+    box-shadow: var(--primary-btn-hover-boxshadow);
+}
+
+.btn-check:active + .btn-primary, .btn-check:checked + .btn-primary, .btn-primary.active, .btn-primary:active, .show > .btn-primary.dropdown-toggle {
+    color: var(--wrt-btn-primary-color);
+    background: var(--primary-btn-active-fill, var(--wrt-btn-primary-active-bg));
+    border-color: var(--primary-btn-stroke-active, var(--wrt-btn-primary-active-border));
+}
+
+/* 勿把 hover 填色打回 idle（:focus 與 :hover 同權重、且排在後面） */
+
+.btn-outline-primary {
+    color: var(--wrt-btn-outline-primary-color);
+    background-color: var(--wrt-btn-outline-primary-bg);
+    border-color: var(--wrt-btn-outline-primary-border);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--wrt-btn-outline-primary-hover-bg);
+    color: var(--wrt-btn-outline-primary-hover-color);
+    border-color: var(--wrt-btn-outline-primary-hover-border);
+}
+
+.btn-outline-primary.disabled, .btn-outline-primary:disabled {
+    color: var(--wrt-btn-outline-primary-disabled-color);
+    background-color: var(--wrt-btn-outline-primary-disabled-bg);
+    border-color: var(--wrt-btn-outline-primary-disabled-border);
+}
+
+/* B0：CDUI #/buttons 取消／返回＝.btn-outline-secondary；字／邊吃 Style2 --neutral-outline-btn-* */
+.btn.btn-outline-secondary {
+    color: var(--neutral-outline-btn-idle-fg, var(--text-primary));
+    background-color: var(--neutral-outline-btn-idle-bg, transparent);
+    border-color: var(--neutral-outline-btn-idle-border, var(--border-strong));
+}
+.btn.btn-outline-secondary:hover {
+    color: var(--neutral-outline-btn-hover-fg, var(--neutral-outline-btn-idle-fg, var(--text-primary)));
+    background-color: var(--neutral-outline-btn-hover-fill, var(--surface-hover));
+    border-color: var(--neutral-outline-btn-hover-border, var(--neutral-outline-btn-idle-border, var(--border-strong)));
+}
+.btn-check:active + .btn.btn-outline-secondary,
+.btn-check:checked + .btn.btn-outline-secondary,
+.btn.btn-outline-secondary.active,
+.btn.btn-outline-secondary:active {
+    color: var(--neutral-outline-btn-active-fg, var(--neutral-outline-btn-idle-fg, var(--text-primary)));
+    background-color: var(--neutral-outline-btn-active-fill, var(--surface-active));
+    border-color: var(--neutral-outline-btn-active-border, var(--neutral-outline-btn-idle-border, var(--border-strong)));
+}
+
+.btn-color {
+    color: var(--text-regular-color);
+    border-color: var(--primary-btn-normal-stroke);
+}
+
+.btn-check:checked + .btn-color {
+    background-color: var(--primary-btn-normal-fill);
+}
+
+.table>:not(:last-child)>:last-child>* {
+    border-color: var(--wrt-table-border-color) !important;
+}
+.table-primary {
+    --bs-table-bg: var(--wrt-table-header-bg);
+    --bs-table-color: var(--wrt-table-header-color);
+    --bs-table-border-color: var(--wrt-table-header-border-color);
+    --bs-table-striped-bg: var(--wrt-table-striped-bg);
+    --bs-table-striped-color: var(--wrt-table-striped-color);
+    --bs-table-active-bg: var(--wrt-table-active-bg);
+    --bs-table-active-color: var(--wrt-table-active-color);
+    --bs-table-hover-bg: var(--wrt-table-hover-bg);
+    --bs-table-hover-color: var(--wrt-table-hover-color);
+    color: var(--wrt-text-primary);
+}
+/* Forms */
+.form-control {
+    background-color: var(--wrt-input-bg) !important;
+    color: var(--wrt-input-color) !important;
+    border-color: var(--wrt-input-border) !important;
+    padding: 0.375rem 0.75rem;
+    font-size: var(--font-size-14);
+    line-height: 1.5;
+    border-radius: var(--global-radius);
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: var(--wrt-input-focus-border) !important;
+    box-shadow: var(--wrt-input-focus-shadow) !important;
+    background: var(--wrt-input-focus-bg, var(--wrt-input-bg)) !important;
+}
+
+/* B0 · form-control-sm · 與 CDUI input.form-control-sm 同一套 field metrics
+   （cite snip.forms.input-sizing；textarea 也走 sm，才能跟工具站 Preview ON 同高）
+   padding 用 longhand，左側圖示欄才能覆寫 padding-left。 */
+.form-control.form-control-sm,
+textarea.form-control.form-control-sm {
+    min-height: var(--wrt-input-min-height, auto);
+    height: auto;
+    padding-top: var(--wrt-form-size-sm-padding-y);
+    padding-bottom: var(--wrt-form-size-sm-padding-y);
+    padding-left: var(--wrt-form-size-sm-padding-x);
+    padding-right: var(--wrt-form-size-sm-padding-x);
+    font-size: var(--wrt-form-size-sm-font-size);
+    line-height: var(--wrt-form-size-sm-line-height);
+    border-radius: var(--wrt-form-size-sm-radius);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+/* B0 · 左側圖示搜尋欄 · 對齊 CDUI .form-control-icon-field（#/forms-form-control） */
+.form-control-icon-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.form-control-icon-field__icon {
+    position: absolute;
+    left: var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+    top: 50%;
+    z-index: 1;
+    width: 1.125rem;
+    height: 1.125rem;
+    pointer-events: none;
+    flex-shrink: 0;
+    transform: translateY(-50%);
+    background-color: var(--wrt-form-control-placeholder, var(--text-muted, #80868b));
+}
+.form-control-icon-field .form-control,
+.form-control-icon-field .form-control.form-control-sm,
+.form-control-icon-field .form-control.form-control-lg {
+    padding-left: calc(
+        var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem)) + 1.125rem + 0.5rem
+    );
+}
+.form-control-icon-field .form-control::-webkit-search-decoration,
+.form-control-icon-field .form-control::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.form-control-icon-field .form-control[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* B0 · input-group 欄高／單位 addon（對齊 preview `_input-group` · M3 compact ≥40dp） */
+.input-group-text {
+    display: flex;
+    align-items: center;
+    min-height: var(--wrt-input-min-height, 2.5rem);
+    padding: var(--wrt-form-control-padding-y, var(--wrt-input-padding-y, 0.5625rem))
+        var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+    font-size: var(--wrt-form-control-font-size, var(--wrt-input-font-size, 0.8125rem));
+    line-height: var(--wrt-form-control-line-height, var(--wrt-input-line-height, 1.35));
+    border-radius: var(--wrt-form-control-radius, var(--wrt-input-radius));
+    color: var(--wrt-input-group-addon-fg);
+    background-color: var(--wrt-input-group-addon-bg);
+    border-color: var(--wrt-input-group-addon-border);
+}
+.input-group > .form-control:not(textarea) {
+    min-height: var(--wrt-input-min-height, 2.5rem);
+    height: auto;
+    padding-top: var(--wrt-form-control-padding-y, var(--wrt-input-padding-y, 0.5625rem));
+    padding-bottom: var(--wrt-form-control-padding-y, var(--wrt-input-padding-y, 0.5625rem));
+    padding-left: var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+    padding-right: var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+    font-size: var(--wrt-form-control-font-size, var(--wrt-input-font-size, 0.8125rem));
+    line-height: var(--wrt-form-control-line-height, var(--wrt-input-line-height, 1.35));
+}
+.input-group > .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: var(--wrt-input-min-height, 2.5rem);
+    padding-left: var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+    padding-right: var(--wrt-form-control-padding-x, var(--wrt-input-padding-x, 0.75rem));
+}
+.input-group > .btn.btn-outline-secondary {
+    border-color: var(--wrt-input-group-addon-border);
+}
+
+[data-asuswrt-color="light"] {
+    color-scheme: light;
+}
+
+[data-asuswrt-color="dark"] {
+    color-scheme: dark;
+}
+
+.form-control::placeholder {
+    color: var(--wrt-input-placeholder, var(--text-secondary));
+    opacity: 1;
+}
+
+.form-control:hover:not(:disabled):not(:focus):not(:focus-visible) {
+    background-color: var(--wrt-input-hover-bg, var(--wrt-input-bg)) !important;
+    border-color: var(--wrt-input-hover-border, var(--wrt-input-border)) !important;
+}
+
+textarea.form-control {
+    min-height: auto;
+    height: auto;
+}
+
+/* Native inputs (baseline) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([class*="edit_btn"]) {
+    background-color: var(--wrt-input-bg);
+    color: var(--wrt-input-color);
+    border: 1px solid var(--wrt-input-border);
+    border-radius: var(--global-radius);
+    line-height: 1.5;
+}
+
+input:disabled {
+    background-color: var(--wrt-input-disabled-bg);
+    color: var(--wrt-input-disabled-color);
+    border-color: var(--wrt-input-disabled-border);
+}
+
+input.remove_btn {
+    background-color: var(--wrt-btn-icon-active-color)!important;
+}
+
+/* Placeholder colors for inputs */
+input::placeholder { color: var(--wrt-input-placeholder); opacity: 1; }
+input::-webkit-input-placeholder { color: var(--wrt-input-placeholder); }
+input::-moz-placeholder { color: var(--wrt-input-placeholder); opacity: 1; }
+input:-ms-input-placeholder { color: var(--wrt-input-placeholder); }
+input::-ms-input-placeholder { color: var(--wrt-input-placeholder); }
+input[type="date" i]{
+    color: var(--wrt-btn-icon-active-color);
+}
+/* date input 內建日曆 icon：用 filter 調整顏色（WebKit/Blink），invert 使深色 icon 變淺以配合主題 */
+[data-asuswrt-color="dark"] input[type="date" i]::-webkit-calendar-picker-indicator{
+    opacity: 1;
+    cursor: pointer;
+    filter: invert(1); /* 淺色 icon；若為淺底主題改為 filter: none */
+}
+[data-asuswrt-color="light"] input[type="date" i]::-webkit-calendar-picker-indicator{
+    opacity: 1;
+    cursor: pointer;
+    filter: none; /* 淺色 icon；若為淺底主題改為 filter: none */
+}
+/* Native textarea */
+textarea {
+    background-color: var(--wrt-textarea-bg);
+    color: var(--wrt-textarea-color);
+    border: 1px solid var(--wrt-textarea-border);
+    border-radius: var(--wrt-textarea-radius, var(--global-radius));
+    padding: var(--wrt-textarea-padding-y, .5rem) var(--wrt-textarea-padding-x, .75rem);
+    line-height: 1.5;
+}
+textarea:focus {
+    outline: 0;
+    border-color: var(--wrt-textarea-focus-border);
+    box-shadow: 0 0 0 3px var(--wrt-textarea-focus-ring);
+}
+textarea:disabled {
+    background-color: var(--wrt-textarea-disabled-bg);
+    color: var(--wrt-textarea-disabled-color);
+    border-color: var(--wrt-textarea-disabled-border);
+}
+/* Placeholder colors for textarea */
+textarea::placeholder { color: var(--wrt-textarea-placeholder); opacity: 1; }
+textarea::-webkit-input-placeholder { color: var(--wrt-textarea-placeholder); }
+textarea::-moz-placeholder { color: var(--wrt-textarea-placeholder); opacity: 1; }
+textarea:-ms-input-placeholder { color: var(--wrt-textarea-placeholder); }
+textarea::-ms-input-placeholder { color: var(--wrt-textarea-placeholder); }
+
+/* Log textarea variant */
+.textarea--log {
+    background: var(--wrt-textarea-bg);
+    color: var(--wrt-textarea-color);
+    font-family: 'Courier New', Courier, monospace;
+    width: 97%;
+    font-size: var(--font-size-12, 0.75rem);
+    resize: none;
+    display: block;
+    line-height: 1.4;
+    white-space: pre;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Card */
+.card {
+    border-radius: var(--global-radius);
+    background-color: var(--surface-card);
+    border: var(--border-subtle);
+    color: var(--text-primary);
+}
+.card-content {
+    padding: var(--wrt-card-content-padding-y) var(--wrt-card-content-padding-x);
+}
+[data-asuswrt-color="dark"] .shadow {
+    box-shadow: 0 0 20px 8px rgba(var(--shadow-ambient-40-rgb),0.4) !important;
+}
+
+/* B0 · tech .card 玻璃殼／::before／::after（對齊 bootstrap-customize.preview.css；不含 NM shell） */
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card {
+  --glass-fill: var(--rog-tech-card-glass-fill);
+  --glass-border: var(--rog-tech-card-glass-border);
+  --text-primary: var(--rog-tech-card-glass-fg);
+  --text-secondary: var(--rog-tech-card-glass-fg-muted);
+  --nm-text-primary: var(--rog-tech-card-glass-fg);
+  --nm-text-secondary: var(--rog-tech-card-glass-fg-muted);
+  --bs-card-color: var(--rog-tech-card-glass-fg);
+  --rog-tech-card-clip: var(--nm-map-cut-polygon);
+  position: relative;
+  isolation: isolate;
+  color: var(--rog-tech-card-glass-fg);
+  border: none;
+  border-radius: 0;
+  clip-path: none;
+  overflow: visible;
+  background: transparent;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  filter: none;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card > *:not(.wrt-card-overlay),
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card > *:not(.wrt-card-overlay),
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card > *:not(.wrt-card-overlay) {
+  position: relative;
+  z-index: 1;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card > .card-header,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card > h5.card-header,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card > .card-header,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card > h5.card-header,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card > .card-header,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card > h5.card-header {
+  z-index: 3;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card > .wrt-card-overlay,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card > .wrt-card-overlay,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card > .wrt-card-overlay {
+  position: absolute;
+  z-index: 4;
+}
+.card-header .wrt-card-overlay,
+h5.card-header .wrt-card-overlay {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: auto;
+  z-index: 4;
+  width: max-content;
+  min-width: 10rem;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card canvas,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card canvas,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card canvas {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+[data-asuswrt-color][data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card::before,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card::before,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card::before,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  pointer-events: none;
+  clip-path: var(--rog-tech-card-clip, var(--nm-map-cut-polygon));
+  background-color: var(--glass-fill, var(--rog-tech-card-glass-fill));
+  background-image: var(--rog-tech-card-glass-sheen);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-backdrop-filter: var(--rog-tech-card-glass-backdrop, none);
+  backdrop-filter: var(--rog-tech-card-glass-backdrop, none);
+  box-shadow: var(--rog-tech-card-glass-shadow);
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card:not(.card-bar):not(.card-bar-2)::after,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card:not(.card-bar):not(.card-bar-2)::after,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card:not(.card-bar):not(.card-bar-2)::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  pointer-events: none;
+  clip-path: var(--rog-tech-card-clip-ring);
+  -webkit-clip-path: var(--rog-tech-card-clip-ring);
+  background: var(--glass-border, var(--rog-tech-card-glass-border));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  opacity: 1;
+  transform: translateZ(0);
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card.card-cut-none,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card.card-cut-none,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card.card-cut-none {
+  clip-path: none;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card.card-cut-none::before,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card.card-cut-none::before,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card.card-cut-none::before {
+  clip-path: none;
+  border-radius: var(--rog-tech-card-glass-radius, 0);
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card.card-cut-none::after,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card.card-cut-none::after,
+[data-asuswrt-style~="tech"] [data-asuswrt-theme="rog"] .card.card-cut-none::after {
+  clip-path: none;
+}
+
+/* B0 · NM `.nm-card-shell` 玻璃（對齊 preview；頁檔只抽底／邊） */
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell {
+  --glass-fill: var(--rog-tech-card-glass-fill);
+  --glass-border: var(--rog-tech-card-glass-border);
+  --text-primary: var(--rog-tech-card-glass-fg);
+  --text-secondary: var(--rog-tech-card-glass-fg-muted);
+  --nm-text-primary: var(--rog-tech-card-glass-fg);
+  --nm-text-secondary: var(--rog-tech-card-glass-fg-muted);
+  --bs-card-color: var(--rog-tech-card-glass-fg);
+  --rog-tech-card-clip: var(--nm-map-cut-polygon);
+  position: relative;
+  isolation: isolate;
+  color: var(--rog-tech-card-glass-fg);
+  border: none;
+  border-radius: 0;
+  clip-path: none;
+  overflow: visible;
+  background: transparent;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  filter: none;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell > *,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell > *,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell > *,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell > * {
+  position: relative;
+  z-index: 1;
+}
+[data-asuswrt-color][data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell::before,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell::before,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell::before,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell::before,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  pointer-events: none;
+  clip-path: var(--rog-tech-card-clip, var(--nm-map-cut-polygon));
+  background-color: var(--glass-fill, var(--rog-tech-card-glass-fill));
+  background-image: var(--rog-tech-card-glass-sheen);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-backdrop-filter: var(--rog-tech-card-glass-backdrop, none);
+  backdrop-filter: var(--rog-tech-card-glass-backdrop, none);
+  box-shadow: var(--rog-tech-card-glass-shadow);
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell::after,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card-network-map-root .nm-card-shell::after,
+[data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell::after,
+[data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] #networkmap_content .card-network-map-root .nm-card-shell::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  pointer-events: none;
+  clip-path: var(--rog-tech-card-clip-ring);
+  -webkit-clip-path: var(--rog-tech-card-clip-ring);
+  background: var(--glass-border, var(--rog-tech-card-glass-border));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  opacity: 1;
+  transform: translateZ(0);
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card.card-bar::before {
+    clip-path: polygon(0 0, 0 0, 0 0, 0 100%, 100% 100%, 100% 0, calc(100% - 50px) 0, calc(100% - 55px) 8px, calc(100% - 155px) 8px, calc(100% - 160px) 0);
+}
+
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card.card-bar-2::before {
+    clip-path: polygon(0 0, 0 calc(100% - 40%), 10px calc(100% - 37%), 10px calc(100% - 14%), 0 calc(100% - 11%), 0 calc(100% - 6px), 4% calc(100% - 6px), 5% 100%, calc(100% - 15px) 100%, 100% calc(100% - 15px), 100% calc(100% - 60%), calc(100% - 10px) calc(100% - 63%), calc(100% - 10px) calc(100% - 90%), 100% calc(100% - 93%), 100% 0);
+}
+
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card.card-bar::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 35px;
+    width: 140px;
+    height: 15px;
+    background: linear-gradient(270deg, rgb(6 48 255 / 0%) 0%, rgb(6 48 255 / 90%) 10%, rgb(117 191 255 / 90%) 50%, rgb(117 241 255 / 90%) 90%, rgb(117 241 255 / 0%) 100%);
+    border: 0.5px solid rgb(255 255 255 / 85%);
+    z-index: -2;
+    pointer-events: none;
+    clip-path: unset;
+    box-shadow: none;
+}
+
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card.card-bar-2::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgb(6 48 255 / 0%) 0%, rgb(6 48 255 / 90%) 10%, rgb(117 191 255 / 90%) 50%, rgb(117 241 255 / 90%) 90%, rgb(117 241 255 / 0%) 100%);
+    z-index: -2;
+    pointer-events: none;
+    clip-path: polygon(
+            2px 0, 2px 100%, 10px 100%, 10px 0,
+            calc(100% - 10px) 0, calc(100% - 10px) 90%, calc(100% - 2px) 90%, calc(100% - 2px) 0
+    );
+    box-shadow: none;
+}
+
+[data-asuswrt-color="dark"][data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card.card-bar::after {
+    background: linear-gradient(270deg, rgb(255 48 53 / 0%) 0%, rgb(255 48 53 / 90%) 10%, rgba(255, 95, 95, 0.97) 50%, rgba(188, 86, 86, 0.97) 90%, rgb(117 241 255 / 0%) 100%);
+    border: 0.5px solid rgb(0 0 0 / 85%);
+}
+
+.card-header {
+    margin-left: 0;
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+    font-weight: bolder;
+    background-color: transparent;
+}
+
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .card-header {
+    border-bottom: unset;
+}
+.nav-tabs {
+    border-bottom-color: var(--wrt-nav-tabs-border, var(--wrt-nav-tabs-border-color, var(--border-subtle)));
+}
+
+/* B0：頁內 tab＝T-action（#/navs-tabs）；頂欄 .wrt-top-nav 另覆寫字級 */
+.nav-tabs .nav-link {
+    font-size: var(--wrt-nav-tabs-link-font-size, var(--font-size-13));
+    font-weight: var(--wrt-nav-tabs-link-font-weight, var(--wrt-type-fw-section, 500));
+    font-family: inherit;
+    color: var(--wrt-nav-tabs-link-color, var(--text-secondary));
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+    color: var(--wrt-nav-tabs-link-active-color, var(--wrt-nav-tabs-active-fg, var(--brand-primary)));
+}
+.nav-pills .nav-link {
+    border-radius: var(--global-radius);
+}
+
+.nav-link {
+    color: var(--body-text-color);
+}
+
+.nav-link:hover {
+    color: var(--primary-btn-normal-fill);
+}
+
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+    background-color: var(--primary-btn-normal-fill);
+    color: var(--primary-btn-text-color);
+}
+
+/* B0 · .wrt-nav-tabs--track */
+/*
+ * Page-chrome primary tabs（hug 群組置中＋底線分割；高 2.25rem）。
+ * 角色＝頁級目的地。寬＝選項總寬（max-content），置於內容中軸。
+ * 不要膠囊軌道、不要 820px、不要 .col-6、不要 flex:1、不要鎖收合軸補償。
+ * 產品 dual-class：.tab-navigation.wrt-nav-tabs--track
+ */
+.wrt-nav-tabs--track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  margin-inline: auto;
+  margin-bottom: 0;
+  padding: 0;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.wrt-nav-tabs--track::-webkit-scrollbar {
+  display: none;
+}
+.wrt-nav-tabs--track > .nav-item {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+.wrt-nav-tabs--track > .tab-navigation__item,
+.wrt-nav-tabs--track > .nav-link {
+  flex: 0 0 auto;
+}
+.wrt-nav-tabs--track > .nav-item > .nav-link {
+  flex: 0 0 auto;
+  width: auto;
+}
+.wrt-nav-tabs--track > .tab-navigation__item,
+.wrt-nav-tabs--track > .nav-link,
+.wrt-nav-tabs--track > .nav-item > .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--wrt-nav-tabs-link-color, var(--text-secondary, var(--text-primary)));
+  font-size: var(--wrt-nav-tabs-link-font-size, var(--font-size-13));
+  font-weight: var(--wrt-nav-tabs-link-font-weight, var(--wrt-type-fw-section, 500));
+  font-family: inherit;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+.wrt-nav-tabs--track > .tab-navigation__item:hover:not(.active):not(:disabled), .wrt-nav-tabs--track > .tab-navigation__item:focus:not(.active):not(:disabled),
+.wrt-nav-tabs--track > .nav-link:hover:not(.active):not(:disabled),
+.wrt-nav-tabs--track > .nav-link:focus:not(.active):not(:disabled),
+.wrt-nav-tabs--track > .nav-item > .nav-link:hover:not(.active):not(:disabled),
+.wrt-nav-tabs--track > .nav-item > .nav-link:focus:not(.active):not(:disabled) {
+  color: var(--wrt-nav-link-hover-fg, var(--text-primary));
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.wrt-nav-tabs--track > .tab-navigation__item:focus-visible,
+.wrt-nav-tabs--track > .nav-link:focus-visible,
+.wrt-nav-tabs--track > .nav-item > .nav-link:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem var(--wrt-nav-focus-ring, var(--brand-color));
+}
+.wrt-nav-tabs--track > .tab-navigation__item:disabled, .wrt-nav-tabs--track > .tab-navigation__item.disabled, .wrt-nav-tabs--track > .tab-navigation__item[aria-disabled=true],
+.wrt-nav-tabs--track > .nav-link:disabled,
+.wrt-nav-tabs--track > .nav-link.disabled,
+.wrt-nav-tabs--track > .nav-link[aria-disabled=true],
+.wrt-nav-tabs--track > .nav-item > .nav-link:disabled,
+.wrt-nav-tabs--track > .nav-item > .nav-link.disabled,
+.wrt-nav-tabs--track > .nav-item > .nav-link[aria-disabled=true] {
+  color: var(--wrt-nav-link-disabled-fg, var(--text-muted));
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.wrt-nav-tabs--track > .tab-navigation__item.active,
+.wrt-nav-tabs--track > .nav-link.active,
+.wrt-nav-tabs--track > .nav-item > .nav-link.active {
+  color: var(--wrt-nav-tabs-link-active-color, var(--wrt-nav-tabs-active-fg, var(--brand-primary, var(--brand-color))));
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.wrt-nav-tabs--track > .tab-navigation__item.active::after,
+.wrt-nav-tabs--track > .nav-link.active::after,
+.wrt-nav-tabs--track > .nav-item > .nav-link.active::after {
+  content: "";
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0;
+  left: 0.5rem;
+  height: 2px;
+  background: var(--wrt-nav-line-accent-gradient, var(--wrt-nav-tabs-active-fg, var(--brand-color)));
+}
+.wrt-nav-tabs--track > .tab-navigation__divider {
+  display: none !important;
+}
+
+.vr {
+    display: inline-block;
+    align-self: stretch;
+    width: 1px;
+    min-height: 1em;
+    background-color: currentColor;
+    opacity: .25;
+}
+
+.offcanvas {
+    background-color: var(--wrt-modal-bg);
+    z-index: 1310;
+}
+
+.offcanvas-footer {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--wrt-modal-footer-bg);
+  z-index: 10;
+}
+.border-top {
+    border-top: var(--wrt-modal-footer-border-color) var(--wrt-modal-footer-border-width) solid !important;
+}
+.btn-close {
+    background: none;
+    mask-image: var(--ic-close-stroke);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    -webkit-mask-image: var(--ic-close-stroke);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+    background-color: var(--wrt-icon-default-color);
+}
+.tooltip {
+    width: max-content;
+}
+
+/* ==================== Badges (Bootstrap bridge via WRT alias tokens) ==================== */
+/* Base */
+.badge {
+    border-radius: var(--wrt-badge-radius, var(--bs-badge-border-radius, var(--radius-pill)));
+    font-size: var(--wrt-badge-font-size, var(--bs-badge-font-size, var(--font-size-12)));
+    padding: var(--wrt-badge-padding-y, var(--bs-badge-padding-y, .125rem)) var(--wrt-badge-padding-x, var(--bs-badge-padding-x, .5rem));
+    line-height: 1;
+    font-weight: var(--bs-badge-font-weight, 500);
+    background-color: var(--wrt-badge-neutral-container-bg, var(--bs-badge-bg));
+    color: var(--wrt-badge-neutral-container-color, var(--bs-badge-color));
+    border: 1px solid var(--wrt-badge-neutral-container-border, transparent);
+}
+
+/* Non-conflicting: attribute-driven variants and tones */
+/* solid */
+.badge[data-variant="solid"][data-tone="primary"] { background-color: var(--wrt-badge-primary-bg); color: var(--wrt-badge-primary-color); border-color: var(--wrt-badge-primary-border, transparent); }
+.badge[data-variant="solid"][data-tone="secondary"],
+.badge[data-variant="solid"][data-tone="neutral"] { background-color: var(--wrt-badge-neutral-bg); color: var(--wrt-badge-neutral-color); border-color: var(--wrt-badge-neutral-border, transparent); }
+.badge[data-variant="solid"][data-tone="success"] { background-color: var(--wrt-badge-success-bg); color: var(--wrt-badge-success-color); border-color: var(--wrt-badge-success-border, transparent); }
+.badge[data-variant="solid"][data-tone="warning"] { background-color: var(--wrt-badge-warning-bg); color: var(--wrt-badge-warning-color); border-color: var(--wrt-badge-warning-border, transparent); }
+.badge[data-variant="solid"][data-tone="danger"],
+.badge[data-variant="solid"][data-tone="error"] { background-color: var(--wrt-badge-error-bg); color: var(--wrt-badge-error-color); border-color: var(--wrt-badge-error-border, transparent); }
+.badge[data-variant="solid"][data-tone="info"] { background-color: var(--wrt-badge-info-bg); color: var(--wrt-badge-info-color); border-color: var(--wrt-badge-info-border, transparent); }
+
+/* container */
+.badge[data-variant="container"][data-tone="primary"] { background-color: var(--wrt-badge-primary-container-bg); color: var(--wrt-badge-primary-container-color); border-color: var(--wrt-badge-primary-container-border, transparent); }
+.badge[data-variant="container"][data-tone="secondary"],
+.badge[data-variant="container"][data-tone="neutral"] { background-color: var(--wrt-badge-neutral-container-bg); color: var(--wrt-badge-neutral-container-color); border-color: var(--wrt-badge-neutral-container-border, transparent); }
+.badge[data-variant="container"][data-tone="success"] { background-color: var(--wrt-badge-success-container-bg); color: var(--wrt-badge-success-container-color); border-color: var(--wrt-badge-success-container-border, transparent); }
+.badge[data-variant="container"][data-tone="warning"] { background-color: var(--wrt-badge-warning-container-bg); color: var(--wrt-badge-warning-container-color); border-color: var(--wrt-badge-warning-container-border, transparent); }
+.badge[data-variant="container"][data-tone="danger"],
+.badge[data-variant="container"][data-tone="error"] { background-color: var(--wrt-badge-error-container-bg); color: var(--wrt-badge-error-container-color); border-color: var(--wrt-badge-error-container-border, transparent); }
+.badge[data-variant="container"][data-tone="info"] { background-color: var(--wrt-badge-info-container-bg); color: var(--wrt-badge-info-container-color); border-color: var(--wrt-badge-info-container-border, transparent); }
+
+/* outline */
+.badge[data-variant="outline"][data-tone="primary"] { background-color: transparent; color: var(--wrt-badge-primary-outline-color); border-color: var(--wrt-badge-primary-outline-border); }
+.badge[data-variant="outline"][data-tone="secondary"],
+.badge[data-variant="outline"][data-tone="neutral"] { background-color: transparent; color: var(--wrt-badge-neutral-outline-color); border-color: var(--wrt-badge-neutral-outline-border); }
+.badge[data-variant="outline"][data-tone="success"] { background-color: transparent; color: var(--wrt-badge-success-outline-color); border-color: var(--wrt-badge-success-outline-border); }
+.badge[data-variant="outline"][data-tone="warning"] { background-color: transparent; color: var(--wrt-badge-warning-outline-color); border-color: var(--wrt-badge-warning-outline-border); }
+.badge[data-variant="outline"][data-tone="danger"],
+.badge[data-variant="outline"][data-tone="error"] { background-color: transparent; color: var(--wrt-badge-error-outline-color); border-color: var(--wrt-badge-error-outline-border); }
+.badge[data-variant="outline"][data-tone="info"] { background-color: transparent; color: var(--wrt-badge-info-outline-color); border-color: var(--wrt-badge-info-outline-border); }
+
+
+/* Component refinement recipes
+ * Uses --nm-* tokens to add an optional refined layer on top of base components.
+ */
+
+/* Button refinement: keep Bootstrap base behavior, add tokenized polish */
+.btn.nm-btn-refined {
+	--_nm-btn-bg: var(--nm-btn-bg, var(--wrt-btn-bg, transparent));
+	--_nm-btn-border: var(--nm-btn-border, var(--wrt-btn-border, transparent));
+	--_nm-btn-fg: var(--nm-btn-fg, var(--wrt-btn-color, inherit));
+	--_nm-btn-shadow: var(--nm-btn-shadow, none);
+	background: var(--_nm-btn-bg);
+	border-color: var(--_nm-btn-border);
+	color: var(--_nm-btn-fg);
+	box-shadow: var(--_nm-btn-shadow);
+	transition:
+		background-color .18s ease,
+		border-color .18s ease,
+		box-shadow .18s ease,
+		color .18s ease;
+}
+
+.btn.nm-btn-refined:hover {
+	background: var(--nm-btn-hover-bg, var(--_nm-btn-bg));
+	border-color: var(--nm-btn-hover-border, var(--_nm-btn-border));
+	box-shadow: var(--nm-btn-hover-shadow, var(--_nm-btn-shadow));
+}
+
+.btn.nm-btn-refined:active,
+.btn.nm-btn-refined.active {
+	background: var(--nm-btn-active-bg, var(--nm-btn-hover-bg, var(--_nm-btn-bg)));
+	box-shadow: var(--nm-btn-active-shadow, var(--_nm-btn-shadow));
+}
+
+.btn.nm-btn-refined:focus-visible {
+	outline: none;
+	box-shadow:
+		0 0 0 2px var(--nm-btn-focus-ring, transparent),
+		var(--nm-btn-hover-shadow, var(--_nm-btn-shadow));
+}
+
+/*
+ * DEBT 2026-07-23 · release shim（明顯債務）
+ * 結構／選擇器／var() only；色值見 color-table／alias 同日 debt。
+ * 覆蓋：.btn-surface／.btn-soft-primary／.btn-icon、.btn-group-segmented、ROG focus-visible 2px。
+ * 之後須以 bridge 正式編譯產物取代並刪除此 shim（勿長期手維護）。
+ */
+
+/* —— surface / soft-primary / icon（reload idle→busy） —— */
+.btn-surface {
+	background: var(--surface-card);
+	border: 1px solid var(--border-subtle);
+	color: var(--text-primary);
+}
+.btn-surface:hover:not(:disabled):not(.disabled) {
+	background: var(--surface-card);
+	border-color: var(--wrt-btn-surface-hover-border, var(--border-strong, var(--border-subtle)));
+	color: var(--text-primary);
+	box-shadow: 0 1px 2px var(--wrt-btn-surface-hover-shadow, transparent);
+}
+.btn-surface:active:not(:disabled):not(.disabled),
+.btn-surface.active,
+.btn-surface.is-active {
+	background: var(--wrt-btn-ghost-active-bg, var(--tone-layer-2));
+	border-color: var(--wrt-btn-surface-hover-border, var(--border-subtle));
+	color: var(--wrt-btn-soft-primary-ink, var(--brand-color));
+	box-shadow: none;
+}
+
+.btn.btn-soft-primary,
+.btn.btn--soft-primary {
+	background-color: var(--wrt-btn-soft-primary-bg, var(--btn-soft-primary-bg));
+	border: 1px solid var(--wrt-btn-soft-primary-border, var(--btn-soft-primary-border));
+	color: var(--wrt-btn-soft-primary-ink, var(--btn-soft-primary-ink));
+}
+.btn.btn-soft-primary:hover:not(:disabled):not(.disabled),
+.btn.btn--soft-primary:hover:not(:disabled):not(.disabled) {
+	background-color: var(--wrt-btn-soft-primary-bg-hover, var(--btn-soft-primary-bg-hover));
+	border-color: var(--wrt-btn-soft-primary-border-hover, var(--btn-soft-primary-border-hover));
+	color: var(--wrt-btn-soft-primary-ink-hover, var(--btn-soft-primary-ink-hover));
+}
+
+.btn.btn-icon,
+.btn.btn--icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	padding: 0.375rem;
+	min-width: 2rem;
+	min-height: 2rem;
+	border-radius: 0.375rem;
+}
+.btn.btn-icon.btn-surface,
+.btn.btn--icon.btn-surface {
+	background: transparent;
+	border-color: transparent;
+	color: var(--text-muted);
+	box-shadow: none;
+}
+.btn.btn-icon.btn-surface:hover:not(:disabled):not(.disabled),
+.btn.btn--icon.btn-surface:hover:not(:disabled):not(.disabled) {
+	background: var(--wrt-btn-ghost-hover-bg, var(--tone-layer-1));
+	border-color: transparent;
+	color: var(--text-primary);
+	box-shadow: none;
+}
+.btn.btn-icon .wrt-btn__icon,
+.btn.btn--icon .wrt-btn__icon {
+	margin: 0;
+	background-color: var(--text-muted);
+}
+.btn.btn-icon.btn-surface:hover:not(:disabled):not(.disabled) .wrt-btn__icon,
+.btn.btn--icon.btn-surface:hover:not(:disabled):not(.disabled) .wrt-btn__icon {
+	background-color: var(--text-primary);
+}
+.btn.btn-icon.btn-soft-primary .wrt-btn__icon,
+.btn.btn--icon.btn-soft-primary .wrt-btn__icon {
+	background-color: var(--wrt-btn-soft-primary-ink);
+}
+.btn.btn-icon.btn-soft-primary,
+.btn.btn--icon.btn-soft-primary {
+	gap: 0.35rem;
+	padding-inline: 0.65rem;
+	min-width: auto;
+}
+
+/* —— segmented（新增卡片 device type） —— */
+.btn-group.btn-group-segmented {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 0;
+	padding: 0;
+	background: var(--wrt-button-group-segmented-track-bg, transparent);
+	border: 1px solid var(--wrt-button-group-segmented-track-border, var(--border-subtle));
+	border-radius: 8px;
+	vertical-align: middle;
+	overflow: hidden;
+}
+.btn-group.btn-group-segmented > .btn,
+.btn-group.btn-group-segmented > .btn-check + .btn {
+	margin-left: 0;
+	border-radius: 0;
+	border-width: 0;
+	border-style: solid;
+	border-right-width: 1px;
+	border-right-color: var(--wrt-button-group-segmented-track-border, var(--border-subtle));
+	padding: 0.4rem 0.8rem;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	box-shadow: none;
+	color: var(--wrt-button-group-segmented-item-fg, var(--text-primary));
+	background-color: var(--wrt-button-group-segmented-item-bg, transparent);
+	border-color: var(--wrt-button-group-segmented-item-border, transparent);
+}
+.btn-group.btn-group-segmented > :last-child.btn,
+.btn-group.btn-group-segmented > .btn-check:last-of-type + .btn {
+	border-right-width: 0;
+}
+.btn-group.btn-group-segmented > .btn:hover,
+.btn-group.btn-group-segmented > .btn-check:not(:checked) + .btn:hover {
+	color: var(--wrt-button-group-segmented-item-hover-fg, var(--text-primary));
+	background-color: var(--wrt-button-group-segmented-item-hover-bg, var(--tone-layer-2));
+	border-color: var(--wrt-button-group-segmented-item-hover-border, transparent);
+}
+.btn-group.btn-group-segmented > .btn-check:checked + .btn,
+.btn-group.btn-group-segmented > .btn-check:active + .btn,
+.btn-group.btn-group-segmented > .btn.active {
+	color: var(--wrt-button-group-segmented-selected-fg, var(--text-on-brand, #fff));
+	background: var(--wrt-button-group-segmented-selected-bg, var(--brand-color));
+	background-image: none;
+	border-color: var(--wrt-button-group-segmented-selected-border, transparent);
+	box-shadow: var(--wrt-button-group-segmented-selected-shadow, none);
+	transform: none;
+}
+.btn-group.btn-group-segmented > .btn-check:checked + .btn:hover,
+.btn-group.btn-group-segmented > .btn-check:active + .btn:hover {
+	color: var(--wrt-button-group-segmented-selected-fg, var(--text-on-brand, #fff));
+	background: var(--wrt-button-group-segmented-selected-hover-bg, var(--wrt-button-group-segmented-selected-bg, var(--brand-color)));
+	background-image: none;
+}
+.btn-group.btn-group-segmented > .btn:focus-visible,
+.btn-group.btn-group-segmented > .btn-check:focus-visible + .btn {
+	outline: 0;
+	box-shadow: 0 0 0 0.2rem var(--wrt-button-group-focus-ring, transparent);
+}
+.btn-group.btn-group-segmented > .btn:disabled,
+.btn-group.btn-group-segmented > .btn-check:disabled + .btn {
+	color: var(--wrt-button-group-segmented-item-disabled-fg, var(--text-muted));
+	background: var(--wrt-button-group-segmented-item-disabled-bg, var(--surface-card));
+	background-image: none;
+	border-color: var(--wrt-button-group-segmented-item-disabled-border, var(--border-subtle));
+	opacity: 1;
+	pointer-events: none;
+}
+
+/* —— tonal segmented（CDUI；tech 由 CT token 減重，勿品牌實心） —— */
+.btn-group.btn-group-segmented.btn-group-segmented--tonal {
+	background: var(--wrt-button-group-segmented-tonal-track-bg, var(--surface-card));
+	border-color: var(--wrt-button-group-segmented-tonal-track-border, var(--border-subtle));
+}
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn,
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn-check + .btn {
+	color: var(--text-secondary);
+	background-color: transparent;
+	background-image: none;
+	border-color: transparent;
+	border-right-color: var(--wrt-button-group-segmented-tonal-divider, var(--border-subtle));
+	box-shadow: none;
+}
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn.btn-surface:not(.is-active):not(.active):hover:not(:disabled):not(.disabled),
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn-check:not(:checked) + .btn:hover:not(:disabled):not(.disabled) {
+	color: var(--text-primary);
+	background-color: var(--wrt-segment-fill-hover-bg, var(--wrt-btn-ghost-hover-bg, var(--tone-layer-1)));
+	border-color: transparent;
+	border-right-color: var(--wrt-button-group-segmented-tonal-divider, var(--border-subtle));
+	box-shadow: none;
+}
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn-check:checked + .btn,
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn-check:active + .btn,
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn.btn-soft-primary.is-active,
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn.is-active,
+.btn-group.btn-group-segmented.btn-group-segmented--tonal > .btn.active {
+	background-color: var(--wrt-button-group-segmented-tonal-selected-bg, var(--wrt-btn-soft-primary-bg));
+	background-image: none;
+	border-color: var(--wrt-btn-soft-primary-border, var(--btn-soft-primary-border));
+	border-width: 0;
+	border-right-width: 1px;
+	border-right-color: var(--wrt-button-group-segmented-tonal-divider, var(--border-subtle));
+	color: var(--wrt-button-group-segmented-tonal-selected-fg, var(--wrt-btn-soft-primary-ink));
+	box-shadow: none;
+	font-weight: 600;
+}
+
+/* —— ROG focus：僅鍵盤 focus-visible；2px（勿滑鼠 click 粗框） —— */
+[data-asuswrt-theme="rog"] .btn-primary:focus:not(:focus-visible):not(:hover),
+[data-asuswrt-theme="rog"] .btn-outline-secondary:focus:not(:focus-visible):not(:hover),
+[data-asuswrt-theme="rog"] .btn-outline-primary:focus:not(:focus-visible):not(:hover),
+[data-asuswrt-theme="rog"] .btn-surface:focus:not(:focus-visible):not(:hover),
+[data-asuswrt-theme="rog"] .btn-soft-primary:focus:not(:focus-visible):not(:hover),
+[data-asuswrt-theme="rog"] .btn-check:focus:not(:focus-visible) + .btn:not(:hover) {
+	outline: none;
+	box-shadow: none;
+}
+
+/* B0 · ROG Importance hover 青邊＋bloom（對齊 preview `_button` · 勿被上面 mouse-focus 清掉） */
+[data-asuswrt-theme="rog"] .btn-primary:not(.btn-wrt-hero):not(.dropdown-toggle):hover {
+	--rog-glow-accent: var(--rog-btn-accent-glow-importance-hover, #008099);
+	background: var(--primary-btn-hover-fill, var(--wrt-btn-primary-hover-bg));
+	border-color: var(--primary-btn-stroke-hover, var(--wrt-btn-primary-hover-border));
+	color: var(--primary-btn-text-color-hover, var(--wrt-btn-primary-hover-color));
+	box-shadow:
+		inset 0 1px 0 var(--mix-a7e159076c, rgba(255, 255, 255, 0.12)),
+		0 0 0 1px var(--rog-btn-glow-ring, rgba(0, 128, 153, 0.28)),
+		0 0 14px var(--rog-btn-glow-bloom, rgba(0, 128, 153, 0.32));
+}
+[data-asuswrt-theme="rog"] .btn-primary:focus-visible,
+[data-asuswrt-theme="rog"] .btn-outline-secondary:focus-visible,
+[data-asuswrt-theme="rog"] .btn-outline-primary:focus-visible,
+[data-asuswrt-theme="rog"] .btn-surface:focus-visible,
+[data-asuswrt-theme="rog"] .btn-soft-primary:focus-visible,
+[data-asuswrt-theme="rog"] .btn-check:focus-visible + .btn {
+	box-shadow: none;
+	outline: 2px solid var(--rog-btn-focus-ring, #4545ff);
+	outline-offset: 1px;
+}
+
+/* B0 · 對齊 lib _card.scss 編譯產物（bootstrap-customize.preview.css M3 段） */
+[data-asuswrt-color="dark"][data-asuswrt-theme="rog"][data-asuswrt-style~="tech"] .card:not(.wrt-card-m3) > .card-body,
+[data-asuswrt-color="dark"][data-asuswrt-theme="rog"] [data-asuswrt-style~="tech"] .card:not(.wrt-card-m3) > .card-body {
+  background: var(--rog-tech-card-glass-well);
+  border-radius: var(--rog-tech-card-glass-well-radius, 0);
+}
+#dashboard_card_grid .card:not(.wrt-card-m3) > .card-body {
+  background: var(--wrt-card-surface-1-bg);
+}
+.card.wrt-card-m3 > .card-body {
+  padding: 0;
+  background: transparent;
+}
+.wrt-card-m3__hero-surface {
+  background: var(--wrt-card-surface-1-bg, var(--rog-tech-card-glass-stack));
+  padding: var(--wrt-card-m3-body-pad-y, 0.5rem) var(--wrt-card-m3-body-pad-x, 0.625rem);
+  border-radius: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.wrt-card-m3__supporting {
+  padding: 0.625rem var(--wrt-card-m3-body-pad-x, 0.625rem) var(--wrt-card-m3-body-pad-y, 0.5rem);
+}
+.wrt-card-m3 .card-header.wrt-card-m3__header {
+  background: transparent;
+  overflow: visible;
+}
+
+/* B0 · list-group-stacked（lib _list-group.scss；間隔卡列，禁 inverted active） */
+.list-group.list-group-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  --bs-list-group-active-color: var(--wrt-list-group-fg, var(--wrt-list-group-color, var(--text-primary)));
+  --bs-list-group-active-bg: var(--wrt-card-active-bg, var(--wrt-card-surface-2-bg));
+  --bs-list-group-active-border-color: var(--wrt-card-active-border, var(--wrt-card-surface-2-border));
+}
+.list-group.list-group-stacked > .list-group-item {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--wrt-card-surface-2-border, var(--wrt-list-group-border));
+  border-radius: var(--wrt-card-radius, 0.5rem);
+  background-color: var(--wrt-card-surface-2-bg, var(--wrt-list-group-bg));
+  color: var(--wrt-list-group-fg, var(--wrt-list-group-color, var(--text-primary)));
+}
+.list-group.list-group-stacked > .list-group-item + .list-group-item {
+  border-top-width: 1px;
+}
+.list-group.list-group-stacked > .list-group-item:first-child,
+.list-group.list-group-stacked > .list-group-item:last-child {
+  border-radius: var(--wrt-card-radius, 0.5rem);
+}
+.list-group.list-group-stacked > .list-group-item-action:hover,
+.list-group.list-group-stacked > .list-group-item-action:focus {
+  color: var(--wrt-list-group-hover-fg, var(--wrt-list-group-action-hover-color, var(--wrt-list-group-fg, var(--text-primary))));
+  background-color: var(--wrt-card-hover-bg, var(--wrt-list-group-hover-bg, var(--wrt-list-group-action-hover-bg)));
+}
+.list-group.list-group-stacked > .list-group-item.active,
+.list-group.list-group-stacked > .list-group-item-action.active,
+.list-group.list-group-stacked > a.list-group-item.list-group-item-action.active,
+.list-group.list-group-stacked > button.list-group-item.list-group-item-action.active {
+  z-index: 1;
+  color: var(--wrt-list-group-fg, var(--wrt-list-group-color, var(--text-primary)));
+  background-color: var(--wrt-card-active-bg, var(--wrt-card-surface-2-bg));
+  border-color: var(--wrt-card-active-border, var(--wrt-card-surface-2-border));
+  box-shadow:
+    inset 3px 0 0 var(--brand-color, var(--wrt-list-group-active-border)),
+    var(--wrt-card-active-shadow, none);
+  text-decoration: none;
+}
+
+/* B0 · divider 階層（與 lib _wrt-ui-toolkit 對齊）：只接管色；間距留頁檔 */
+.divide-line {
+  background-color: var(--wrt-divider-border);
+}
+.wrt-divider,
+.wrt-divider-vertical {
+  background-color: var(--wrt-divider-color, var(--wrt-divider-border));
+}
+.wrt-divider.strong {
+  background-color: var(--wrt-divider-strong-color, var(--wrt-card-surface-2-border));
+}
+
+/* B0 · .modal-dialog-centered 視線高度（對齊 preview `_modal` · M3 120dp，非幾何置中） */
+.modal-dialog-centered {
+  --bs-modal-dialog-offset-top: min(12vh, 7.5rem);
+}
+/* B0 · footer 成對鈕等寬下限（對齊 preview `_modal`；長文案可撐開） */
+.modal-footer {
+  --bs-modal-footer-btn-min-width: 6rem;
+}
+.modal-footer > .btn {
+  min-width: var(--bs-modal-footer-btn-min-width);
+}
+@media (min-width: 576px) {
+  .modal-dialog-centered {
+    align-items: flex-start;
+    padding-top: var(--bs-modal-dialog-offset-top);
+  }
+}
+
+/* Keep this sentinel at the end for the UI4 stylesheet loader. */
+:root {
+  --wrt-bootstrap-customize-ready: 1;
+}

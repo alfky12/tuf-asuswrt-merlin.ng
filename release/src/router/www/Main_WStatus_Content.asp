@@ -9,7 +9,7 @@
 <link rel="shortcut icon" href="images/favicon.png">
 <link rel="icon" href="images/favicon.png">
 <title><#Web_Title#> - <#menu5_7_4#></title>
-<link rel="stylesheet" type="text/css" href="index_style.css">
+<link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <script type="text/javascript" src="/js/jquery.js"></script>
 <script language="JavaScript" type="text/javascript" src="/state.js"></script>
@@ -75,14 +75,14 @@ if (based_modelid === 'GT-AXE16000') {
 }
 
 var classObj= {
-        ToHexCode:function(str){
-                return encodeURIComponent(str).replace(/%/g,"\\x").toLowerCase();
-        },
-        UnHexCode:function(str){
+	ToHexCode:function(str){
+		return encodeURIComponent(str).replace(/%/g,"\\x").toLowerCase();
+	},
+	UnHexCode:function(str){
 		return str.replace(/(?:\\x[\da-fA-F]{2})+/g, m =>
 decodeURIComponent(m.replace(/\\x/g, '%'))).replace(/\\n/g,
 '<br>');
-        }
+	}
 }
 
 var content = "";
@@ -120,7 +120,7 @@ function initial(){
 	show_menu();
 	refreshRate = getRefresh();
 	get_wlclient_list();
-
+	
 	if (bcm_mumimo_support) {
                 document.getElementById("flags_mumimo_div").style.display = "";
 		document.getElementById("flags_div").style.display = "none";
@@ -476,12 +476,12 @@ function hide_details_window(){
 										<input type="button" onClick="location.reload();" value="<#CTL_refresh#>" class="button_gen" >
 									</div>
 								</td>
-							</tr>
+							</tr>		
 						</table>
 					</td>
 				</tr>
 			</table>
-		</td>
+		</td>	  		
 	</tr>
 </table>
 <div id="footer"></div>

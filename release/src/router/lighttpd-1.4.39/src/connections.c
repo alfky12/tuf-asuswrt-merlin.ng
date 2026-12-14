@@ -45,6 +45,7 @@
 #include <dlinklist.h>
 
 /* smb_auth.c */
+extern int get_disk_usage_kb(const char *path, unsigned long long *used_kb, unsigned long long *avail_kb, int *use_pct);
 extern buffer* smbc_wrapper_physical_url_path(server *srv, connection *con);
 extern void free_share_link_info(share_link_info_t *smb_sharelink_info);
 extern const char *get_filename_ext(const char *filename);
@@ -745,11 +746,11 @@ static int parser_share_link(server *srv, connection *con){
 					filename2 != NULL && filename2->ptr != NULL &&
 					filename2->used > 0) {
 
-					int com_result = strncmp( filename->ptr, filename2->ptr, filename2->used-1) ;
-					buffer_free(filename2);	
+					int com_result = strcmp( filename->ptr, filename2->ptr );
+					buffer_free(filename2);
 
-					if( com_result!= 0 ){					
-						is_illegal = 1;					
+					if( com_result != 0 ){
+						is_illegal = 1;
 						break;
 					}
 				}
@@ -1008,51 +1009,31 @@ static void check_available_temp_space(server *srv, connection *con){
 			}		
 			
 			int bFound = 0;
-			char querycmd[100] = "\0";		
 			char disk_full_path[100] = "\0";
-			
+
 			snprintf(disk_full_path, sizeof(disk_full_path), "%s%s", disk_path, de->d_name);
-			snprintf(querycmd, sizeof(querycmd), "df|grep -i '%s'", disk_full_path);
-			
-			char mybuffer[BUFSIZ] = "\0";
-			FILE* fp = popen( querycmd, "r");
-			if(fp){
-				int len = fread(mybuffer, sizeof(char), BUFSIZ - 1, fp);
-				if(len>0){
-					mybuffer[len] = '\0';
-				
-					char * pch;
-					pch = strtok(mybuffer, " ");
-					int count=1;
-					while(pch!=NULL){				
-						if(count==4){
-							//- Available space
-							int available_space = atoi(pch);
 
-							//- more than 100MB
-							if( available_space > 102400 ){								
-								//- Add usbdisk temp folder
-								data_string *ds = data_string_init();
-								buffer_copy_string_len(ds->key, CONST_STR_LEN("server.usbdisk.upload-dirs"));
-								buffer_copy_string_len(ds->value, disk_path, strlen(disk_path));
-								buffer_append_string_len(ds->value, de->d_name, strlen(de->d_name));
-								array_replace(srv->srvconf.upload_tempdirs, (data_unset *)ds);
-								bFound = 1;
-								break;
-							}
-						}
-									
-						//- Next
-						pch = strtok(NULL," ");
-						count++;
+			unsigned long long avail_kb;
+			if (get_disk_usage_kb(disk_full_path, NULL, &avail_kb, NULL) == 0) {
+				//- more than 100MB
+				if (avail_kb > 102400) {
+					//- Add usbdisk temp folder
+					data_string *ds = data_string_init();
+					buffer_copy_string_len(ds->key, CONST_STR_LEN("server.usbdisk.upload-dirs"));
+					buffer_copy_string_len(ds->value, disk_path, strlen(disk_path));
+					buffer_append_string_len(ds->value, de->d_name, strlen(de->d_name));
+					//- array_replace() returns the previous entry under this
+					//- same key (ownership transferred to the caller) once one
+					//- exists - which it always does after the first call,
+					//- since the key is this same literal string every time.
+					//- This function runs per-request, so discarding it
+					//- without freeing leaked one data_string per call.
+					{
+						data_unset *old = array_replace(srv->srvconf.upload_tempdirs, (data_unset *)ds);
+						if (old != NULL) old->free(old);
 					}
-
+					bFound = 1;
 				}
-				else {
-					mybuffer[0] = '\0';
-				}
-
-				pclose(fp);
 			}
 
 			if(bFound==1)
@@ -1779,7 +1760,14 @@ int connection_state_machine(server *srv, connection *con) {
 			//- If url is encrypted share link, then use basic auth
 			int result = parser_share_link(srv, con);
 			if(result==-1){
-				connection_set_state(srv, con, CON_STATE_ERROR);
+				//- Invalid/expired/mismatched share link: reply with a clean 404
+				//- instead of silently aborting the connection. http_response_prepare()
+				//- short-circuits on a pre-set, non-200 http_status (con->mode is still
+				//- DIRECT here, fresh off connection_reset()), so no plugin/file handler
+				//- ever re-processes the raw /AICLOUD... request URI.
+				con->http_status = 404;
+				con->keep_alive = 0;
+				connection_set_state(srv, con, CON_STATE_HANDLE_REQUEST);
 				break;
 			}
 			////////////////////////////////////////////////////////////////////////////////////////
@@ -1800,7 +1788,14 @@ int connection_state_machine(server *srv, connection *con) {
 				buffer_copy_string_len(tmp, ds_cookie->value->ptr, ds_cookie->value->used);		
 				buffer_urldecode_path(tmp);
 				memset(buf, 0, sizeof(buf));
-				size_t len = tmp->used > sizeof(buf) ? sizeof(buf) - 1 : tmp->used;
+				//- tmp->used already counts the string's own trailing '\0'
+				//- (buffer_copy_string_len's convention) - using it directly
+				//- as a copy length, then writing another '\0' at buf[len],
+				//- writes one byte past sizeof(buf) when tmp->used ==
+				//- sizeof(buf) exactly. Convert to an actual string length
+				//- first, then clamp to the buffer's real capacity.
+				size_t len = tmp->used > 0 ? tmp->used - 1 : 0;
+				if (len > sizeof(buf) - 1) len = sizeof(buf) - 1;
 				strncpy(buf, tmp->ptr, len);
 				buf[len] = '\0';
 				buffer_free(tmp);

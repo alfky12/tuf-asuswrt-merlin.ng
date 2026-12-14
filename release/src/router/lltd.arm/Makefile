@@ -13,7 +13,7 @@ ifneq ($(HND_ROUTER),y)
 	install lld2d $(INSTALLDIR)/usr/sbin
 else
 ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX_6710),$(RTCONFIG_BCM_502L07P2)),y)
-	install lld2d.6755axhnd $(INSTALLDIR)/usr/sbin/lld2d
+	install lld2d.6755axhnd.patched $(INSTALLDIR)/usr/sbin/lld2d
 else
 	install lld2d.hnd $(INSTALLDIR)/usr/sbin/lld2d
 endif

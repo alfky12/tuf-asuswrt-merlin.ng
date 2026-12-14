@@ -57,6 +57,13 @@ static chunk *chunk_init(void) {
 static void chunk_reset(chunk *c) {
 	if (NULL == c) return;
 
+	//- c->type was being overwritten to MEM_CHUNK BEFORE the SMB_CHUNK
+	//- check below, making that check permanently false - an SMB chunk's
+	//- handle went through the plain close()/munmap() branch instead of
+	//- smbc_close(), the wrong close call for a libsmbclient handle
+	//- (and leaking it, since it's a different fd namespace). Save the
+	//- original type first so the check below still sees it.
+	CHUNK_TYPE original_type = c->type;
 	c->type = MEM_CHUNK;
 
 	buffer_reset(c->mem);
@@ -67,7 +74,7 @@ static void chunk_reset(chunk *c) {
 
 	buffer_reset(c->file.name);
 
-	if(c->type == SMB_CHUNK){
+	if(original_type == SMB_CHUNK){
 		if (c->file.fd != -1) {
 			smbc_close(c->file.fd);
 			Cdbg(DBE,"close smb file-------------------------------->remote computer");

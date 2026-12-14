@@ -125,7 +125,6 @@ function hideUploadPanel(){
 }
 
 function createUploadLayout(){
-	
 	if ($("#main_table").length <= 0){
 
 		var html = "";
@@ -249,7 +248,14 @@ function clearFileInput(id)
     newInput.name = oldInput.name; 
     newInput.className = oldInput.className; 
     newInput.style.cssText = oldInput.style.cssText; 
-    // TODO: copy any other relevant attributes 
+
+    // TODO: copy any other relevant attributes
+    if (oldInput.hasAttribute("webkitdirectory")) {
+        newInput.setAttribute("webkitdirectory", "");
+    }
+    if (oldInput.hasAttribute("directory")) {
+        newInput.setAttribute("directory", "");
+    }
 
     oldInput.parentNode.replaceChild(newInput, oldInput);
     
@@ -445,10 +451,10 @@ function outputUploadResult(){
 		var name = f.thefile.name;
 		
 		if(g_storage.get('isOnUploadFile')==1)
-    		output.push('<li><strong>', path + name, '</strong> ', ' - ',
+    		output.push('<li><strong>', escapeHtml(path + name), '</strong> ', ' - ',
                 file_size, m.getString('upload_item'), ' [ <span id=\"status\">', m.getString(f.status), '</span> ] ', '</li>');
     	else
-    		output.push('<li id="', li_id, '"><strong>', path + name, '</strong> ', ' - ',
+    		output.push('<li id="', li_id, '"><strong>', escapeHtml(path + name), '</strong> ', ' - ',
                	  file_size, m.getString('upload_item'), ' [ <span id=\"status\">', m.getString(f.status), '</span> ]', '<span class="ui-icon" id="delete_item" item="', li_id, '"></span></li>');
     }
     
@@ -568,9 +574,12 @@ function confirmCancelUploadFile(){
 function add_to_upload_files(path, file){
 	var file_name = file.name;
 	
-	if( file_name.indexOf("<")>0 || 
-	    file_name.indexOf(">")>0 ){
-	  	alert("The file name can not contain '>' or '<' characters.");	
+	//- indexOf(...)>0 let a filename that STARTS with '<' or '>' (index 0)
+	//- through, since indexOf returns 0 for a match at the first position
+	//- and 0>0 is false.
+	if( file_name.indexOf("<")>=0 ||
+	    file_name.indexOf(">")>=0 ){
+	  	alert("The file name can not contain '>' or '<' characters.");
 		return;
 	}
 	
